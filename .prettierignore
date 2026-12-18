@@ -11,4 +11,10 @@ plop-templates/
 .vscode/tasks.json
 # Husky hook scripts: no Prettier parser for shell hooks
 .husky/
+# The harness's installed files: locked by payload-lock.yml, never reformatted here (#228)
+harness/
+payload-lock.yml
+.github/workflows/harness-*.yml
+.claude/skills/
+.claude/rules/
 
