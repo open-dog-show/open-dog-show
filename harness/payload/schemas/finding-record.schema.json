@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/finding-record.schema.json",
+  "title": "The Scoreboard's Finding record: one per Finding a Ticket review verified, whether it stood or fell (ADR-0030, ADR-0034)",
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "finding": {
+      "description": "The record as the review writes it under the runner's folder: the body alone.",
+      "$ref": "#/$defs/body",
+      "unevaluatedProperties": false
+    },
+    "record": {
+      "description": "The record as the Scoreboard holds it: the body, stamped by the writer.",
+      "allOf": [{ "$ref": "#/$defs/body" }, { "$ref": "scoreboard-stamp.schema.json#/$defs/stamp" }],
+      "unevaluatedProperties": false
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "kind",
+        "base",
+        "tip",
+        "class",
+        "row",
+        "file",
+        "line",
+        "symbol",
+        "identity",
+        "attempt",
+        "claim",
+        "evidence",
+        "reviewer",
+        "verdict",
+        "proof",
+        "judge",
+        "disposition",
+        "hunk"
+      ],
+      "properties": {
+        "kind": { "const": "finding" },
+        "base": { "$ref": "#/$defs/commit" },
+        "tip": { "$ref": "#/$defs/commit" },
+        "class": { "enum": ["compliance", "defect", "disposition"] },
+        "row": {
+          "description": "The judgement-set row id the Finding breaks, or the script-fed kind it disposes.",
+          "$ref": "#/$defs/text"
+        },
+        "file": { "$ref": "#/$defs/text" },
+        "line": {
+          "description": "The line of the tip's file the Finding names; null for a disposition, which names its hit's lines.",
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "symbol": {
+          "description": "The symbol enclosing the Finding's line, empty where none does.",
+          "type": "string"
+        },
+        "identity": {
+          "description": "The Failure identity: class, row, file and enclosing symbol, never the hunk fingerprint.",
+          "$ref": "#/$defs/text"
+        },
+        "attempt": {
+          "description": "Which attempt on its Failure identity this report is: a Finding reported again after a fix is the next.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "claim": { "$ref": "#/$defs/text" },
+        "evidence": {
+          "description": "What the reviewer offered: a compliance Finding's quoted rule, a defect's input or interleaving; empty for a disposition.",
+          "type": "string"
+        },
+        "reviewer": { "$ref": "#/$defs/text" },
+        "verdict": { "enum": ["proved", "disproved", "unproven", "to the human"] },
+        "proof": {
+          "description": "The Verifier's proof or disproof, or what was missing; empty while the human verifies.",
+          "type": "string"
+        },
+        "judge": {
+          "description": "Who judged the verdict: the Verifier's pinned model ID, or `human`.",
+          "$ref": "#/$defs/text"
+        },
+        "disposition": {
+          "description": "A standing disposition Finding's Disposition; null for a rule or defect Finding, disposed after the review (#151), and for one that fell.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "settles"],
+              "properties": {
+                "name": { "$ref": "#/$defs/text" },
+                "settles": { "type": "boolean" }
+              }
+            }
+          ]
+        },
+        "hunk": {
+          "description": "The fingerprint of the lines the Finding cites, the Suppression list's key.",
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

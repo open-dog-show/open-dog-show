@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/scoreboard-stamp.schema.json",
+  "title": "What the Scoreboard's writer stamps on every record, of whichever kind (ADR-0034, ADR-0049)",
+  "$defs": {
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "text": { "type": "string", "minLength": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "ticket": { "type": "integer", "minimum": 1 },
+    "at": {
+      "description": "A moment as the tracker or git stamps it, in UTC.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "tokens": {
+      "description": "A token count, or `unknown` where the source holds none; never zero for a gap.",
+      "oneOf": [{ "type": "integer", "minimum": 0 }, { "const": "unknown" }]
+    },
+    "stamp": {
+      "type": "object",
+      "required": ["payload_version", "attested"],
+      "properties": {
+        "payload_version": {
+          "description": "The full SHA of the harness commit the writing programs ran from: the Payload lock's version once a lock is installed (ADR-0049).",
+          "$ref": "#/$defs/commit"
+        },
+        "attested": {
+          "description": "Whether CI wrote the record; false for one written on the developer's machine, a Session record.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
