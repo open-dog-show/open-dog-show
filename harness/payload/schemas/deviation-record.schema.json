@@ -1,0 +1,64 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/deviation-record.schema.json",
+    "title": "The Scoreboard's Deviation record: one point where the agent did not follow a skill, rule file or instruction as written, keyed by skill and instruction (ADR-0034, ADR-0045)",
+    "$defs": {
+        "record": {
+            "allOf": [
+                { "$ref": "#/$defs/body" },
+                { "$ref": "scoreboard-stamp.schema.json#/$defs/stamp" }
+            ],
+            "unevaluatedProperties": false
+        },
+        "body": {
+            "type": "object",
+            "required": [
+                "kind",
+                "tickets",
+                "tip",
+                "skill",
+                "instruction",
+                "instead",
+                "reason",
+                "source"
+            ],
+            "properties": {
+                "kind": { "const": "deviation" },
+                "tickets": {
+                    "description": "The tickets the run that found it closes, sorted; none where it closes none.",
+                    "type": "array",
+                    "items": { "$ref": "scoreboard-stamp.schema.json#/$defs/ticket" }
+                },
+                "tip": {
+                    "description": "The commit the Deviation was found at.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/commit"
+                },
+                "skill": {
+                    "description": "The skill, rule file or program whose instruction was not followed.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/text"
+                },
+                "instruction": {
+                    "description": "The instruction, quoted.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/text"
+                },
+                "instead": {
+                    "description": "What was done instead.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/text"
+                },
+                "reason": {
+                    "enum": [
+                        "instruction wrong",
+                        "inputs missing",
+                        "contradiction",
+                        "tool absent",
+                        "noticed afterwards"
+                    ]
+                },
+                "source": {
+                    "description": "Who found it: a program that proved it, a silent Deviation, or the agent's report.",
+                    "enum": ["proved", "reported"]
+                }
+            }
+        }
+    }
+}

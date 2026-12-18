@@ -1,0 +1,15 @@
+{
+    "hooks": {
+        "SessionEnd": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "uv run --locked --no-dev --directory \"${HARNESS_PROJECT:-$CLAUDE_PROJECT_DIR/harness}\" python -m payload.programs.session.program hook",
+                        "timeout": 10
+                    }
+                ]
+            }
+        ]
+    }
+}

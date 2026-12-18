@@ -1,0 +1,75 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/escape-record.schema.json",
+    "title": "The Scoreboard's Escape record: a defect attributed to a merged ticket whose Ticket review closed green, from one of five sources, keyed by row id plus carrier (ADR-0034, ADR-0044, ADR-0046)",
+    "$defs": {
+        "record": {
+            "allOf": [
+                { "$ref": "#/$defs/body" },
+                { "$ref": "scoreboard-stamp.schema.json#/$defs/stamp" }
+            ],
+            "unevaluatedProperties": false
+        },
+        "body": {
+            "type": "object",
+            "required": [
+                "kind",
+                "ticket",
+                "source",
+                "row",
+                "carrier",
+                "file",
+                "line",
+                "attributor",
+                "found_at",
+                "verifier_rejected",
+                "in_prompt"
+            ],
+            "properties": {
+                "kind": { "const": "escape" },
+                "ticket": {
+                    "description": "The merged ticket the Escape is attributed to.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/ticket"
+                },
+                "source": {
+                    "enum": [
+                        "spec review",
+                        "red on main",
+                        "copilot thread",
+                        "escape label",
+                        "feature review"
+                    ]
+                },
+                "row": {
+                    "description": "The judgement-set row the defect breaks.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/text"
+                },
+                "carrier": {
+                    "description": "The Gate id or Review class that should have caught it.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/text"
+                },
+                "file": {
+                    "description": "The path the defect is in; for an Escape of the escape label, which names no file, the labelled issue as #N.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/text"
+                },
+                "line": { "type": ["integer", "null"], "minimum": 1 },
+                "attributor": {
+                    "description": "What attributed the Escape to the ticket: the location, the repair's diff, the Verifier or the human's label.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/text"
+                },
+                "found_at": {
+                    "description": "The commit the source found the defect at.",
+                    "$ref": "scoreboard-stamp.schema.json#/$defs/commit"
+                },
+                "verifier_rejected": {
+                    "description": "Whether its location matches a Finding the Verifier rejected: a Verifier miss, not a reviewer miss.",
+                    "type": "boolean"
+                },
+                "in_prompt": {
+                    "description": "Whether the rule it breaks was in the prompt the assembler built for the diff: a reviewer miss, not an assembler miss.",
+                    "type": "boolean"
+                }
+            }
+        }
+    }
+}

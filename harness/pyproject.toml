@@ -1,0 +1,100 @@
+[project]
+name = "harness"
+version = "0.0.0"
+description = "Harness v2's program tree: the Payload's programs and reference model, and the reference target and Self-test that never travel."
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+    "jinja2==3.1.6",
+    "jsonschema==4.26.0",
+    "pyyaml==6.0.3",
+    "tree-sitter==0.25.2",
+    "tree-sitter-typescript==0.23.2",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.3.1",
+    "pytest==9.1.1",
+    "pytest-xdist==3.8.0",
+    "ruff==0.16.9",
+    "types-jsonschema==4.26.0.20260518",
+    "types-pyyaml==6.0.12.20260906",
+]
+
+[tool.uv]
+package = false
+required-version = "==0.12.21"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "A", "ANN", "ARG", "B", "BLE", "C4", "C90", "D", "DTZ", "E", "EM", "ERA", "F", "FBT",
+    "I", "ISC", "N", "PIE", "PL", "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "TC", "TID",
+    "TRY", "UP", "W",
+    "PLR0917", "PLR1702", # preview: max positional args, max nested blocks
+]
+preview = true
+explicit-preview-rules = true
+ignore = [
+    "D203", # one-blank-line-before-class conflicts with D211
+    "D213", # multi-line-summary-second-line conflicts with D212
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+# Clean Code's measurable limits, the same as v1's TypeScript layer; the
+# judgement half is harness/AGENTS.md's.
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 3
+max-positional-args = 3
+max-nested-blocks = 3
+max-statements = 30
+max-branches = 10
+max-returns = 4
+
+# The Payload travels; the Self-test, the unit tests and the repository tooling
+# never do, nor does the installer. Only the two test trees may import them,
+# which keeps them out of payload/, with seam A, which never travels and judges
+# its dirty run by the Self-test's verdict, and the tooling's and the
+# installer's own modules and entry points. Relative imports are banned so
+# every import is named.
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"self_test".msg = "The Payload travels and the Self-test never does; Payload code cannot import it."
+"tests".msg = "The Payload travels and its unit tests never do; Payload code cannot import them."
+"tooling".msg = "The Payload travels and the repository tooling never does; Payload code cannot import it."
+"installer".msg = "The Payload travels and the installer never does; Payload code cannot import it."
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "D103", "TID251"]
+"self_test/**" = ["S101", "S603", "D103", "TID251"]
+"tooling/**" = ["TID251"]
+"installer/**" = ["TID251"]
+"check.py" = ["S603", "T201"]
+"seam_a.py" = ["T201", "TID251"]
+"judgement_set.py" = ["T201"]
+"pr_body.py" = ["T201", "TID251"]
+"install.py" = ["TID251"]
+
+[tool.mypy]
+strict = true
+files = [
+    "payload", "self_test", "tests", "tooling", "installer", "check.py", "seam_a.py",
+    "judgement_set.py", "pr_body.py", "install.py",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "self_test"]
+pythonpath = ["."]
+addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib", "-ra"]
+xfail_strict = true

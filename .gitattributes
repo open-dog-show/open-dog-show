@@ -1,0 +1,7 @@
+# >>> harness Payload: its files are stored and checked out as LF (ADR-0049)
+.claude/rules/** text eol=lf
+.claude/skills/** text eol=lf
+.github/workflows/harness-*.yml text eol=lf
+harness/** text eol=lf
+payload-lock.yml text eol=lf
+# <<< harness Payload
