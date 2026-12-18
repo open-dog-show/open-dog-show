@@ -1,0 +1,19 @@
+{
+  "attested": true,
+  "branch": "228-prettier-ignore-harness",
+  "comments": 0,
+  "findings": "unknown",
+  "first_commit_at": "2026-12-18T07:17:58Z",
+  "harness": "v1",
+  "kind": "ticket",
+  "merge_commit": "61146c8d27024834b39565e2e6553f855d57c594",
+  "merged_at": "2026-12-18T17:14:42Z",
+  "payload_version": "a2f1f7dc937289339a18591234d49859c6e18e36",
+  "pull_request": 229,
+  "red_runs": 0,
+  "reviews": 0,
+  "tickets": [
+    228
+  ],
+  "wall_clock": 35804
+}

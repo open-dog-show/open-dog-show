@@ -1,0 +1,19 @@
+{
+  "attested": true,
+  "branch": "222-track-claude",
+  "comments": 0,
+  "findings": "unknown",
+  "first_commit_at": "2026-12-18T07:03:37Z",
+  "harness": "v1",
+  "kind": "ticket",
+  "merge_commit": "4f51c4c37997e8800dad19f37da2206842e13b5f",
+  "merged_at": "2026-12-18T07:12:29Z",
+  "payload_version": "a2f1f7dc937289339a18591234d49859c6e18e36",
+  "pull_request": 223,
+  "red_runs": 0,
+  "reviews": 0,
+  "tickets": [
+    222
+  ],
+  "wall_clock": 532
+}

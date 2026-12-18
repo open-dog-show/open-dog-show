@@ -1,0 +1,22 @@
+{
+  "attested": true,
+  "branch": "210-dispatcher-enforce-handler-timeout-as-a-real-dispatch-failure-not-just-an-abort-signal",
+  "comments": 2,
+  "findings": {
+    "fixed": 17,
+    "not fixed": 16
+  },
+  "first_commit_at": "2026-09-16T16:13:06Z",
+  "harness": "v1",
+  "kind": "ticket",
+  "merge_commit": "7337a381099c2dc89dfe40cdcbfb0ddb654d2789",
+  "merged_at": "2026-12-18T07:13:59Z",
+  "payload_version": "a2f1f7dc937289339a18591234d49859c6e18e36",
+  "pull_request": 221,
+  "red_runs": 2,
+  "reviews": 0,
+  "tickets": [
+    210
+  ],
+  "wall_clock": 8002853
+}

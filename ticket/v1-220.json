@@ -1,0 +1,22 @@
+{
+  "attested": true,
+  "branch": "209-spec-review-findings-dddclean-architecture-review-remediation-full-tree-decisions-t1t8",
+  "comments": 0,
+  "findings": {
+    "fixed": 16,
+    "not fixed": 16
+  },
+  "first_commit_at": "2026-09-16T15:57:34Z",
+  "harness": "v1",
+  "kind": "ticket",
+  "merge_commit": "a9c3f05c3157e2b14a908b6fb34a824a914ea802",
+  "merged_at": "2026-09-16T16:00:29Z",
+  "payload_version": "a2f1f7dc937289339a18591234d49859c6e18e36",
+  "pull_request": 220,
+  "red_runs": 0,
+  "reviews": 0,
+  "tickets": [
+    209
+  ],
+  "wall_clock": 175
+}
