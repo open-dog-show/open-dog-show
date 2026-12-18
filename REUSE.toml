@@ -16,9 +16,28 @@ path = [
   "LICENSE",
   "NOTICE",
   ".gitignore",
+  ".gitattributes",
   ".github/.gitignore",
   ".prettierignore",
   "plop-templates/**/*.hbs",
 ]
 SPDX-FileCopyrightText = "2026 the OpenDogShow contributors"
 SPDX-License-Identifier = "AGPL-3.0-only"
+
+# The harness's installed files (#231): MIT, as harness/payload/LICENSE says, never
+# this repository's AGPL. Last and "override", so it wins over the table above and
+# over any header. The forked skills keep their upstream authors' copyright.
+[[annotations]]
+path = [
+  "harness/**",
+  "payload-lock.yml",
+  ".github/workflows/harness-*.yml",
+  ".claude/skills/**",
+  ".claude/rules/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2026 Paul Slits",
+  "the upstream authors of the forked skills named in harness/payload/NOTICE",
+]
+SPDX-License-Identifier = "MIT"
