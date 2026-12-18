@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/ticket-record.schema.json",
+  "title": "The Scoreboard's Ticket record: one per ticket, rewritten on every Claim CI counts, its last write the merged ticket's; or one per v1 pull request, the v1 baseline's (ADR-0034, ADR-0036, ADR-0046)",
+  "$defs": {
+    "record": {
+      "allOf": [
+        {
+          "if": { "required": ["harness"] },
+          "then": { "$ref": "#/$defs/v1" },
+          "else": { "$ref": "#/$defs/body" }
+        },
+        { "$ref": "scoreboard-stamp.schema.json#/$defs/stamp" }
+      ],
+      "unevaluatedProperties": false
+    },
+    "v1": {
+      "description": "A v1 pull request merged before the cut-over commit, on the common subset its history holds; keyed `v1-<pull request>` (ADR-0034).",
+      "type": "object",
+      "required": [
+        "kind",
+        "harness",
+        "pull_request",
+        "tickets",
+        "branch",
+        "merge_commit",
+        "merged_at",
+        "first_commit_at",
+        "wall_clock",
+        "red_runs",
+        "reviews",
+        "comments",
+        "findings"
+      ],
+      "properties": {
+        "kind": { "const": "ticket" },
+        "harness": { "const": "v1" },
+        "pull_request": { "$ref": "scoreboard-stamp.schema.json#/$defs/ticket" },
+        "tickets": {
+          "description": "The issues the pull request closes, sorted; none where it closes none.",
+          "type": "array",
+          "items": { "$ref": "scoreboard-stamp.schema.json#/$defs/ticket" },
+          "uniqueItems": true
+        },
+        "branch": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" },
+        "merge_commit": { "$ref": "scoreboard-stamp.schema.json#/$defs/commit" },
+        "merged_at": { "$ref": "scoreboard-stamp.schema.json#/$defs/at" },
+        "first_commit_at": {
+          "description": "When the pull request's first commit was authored.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/at"
+        },
+        "wall_clock": {
+          "description": "Seconds from the first commit's authoring to the merge.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/count"
+        },
+        "red_runs": {
+          "description": "The workflow runs on the pull request's commits that concluded in failure.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/count"
+        },
+        "reviews": {
+          "description": "The reviews a person submitted with something said: the review rounds.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/count"
+        },
+        "comments": {
+          "description": "The comments a person wrote on the pull request and in its reviews.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/count"
+        },
+        "findings": {
+          "description": "The Ticket review's findings the body's review tables list: how many were fixed and how many not, a row resolved `no findings` being none; `unknown` for a body with no such table, never zero.",
+          "oneOf": [
+            { "const": "unknown" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["fixed", "not fixed"],
+              "properties": {
+                "fixed": { "$ref": "scoreboard-stamp.schema.json#/$defs/count" },
+                "not fixed": { "$ref": "scoreboard-stamp.schema.json#/$defs/count" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "kind",
+        "ticket",
+        "pull_request",
+        "branch",
+        "tip",
+        "claims",
+        "failing_claims",
+        "attempts",
+        "gate_hits",
+        "context",
+        "slices",
+        "trust_ledger",
+        "stops",
+        "models",
+        "scenario_tests"
+      ],
+      "properties": {
+        "kind": { "const": "ticket" },
+        "ticket": { "$ref": "scoreboard-stamp.schema.json#/$defs/ticket" },
+        "pull_request": {
+          "description": "The pull request that closes the ticket, whose CI comments are counted.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/ticket"
+        },
+        "branch": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" },
+        "merge_commit": {
+          "description": "The commit the pull request merged into main as, written once by the run on main; absent from the record of a ticket not merged.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/commit"
+        },
+        "merged_at": {
+          "description": "When the pull request merged, written with the merge commit; an Escape's thirty-day window opens here.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/at"
+        },
+        "tip": {
+          "description": "The commit of the last Claim counted.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/commit"
+        },
+        "claims": {
+          "description": "Every Claim CI counted on the ticket from its report comments, the Gate set's and the review's; reported, never a floor.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/count"
+        },
+        "failing_claims": { "$ref": "scoreboard-stamp.schema.json#/$defs/count" },
+        "attempts": {
+          "description": "Per Failure identity any Claim failed on, the Claims that failed on it; sorted by identity.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["identity", "failures"],
+            "properties": {
+              "identity": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" },
+              "failures": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "gate_hits": {
+          "description": "The attempts summed per judgement-set row and its carrier, a Gate id or a Review class (ADR-0046); an identity whose row the Gate set no longer declares is left out here and kept under attempts.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["row", "carrier", "failures"],
+            "properties": {
+              "row": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" },
+              "carrier": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" },
+              "failures": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "context": {
+          "description": "The bounded context of the home the jobs ran at; null for a Legacy context, which has no Region manifest.",
+          "oneOf": [{ "type": "null" }, { "$ref": "scoreboard-stamp.schema.json#/$defs/text" }]
+        },
+        "slices": {
+          "description": "The Slice the ticket's body names in that context; none for a Legacy or a re-fill ticket that names none.",
+          "type": "array",
+          "items": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" }
+        },
+        "trust_ledger": {
+          "description": "Each Slice's trust ledger entry, from the work tree's top (ADR-0035).",
+          "type": "array",
+          "items": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" }
+        },
+        "stops": {
+          "description": "The Stops the ticket's Handover comments issued, counted by kind.",
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "wrong-scenario",
+              "ambiguous-scenario",
+              "missing-scenario",
+              "law-change",
+              "broader-repair",
+              "cap-reached",
+              "model-unavailable",
+              "red-journey"
+            ]
+          },
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        },
+        "scenario_tests": {
+          "description": "The Scenario tests the last Gate-set Claim that carried a tally executed and passed, of the Context model's count; `unknown` where no Claim carried one, never zero.",
+          "oneOf": [
+            { "const": "unknown" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["executed", "passed", "of"],
+              "properties": {
+                "executed": { "$ref": "scoreboard-stamp.schema.json#/$defs/count" },
+                "passed": { "$ref": "scoreboard-stamp.schema.json#/$defs/count" },
+                "of": { "$ref": "scoreboard-stamp.schema.json#/$defs/count" }
+              }
+            }
+          ]
+        },
+        "models": {
+          "description": "The model of every step by its Model assignment key: the implement step's as assigned, since CI never sees that run; each review step's as the one that answered, since the headless port halts on any other; null for a Verifier the human stands in for.",
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [{ "type": "null" }, { "$ref": "scoreboard-stamp.schema.json#/$defs/text" }]
+          }
+        }
+      }
+    }
+  }
+}

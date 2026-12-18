@@ -1,0 +1,54 @@
+# The Payload lock (ADR-0049), written by the installer and never edited: the installed
+# version, and a hash per locked file and marked block, its line endings read as LF.
+version: 146b16ab7b20f55186b7e1d6a449043b270b937b
+scope: capture
+files:
+  .github/workflows/harness-scoreboard.yml: 9db1ee0c41310e1d616e7345582e39512797f054e803f0aa2ea021696e4fb323
+  harness/.python-version: 5ab05f548328863dd73c057cc6bde305fc62a87522b3f28eadb9bbdd3b1409be
+  harness/payload/LICENSE: 0bc9bf4d718724b5809469a91c17dc2a7b3f86e48fbe3539f87f67ad0c805525
+  harness/payload/NOTICE: e23eca01e5687188f1de49600ea5fbf1b344abce507f88fd082291518a36286b
+  harness/payload/__init__.py: 9863e8bb0e4fe4f02c7e07eb6e5310eb08962ffe9639fb13aeb602ecf662a7df
+  harness/payload/hooks/claude-session-end.json: 4d211e084476825de5b0b965ec4a3bfb0db0ae69246ae046ac5a526a07b8328c
+  harness/payload/programs/__init__.py: 408b82a9dccb7f731231dde3ff1c0ad8fe4a44f70ee6ef0150dcb62fd4795f9e
+  harness/payload/programs/baseline/__init__.py: af881285e47e130f407fbee8ebb469ec03817662180a89130e9f4cbf8e171362
+  harness/payload/programs/baseline/program.py: fb2d3a07b23b93340e321c4945e928b0c351e3c7bbc8ea0165a316eb7eaecb28
+  harness/payload/programs/baseline/review_tables.py: a738d8b8c75e1b8c854183a96905949060e4085dd7d8564bd5768cab7df7b930
+  harness/payload/programs/baseline/v1.py: 2af6a628b7544dd8a75a239b36ff11a8d6e88ea517be8c6078eed8d4732709e1
+  harness/payload/programs/evidence/__init__.py: 0bd2bca5c3af9d96ddf6ede24d77845bc953cbd95944defdcf54f6229afea2b9
+  harness/payload/programs/evidence/fields.py: dae1c89236d5eb31c487a47c4995396d3f582c3ddbd60196a44b4373289f7499
+  harness/payload/programs/files.py: 1e582daca2ca46c1243a628a87000012543fdb0197ed30237762807d3997d559
+  harness/payload/programs/git.py: 8bb22a0fa65df4002b88955e0937592bef4c1991b312ab83942bd4372213cbd6
+  harness/payload/programs/github.py: 6df58cfe2da64182ea7222cf0278096c84288e9f502f2b90012b8743a2d7f73a
+  harness/payload/programs/headless/__init__.py: 9197b7558f8001a1f59cd1b98d00601efe5da7955e5834b91c43d085bd3605be
+  harness/payload/programs/headless/claude.py: 8882645f1ae91c9f1cd0a35b7c1ff45e8bf7a1cf5e7861216d3e460de53ff0c5
+  harness/payload/programs/launcher.py: 65c2293e7b7aa9f88e09cce64c81bbcec1fd7912a4726d52742d80f419f75be0
+  harness/payload/programs/model_assignment.py: e78f34345657b7e70db840b6108f2f55345cd7da603b8713ca548fc03128d665
+  harness/payload/programs/payload_lock.py: 9d3a5d0fd0d27e5211e15638aa42ad570f6fcdd99c4084e8e0f44b997b7ff333
+  harness/payload/programs/rollup/__init__.py: 5e450e229f8eab1b00b29ed6cfc3e14715ee3b50c49d3b64f7089894324043f6
+  harness/payload/programs/rollup/dashboard.py: cbff2f63e81d38df11d3c819119c5bdbf8b84a4f5165a6214ea1af74d3e36070
+  harness/payload/programs/rollup/figures.py: 5b5d8ee1a34f7c8b40b8e839a26d52d4dafa7f14bc46089456c4814f5a38e079
+  harness/payload/programs/rollup/program.py: 9d6b32fbdf6c4e8d70c835cab92fdfa9f0b0d97216f1424e1043a238f20f43f2
+  harness/payload/programs/rollup/records.py: 87e14645c1682edf2b7edd87db91c7a8f03b00d33e41cd49078d7dfa63d31968
+  harness/payload/programs/runner/__init__.py: 7310ec3fedc197782d6e54422b2b8c64db1570bf27b4998f6f96b978a8785cc0
+  harness/payload/programs/runner/handover.py: 42b22afa5e7cfdf22d3e7f107d757e0e9b17946adfe98cad991c72774b925701
+  harness/payload/programs/schemas.py: 529aed715c8416c03f15069f79a7618ebd5a7ba94c8bf317748abdb6b9f5bd64
+  harness/payload/programs/scoreboard.py: a3592fa2960a1512c3d3a61c55e3f21468776aa007192611b46e98f2689d66a6
+  harness/payload/programs/session/__init__.py: b19fbdc08204447b8d033f928184d4ecbedb205709573c5cdff8b0da077dbd71
+  harness/payload/programs/session/program.py: cc9be34b935b6fff07666e6ddbec968e17e81046fdaf478520962260da8fd226
+  harness/payload/programs/session/tally.py: 5e6f903249a958ac1155470e24b545872af1d92e5c8a6ed3ccd5a3b3a02fcc12
+  harness/payload/programs/target_config.py: ced29159effd8004476727d0155642b7eb70b1b793bec630212ccc034e8a40ac
+  harness/payload/programs/touchpoints.py: d397fddb92572c8891b69831536e9db4d834f33c8d41f8b962bc10ef2e06e188
+  harness/payload/schemas/deviation-record.schema.json: c0603d04664f62a2f0a15ca7e9a689cd67e46129918db3832f553e35106b5bbc
+  harness/payload/schemas/escape-record.schema.json: f0e71bbabd42d03eadbf5484f9e3c9276835653a3ea7dcf6210e754835262de6
+  harness/payload/schemas/finding-record.schema.json: a4d9bf7955c0adc5a2df8042363d23ab59b894dd43fc2b05827ee876c2639e58
+  harness/payload/schemas/install-record.schema.json: 47d89bff581f6213b50e9deef3052e98862c99c3bc19a7bfc9d5ed487344b76d
+  harness/payload/schemas/scoreboard-stamp.schema.json: 97baa658c3c60a3d86bd5ad3b47c88c961fd30fefbbbc0e95ba56b477de690f1
+  harness/payload/schemas/session-record.schema.json: 14e30a52afb269799b7f149210c57642f8e823fa14a6e096c254c58c55b8a1c4
+  harness/payload/schemas/ticket-record.schema.json: 35ccbf232fbdacc3032fc1b9bd78183da3139e4522bdb59dfe356baa097dcd5f
+  harness/payload/schemas/touchpoint-record.schema.json: 104584d7aec0ea66e776a924ec7545ae6ac0e0149c6464009b50a3d05b7d25db
+  harness/payload/workflows/harness-scoreboard.yml: 9db1ee0c41310e1d616e7345582e39512797f054e803f0aa2ea021696e4fb323
+  harness/pyproject.toml: f7fe1c8d396d0be59f913a9530127f1d121213ec25846db644675bdb1e95fb40
+  harness/uv.lock: 927bc93b407ef4ed8fdff467dcc8a3698b6fa56d1cd5f345ab4215f20729ab64
+blocks:
+  .claude/settings.json: 4d211e084476825de5b0b965ec4a3bfb0db0ae69246ae046ac5a526a07b8328c
+  .gitattributes: 7c3dcac6ef6ec630dddf410b6445c0f65395d9526bb0dfedeac3f10c8961e861

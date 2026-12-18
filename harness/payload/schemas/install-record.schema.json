@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/install-record.schema.json",
+  "title": "The Scoreboard's Install record: the last step of a green Install check, keyed by the Payload version and left out of every Ticket roll-up (ADR-0029, ADR-0034, ADR-0036, ADR-0050)",
+  "$defs": {
+    "record": {
+      "allOf": [
+        { "$ref": "#/$defs/body" },
+        { "$ref": "scoreboard-stamp.schema.json#/$defs/stamp" }
+      ],
+      "unevaluatedProperties": false
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "kind",
+        "always_on_tokens",
+        "always_on_cap",
+        "layer_tokens",
+        "rule_file_tokens",
+        "self_drift_own",
+        "self_drift_fit"
+      ],
+      "properties": {
+        "kind": { "const": "install" },
+        "always_on_tokens": {
+          "description": "The Payload's contribution to the Always-on layer as installed, in estimated tokens (ADR-0036).",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/count"
+        },
+        "always_on_cap": {
+          "description": "The cap the contribution is held to, in estimated tokens.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/count"
+        },
+        "layer_tokens": {
+          "description": "The target's whole Always-on layer, uncapped: its root files, every skill's listing line and every rule file with no paths.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/count"
+        },
+        "rule_file_tokens": {
+          "description": "Each rule file under .claude/rules/, the Payload's and the target's own, by its path, in estimated tokens.",
+          "type": "object",
+          "additionalProperties": { "$ref": "scoreboard-stamp.schema.json#/$defs/count" }
+        },
+        "self_drift_own": {
+          "description": "The Self-drift check's findings on the target's own instruction lines, reported and never red (ADR-0050).",
+          "$ref": "#/$defs/findings"
+        },
+        "self_drift_fit": {
+          "description": "The Self-drift check's findings on the Payload's fit to the target's tree, reported and never red (ADR-0050).",
+          "$ref": "#/$defs/findings"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["row", "rule", "path", "reason"],
+        "properties": {
+          "row": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" },
+          "rule": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" },
+          "path": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" },
+          "reason": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

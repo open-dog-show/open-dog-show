@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/session-record.schema.json",
+  "title": "The Scoreboard's Session record: one interactive session's tokens and models, keyed by session id, the last write winning (ADR-0034, ADR-0036, ADR-0047)",
+  "$defs": {
+    "record": {
+      "allOf": [
+        { "$ref": "#/$defs/body" },
+        { "$ref": "scoreboard-stamp.schema.json#/$defs/stamp" }
+      ],
+      "unevaluatedProperties": false
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "kind",
+        "session",
+        "ticket",
+        "assignment",
+        "assigned_model",
+        "model",
+        "models",
+        "off_assignment",
+        "input",
+        "output",
+        "cache_read",
+        "cache_creation",
+        "subagents"
+      ],
+      "properties": {
+        "kind": { "const": "session" },
+        "session": { "$ref": "scoreboard-stamp.schema.json#/$defs/text" },
+        "ticket": {
+          "description": "The ticket the branch name derives; null where it derives none.",
+          "oneOf": [{ "type": "null" }, { "$ref": "scoreboard-stamp.schema.json#/$defs/ticket" }]
+        },
+        "assignment": {
+          "description": "The Model assignment's key the launcher opened the session on; null where none did.",
+          "oneOf": [{ "type": "null" }, { "$ref": "scoreboard-stamp.schema.json#/$defs/text" }]
+        },
+        "assigned_model": {
+          "description": "The model the launcher started the session on; null where none did.",
+          "oneOf": [{ "type": "null" }, { "$ref": "scoreboard-stamp.schema.json#/$defs/text" }]
+        },
+        "model": {
+          "description": "The model that first answered the main loop; `unknown` where none did.",
+          "$ref": "scoreboard-stamp.schema.json#/$defs/text"
+        },
+        "models": {
+          "description": "How many main-loop answers each model gave, every model that answered.",
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        },
+        "off_assignment": {
+          "description": "Whether a model other than the assigned one answered the main loop; null where the launcher opened no session or no model answered (ADR-0047).",
+          "oneOf": [{ "type": "null" }, { "type": "boolean" }]
+        },
+        "input": { "$ref": "scoreboard-stamp.schema.json#/$defs/tokens" },
+        "output": { "$ref": "scoreboard-stamp.schema.json#/$defs/tokens" },
+        "cache_read": { "$ref": "scoreboard-stamp.schema.json#/$defs/tokens" },
+        "cache_creation": { "$ref": "scoreboard-stamp.schema.json#/$defs/tokens" },
+        "subagents": {
+          "description": "The subagents' tokens: `included` where the saved session totals count them among the others, `unknown` where no source holds them.",
+          "oneOf": [
+            { "$ref": "scoreboard-stamp.schema.json#/$defs/tokens" },
+            { "const": "included" }
+          ]
+        }
+      }
+    }
+  }
+}
