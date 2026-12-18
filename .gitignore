@@ -12,4 +12,7 @@ Thumbs.db
 src/smoke-test/
 .cline
 .scratch
-.claude
+# Claude Code's per-machine files; the rest of .claude/ is tracked for the harness install
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/worktrees/
