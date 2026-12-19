@@ -8,7 +8,7 @@ Each figure holds inside one cohort, the v1 baseline or one Payload version on o
 
 | Cohort | Models | Merged tickets | First merge | Last merge |
 | --- | --- | --- | --- | --- |
-| v1 baseline | — | 6 | 2026-09-16 | 2026-12-18 |
+| v1 baseline | — | 7 | 2026-09-16 | 2026-12-19 |
 
 ## Correctness
 
@@ -26,13 +26,13 @@ Each figure holds inside one cohort, the v1 baseline or one Payload version on o
 
 | Cohort | Tickets with every session known | Median tokens per ticket |
 | --- | --- | --- |
-| v1 baseline | 0 of 6 | unknown |
+| v1 baseline | 0 of 7 | unknown |
 
 ## Human time
 
 | Cohort | Touchpoints | Hours waiting on the human | Reviews and comments | Red runs | Median wall-clock hours |
 | --- | --- | --- | --- | --- | --- |
-| v1 baseline | — | — | 2 | 4 | 0.2 (of 6) |
+| v1 baseline | — | — | 2 | 4 | 0.2 (of 7) |
 
 ## Not yet recorded
 
