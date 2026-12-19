@@ -1,6 +1,6 @@
 # The Payload lock (ADR-0049), written by the installer and never edited: the installed
 # version, and a hash per locked file and marked block, its line endings read as LF.
-version: 146b16ab7b20f55186b7e1d6a449043b270b937b
+version: 33705e03c46310fcd469f0c552dee4f87cd74457
 scope: capture
 files:
   .github/workflows/harness-scoreboard.yml: 9db1ee0c41310e1d616e7345582e39512797f054e803f0aa2ea021696e4fb323
@@ -23,7 +23,7 @@ files:
   harness/payload/programs/headless/claude.py: 8882645f1ae91c9f1cd0a35b7c1ff45e8bf7a1cf5e7861216d3e460de53ff0c5
   harness/payload/programs/launcher.py: 65c2293e7b7aa9f88e09cce64c81bbcec1fd7912a4726d52742d80f419f75be0
   harness/payload/programs/model_assignment.py: e78f34345657b7e70db840b6108f2f55345cd7da603b8713ca548fc03128d665
-  harness/payload/programs/payload_lock.py: 9d3a5d0fd0d27e5211e15638aa42ad570f6fcdd99c4084e8e0f44b997b7ff333
+  harness/payload/programs/payload_lock.py: 421ac81164c23c4bb6381acea5128777197b92ccd34e9500a940e16a83aa0937
   harness/payload/programs/rollup/__init__.py: 5e450e229f8eab1b00b29ed6cfc3e14715ee3b50c49d3b64f7089894324043f6
   harness/payload/programs/rollup/dashboard.py: cbff2f63e81d38df11d3c819119c5bdbf8b84a4f5165a6214ea1af74d3e36070
   harness/payload/programs/rollup/figures.py: 5b5d8ee1a34f7c8b40b8e839a26d52d4dafa7f14bc46089456c4814f5a38e079
@@ -32,7 +32,7 @@ files:
   harness/payload/programs/runner/__init__.py: 7310ec3fedc197782d6e54422b2b8c64db1570bf27b4998f6f96b978a8785cc0
   harness/payload/programs/runner/handover.py: 42b22afa5e7cfdf22d3e7f107d757e0e9b17946adfe98cad991c72774b925701
   harness/payload/programs/schemas.py: 529aed715c8416c03f15069f79a7618ebd5a7ba94c8bf317748abdb6b9f5bd64
-  harness/payload/programs/scoreboard.py: a3592fa2960a1512c3d3a61c55e3f21468776aa007192611b46e98f2689d66a6
+  harness/payload/programs/scoreboard.py: 521208a24488e6914c40b50022030757936d4d59783883b9e87057d856a59653
   harness/payload/programs/session/__init__.py: b19fbdc08204447b8d033f928184d4ecbedb205709573c5cdff8b0da077dbd71
   harness/payload/programs/session/program.py: cc9be34b935b6fff07666e6ddbec968e17e81046fdaf478520962260da8fd226
   harness/payload/programs/session/tally.py: 5e6f903249a958ac1155470e24b545872af1d92e5c8a6ed3ccd5a3b3a02fcc12

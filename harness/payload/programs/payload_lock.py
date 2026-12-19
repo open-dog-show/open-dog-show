@@ -22,10 +22,11 @@ from typing import TYPE_CHECKING
 
 import yaml
 
-from payload.programs.files import parse_yaml, yaml_text
+from payload.programs.files import parse_yaml, read_bytes, yaml_text
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from pathlib import Path
 
 LOCK_FILE = "payload-lock.yml"
 HEADER = (
@@ -75,6 +76,20 @@ def render_lock(lock: PayloadLock) -> str:
         "blocks": dict(sorted(lock.blocks.items())),
     }
     return HEADER + yaml_text(document, width=float("inf"))
+
+
+def read_lock(root: Path) -> PayloadLock | None:
+    """Return the Payload lock at a repository's root; None when it holds none.
+
+    Raises:
+        LockError: the lock cannot be opened, is not UTF-8, or is not the lock's shape.
+    """
+    try:
+        content = read_bytes(root / LOCK_FILE)
+        return None if content is None else parse_lock(content.decode("utf-8"))
+    except (OSError, UnicodeDecodeError) as unreadable:
+        msg = f"the Payload lock {LOCK_FILE} cannot be read: {unreadable}"
+        raise LockError(msg) from unreadable
 
 
 def parse_lock(text: str) -> PayloadLock:
