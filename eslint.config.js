@@ -27,9 +27,9 @@ const allowRulesetsIndex = allowContextIndex('rulesets');
 const allowIamIndex = allowContextIndex('iam');
 
 export default tseslint.config(
-    // .claude/ is gitignored local tooling (not part of the repo's source
-    // tree) — outside this config's lint scope.
-    { ignores: ['**/node_modules/**', '**/dist/**', 'coverage/**', '.claude/**'] },
+    // .claude/ is agent tooling and harness/ the harness's installed Payload,
+    // locked by payload-lock.yml (#234): neither is this repository's source.
+    { ignores: ['**/node_modules/**', '**/dist/**', 'coverage/**', '.claude/**', 'harness/**'] },
     eslint.configs.recommended,
     ...tseslint.configs.strictTypeChecked,
     ...tseslint.configs.stylisticTypeChecked,
