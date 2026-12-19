@@ -1,0 +1,17 @@
+{
+  "attested": true,
+  "branch": "install/capture-33705e0",
+  "comments": 0,
+  "findings": "unknown",
+  "first_commit_at": "2026-12-19T09:03:45Z",
+  "harness": "v1",
+  "kind": "ticket",
+  "merge_commit": "2d01b17f68ced3b4ccfe220d825f51e5217e9505",
+  "merged_at": "2026-12-19T09:25:06Z",
+  "payload_version": "33705e03c46310fcd469f0c552dee4f87cd74457",
+  "pull_request": 233,
+  "red_runs": 0,
+  "reviews": 0,
+  "tickets": [],
+  "wall_clock": 1281
+}
