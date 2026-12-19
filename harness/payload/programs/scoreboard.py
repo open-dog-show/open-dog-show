@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING
 
 from payload.programs import git
 from payload.programs.files import PAYLOAD
+from payload.programs.payload_lock import LOCK_FILE, LockError, read_lock
 from payload.programs.schemas import Definition, ModelInvalidError, validate
 
 if TYPE_CHECKING:
@@ -91,8 +92,28 @@ class Record:
 
 
 def payload_version() -> str:
-    """Return the Payload version: the commit of the checkout the Payload's programs run from."""
-    return git.head(PAYLOAD)
+    """Return the Payload version of the checkout the Payload's programs run from."""
+    return version_at(PAYLOAD)
+
+
+def version_at(payload: Path) -> str:
+    """Return the Payload version at `payload`: its repository's lock's, else its commit.
+
+    In a target the Payload lock at the repository's root names the installed
+    version, a capture-only lock included, while the target's own commit moves with
+    every merge there (ADR-0049). The harness repository has no lock, so the version
+    is the commit its programs run from.
+
+    Raises:
+        ScoreboardError: the lock cannot be read.
+    """
+    root = git.toplevel(payload)
+    try:
+        lock = None if root is None else read_lock(root)
+    except LockError as broken:
+        msg = f"{LOCK_FILE} names no Payload version to stamp records with: {broken}"
+        raise ScoreboardError(msg) from broken
+    return git.head(payload) if lock is None else lock.version
 
 
 def ci_stamp() -> Stamp:
