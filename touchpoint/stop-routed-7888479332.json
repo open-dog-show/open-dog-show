@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-20T14:30:19Z",
+  "attested": true,
+  "kind": "touchpoint",
+  "payload_version": "6db28674b8a9cfe3eaf39748810753aac54cd7ba",
+  "subject": "cap-reached Stop",
+  "tickets": [
+    239
+  ],
+  "touchpoint": "stop routed",
+  "waiting_since": null
+}
