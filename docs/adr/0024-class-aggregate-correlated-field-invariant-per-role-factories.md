@@ -11,7 +11,7 @@ status: accepted
 > discriminated-union aggregate. The first instance is `RoleGrant` (ticket
 > [#173](https://github.com/pslits/open-dog-show/issues/173)); the shape is
 > generalised in
-> v1's `implementation-patterns/typescript.md` (retired at the harness v2 cut-over; see the [implementation-patterns skill](../../.claude/skills/implementation-patterns/SKILL.md))
+> [implementation-patterns/typescript.md](../../.claude/skills/implementation-patterns/SKILL.md)
 > ("Correlated-field invariant" under the Aggregate root section).
 
 > **Amended 2026-09-11 (#184):** two changes.
@@ -32,6 +32,16 @@ status: accepted
 >     - Motivating defect: two concurrent "replace all grants" writes silently undid a revoke.
 > - **`EventScope` carries owner ids again** and is a variant value object. See
 >   [ADR-0027](0027-roots-record-events-unit-of-work-stamps-envelope.md) and the matching amendment of ADR-0023.
+
+> **Amended 2026-12-20 (#224):** v1's `implementation-patterns/typescript.md`, which the
+> summary above and Sources cite, is gone with the harness v2 cut-over, and the skill mirror
+> its links pointed into is deleted. Both links keep v1's file name as their text and now
+> point at the installed
+> [`implementation-patterns`](../../.claude/skills/implementation-patterns/SKILL.md) skill,
+> the leading standard per the
+> [ADR-0022](0022-adopt-implementation-patterns-harness-as-leading-standard.md) amendment.
+> The "Correlated-field invariant" snippet they name is v1's; v2 does not carry it under that
+> heading. The decision stands.
 
 ## Context
 
@@ -134,5 +144,5 @@ for runtime validation").
   (`EventScope`/`TransactionScope` stay variant-VO unions; `RoleScope` is now a
   single VO with multiple factories per the ADR-0023 amendment; only the
   _aggregate_ changes).
-- v1's `implementation-patterns/typescript.md` (retired at the harness v2 cut-over; see the [implementation-patterns skill](../../.claude/skills/implementation-patterns/SKILL.md))
+- [implementation-patterns/typescript.md](../../.claude/skills/implementation-patterns/SKILL.md)
   (Aggregate root — "Correlated-field invariant" snippet).

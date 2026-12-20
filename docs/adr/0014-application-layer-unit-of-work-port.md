@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted (superseded in part by harness ADR-0033)
 ---
 
 # Application-layer UnitOfWork port
@@ -34,6 +34,15 @@ status: accepted
 >   [ADR-0027](0027-roots-record-events-unit-of-work-stamps-envelope.md).
 > - **The plop template.** It is split into two generators whose output is the checked-in sample. See
 >   [ADR-0025](0025-reference-sample-context-is-generator-output.md).
+
+> **Superseded in part 2026-12-20 by the harness v2 generator (#239):** the plop template
+> this ADR uses to stamp the use-case wiring ("The plop template" below, and the consequences
+> that lean on it) is retired, with its generators and the checked-in sample. The harness v2
+> generator emits each use case's wiring and commits every file it generates, proving the
+> tree with its regenerate-and-compare Gate
+> ([harness ADR-0033](https://github.com/pslits/ddd-clean-architecture-harness/blob/main/docs/adr/0033-fill-files-generated-shell-committed-regenerate-and-compare.md));
+> [ADR-0025](0025-reference-sample-context-is-generator-output.md) is superseded the same way.
+> The `UnitOfWork` port decision stands.
 
 ## Context
 

@@ -19,8 +19,9 @@
 
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { ESLint } from 'eslint';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Each distinct virtual `check.ts` path gets its own type-aware "default
@@ -31,23 +32,45 @@ vi.setConfig({ testTimeout: 30_000 });
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
+// An import the resolver cannot follow to a file gives the rule nothing to
+// classify, so an "allows" probe would pass whatever the policy says. Every
+// relative specifier a probe imports must therefore name a real source file.
+function expectImportsResolve(code: string, fromFile: string): void {
+    for (const [, specifier = ''] of code.matchAll(/from '(\.[^']+)'/g)) {
+        const target = resolve(dirname(fromFile), specifier.replace(/\.js$/, '.ts'));
+        expect(existsSync(target), `probe import ${specifier} must resolve to a file`).toBe(true);
+    }
+}
+
 // Helper: run the root eslint.config.js on a code snippet at a virtual path.
 async function lint(code: string, virtualPath: string): Promise<string[]> {
+    expectImportsResolve(code, resolve(rootDir, virtualPath));
     const eslint = new ESLint({ cwd: rootDir });
     const results = await eslint.lintText(code, {
         filePath: resolve(rootDir, virtualPath),
         warnIgnored: false,
     });
+    return ruleMessages(results);
+}
+
+function ruleMessages(results: ESLint.LintResult[]): string[] {
     return results
         .flatMap((r) => r.messages)
         .filter((m) => m.ruleId === 'boundaries/dependencies')
         .map((m) => m.message);
 }
 
-const domainPath = 'src/sample/domain/check.ts';
-const infraPath = 'src/sample/infrastructure/check.ts';
-const applicationPath = 'src/sample/application/check.ts';
-const interfacesPath = 'src/sample/interfaces/check.ts';
+// Virtual files in a context that does not exist on disk: enough for probes
+// whose import target lives in another context or the shared kernel.
+const domainPath = 'src/boundary-probe/domain/check.ts';
+const infraPath = 'src/boundary-probe/infrastructure/check.ts';
+const applicationPath = 'src/boundary-probe/application/check.ts';
+const interfacesPath = 'src/boundary-probe/interfaces/check.ts';
+
+// A same-context "allows" probe needs a real target in its own context. IAM
+// has real domain and application files, so those probes start in iam.
+const iamInfrastructurePath = 'src/iam/infrastructure/check.ts';
+const iamInterfacesPath = 'src/iam/interfaces/check.ts';
 
 // A "must be blocked" probe needs a real import target, or the resolver finds
 // no file and the rule has nothing to classify. Rulesets has a real
@@ -66,8 +89,8 @@ describe('cross-layer boundary enforcement', () => {
 
     it('allows infrastructure layer to import domain', async () => {
         const violations = await lint(
-            `import type { Entry } from '../domain/model/entry/entry.js';\n`,
-            infraPath,
+            `import type { User } from '../domain/model/user/user.js';\n`,
+            iamInfrastructurePath,
         );
         expect(violations, 'infra → domain should be allowed').toHaveLength(0);
     });
@@ -152,7 +175,7 @@ describe('ADR-0028: rulesets barrel — infrastructure and other contexts', () =
         expect(violations, 'infrastructure → rulesets index should be allowed').toHaveLength(0);
     });
 
-    it('allows a different context (not sample) to import the rulesets barrel', async () => {
+    it('allows a second context to import the rulesets barrel', async () => {
         const violations = await lint(
             `import type { RulesetId } from '../../rulesets/index.js';\n`,
             'src/iam/domain/check.ts',
@@ -230,30 +253,81 @@ describe('ADR-0028: iam barrel — blocked for interfaces', () => {
     });
 });
 
+// Every context in src/ today is rulesets or iam, both published along the
+// context map, so a third context's index exists only in a throwaway tree
+// under the OS temp dir. The root eslint.config.js lints that tree with its
+// own policies; only the roots (cwd, tsconfig, boundaries root, resolver
+// project) are pointed at the tree, so nothing is written into this repo.
+function writeProbeTree(): string {
+    const tree = mkdtempSync(join(tmpdir(), 'boundary-probe-'));
+    const write = (path: string, text: string): void => {
+        mkdirSync(dirname(join(tree, path)), { recursive: true });
+        writeFileSync(join(tree, path), text);
+    };
+    const rootTsconfig = JSON.parse(readFileSync(resolve(rootDir, 'tsconfig.json'), 'utf8')) as {
+        compilerOptions: unknown;
+    };
+    const compilerOptions = rootTsconfig.compilerOptions;
+    write('tsconfig.json', JSON.stringify({ compilerOptions, include: ['src/**/*.ts'] }));
+    write('src/probe-published/index.ts', 'export type ProbeId = string;\n');
+    write('src/probe-published/domain/probe.ts', 'export type ProbeName = string;\n');
+    return tree;
+}
+
+async function lintInTree(tree: string, code: string, path: string): Promise<string[]> {
+    const file = join(tree, path);
+    expectImportsResolve(code, file);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, code);
+    const eslint = new ESLint({
+        cwd: tree,
+        overrideConfigFile: resolve(rootDir, 'eslint.config.js'),
+        overrideConfig: {
+            languageOptions: { parserOptions: { tsconfigRootDir: tree } },
+            settings: {
+                'boundaries/root-path': tree,
+                'import/resolver': {
+                    typescript: { alwaysTryTypes: true, project: join(tree, 'tsconfig.json') },
+                },
+            },
+        },
+    });
+    const results = await eslint.lintFiles([file]);
+    return ruleMessages(results);
+}
+
 describe('ADR-0028: cross-context index import (not rulesets/iam)', () => {
-    // Every context in src/ today is rulesets or iam, both published along the
-    // context map. The probe writes a throwaway third context's index so the
-    // import resolves to a real file, and removes it afterwards.
-    const probeDir = resolve(rootDir, 'src/boundary-probe');
+    let tree = '';
 
     beforeAll(() => {
-        mkdirSync(probeDir, { recursive: true });
-        writeFileSync(resolve(probeDir, 'index.ts'), 'export type ProbeId = string;\n');
+        tree = writeProbeTree();
     });
 
     afterAll(() => {
-        rmSync(probeDir, { recursive: true, force: true });
+        rmSync(tree, { recursive: true, force: true });
     });
 
     it("blocks any context from importing another context's index", async () => {
-        const violations = await lint(
-            `import type { ProbeId } from '../../boundary-probe/index.js';\n`,
-            'src/rulesets/domain/check.ts',
+        const violations = await lintInTree(
+            tree,
+            `import type { ProbeId } from '../../probe-published/index.js';\n`,
+            'src/probe-consumer/domain/check.ts',
         );
         expect(
             violations.length,
             'cross-context index import (not rulesets/iam) expected a boundaries/dependencies error',
         ).toBeGreaterThan(0);
+    });
+
+    // Control: the same tree classifies a legal import as legal, so the block
+    // above comes from the policy rather than from a misread tree.
+    it('allows a context in the probe tree to import its own domain', async () => {
+        const violations = await lintInTree(
+            tree,
+            `import type { ProbeName } from './probe.js';\n`,
+            'src/probe-published/domain/check.ts',
+        );
+        expect(violations, 'same-context domain import should be allowed').toHaveLength(0);
     });
 });
 
@@ -270,8 +344,8 @@ describe('interfaces layer boundary enforcement', () => {
 
     it('allows interfaces to import same-context application', async () => {
         const violations = await lint(
-            `import { SaveEntryUseCase } from '../application/save-entry/save-entry.js';\n`,
-            interfacesPath,
+            `import { AuthenticateHandler } from '../application/authenticate/authenticate.js';\n`,
+            iamInterfacesPath,
         );
         expect(violations, 'interfaces → application should be allowed').toHaveLength(0);
     });

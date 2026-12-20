@@ -46,13 +46,15 @@ export default tseslint.config(
             parserOptions: {
                 projectService: {
                     allowDefaultProject: [
-                        'src/sample/domain/check.ts',
-                        'src/sample/application/check.ts',
-                        'src/sample/infrastructure/check.ts',
-                        'src/sample/interfaces/check.ts',
+                        'src/boundary-probe/domain/check.ts',
+                        'src/boundary-probe/application/check.ts',
+                        'src/boundary-probe/infrastructure/check.ts',
+                        'src/boundary-probe/interfaces/check.ts',
                         'src/rulesets/domain/check.ts',
                         'src/rulesets/interfaces/check.ts',
                         'src/iam/domain/check.ts',
+                        'src/iam/infrastructure/check.ts',
+                        'src/iam/interfaces/check.ts',
                     ],
                 },
             },

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted (superseded in part by harness ADR-0033)
 ---
 
 # Adopt the canonical directory-structure layout (supersedes ADR-0006/0019/0020/0014; refines ADR-0004)
@@ -27,9 +27,19 @@ status: accepted
 >   context map: any layer may import Rulesets, and only `infrastructure/` may import Identity & Access. See
 >   [ADR-0028](0028-cross-context-imports-via-index-along-context-map.md).
 
-> **Amended 2026-12-20 (#239):** the Plop generator named in the consequences and migration
-> below is retired. [ADR-0025](0025-reference-sample-context-is-generator-output.md) is superseded
-> by the harness v2 generator.
+> **Superseded in part 2026-12-20 by the harness v2 generator (#239):** the Plop generator the
+> consequences and migration below name (`plopfile.js` and its templates) is retired, with
+> the `new:context`/`new:aggregate` scripts and the checked-in sample. New contexts and
+> aggregates come from the harness v2 generator, which commits every file it generates and
+> proves the tree with its regenerate-and-compare Gate
+> ([harness ADR-0033](https://github.com/pslits/ddd-clean-architecture-harness/blob/main/docs/adr/0033-fill-files-generated-shell-committed-regenerate-and-compare.md));
+> [ADR-0025](0025-reference-sample-context-is-generator-output.md) is superseded the same way.
+> The layout this ADR adopts stands.
+
+> **Amended 2026-12-20 (#224):** the Sources entry below named v1's `placement/STRUCTURE.md`
+> by the path of a skill mirror that is now deleted. Its text keeps v1's file name, and it now
+> links the installed `placement` skill that took its place, per the
+> [ADR-0022](0022-adopt-implementation-patterns-harness-as-leading-standard.md) amendment.
 
 ## Decision
 
@@ -86,5 +96,5 @@ Drizzle behind repository ports.
 
 ## Sources
 
-- [`.claude/skills/placement/SKILL.md`](../../.claude/skills/placement/SKILL.md) (the harness — where the canonical layout is written down).
+- [`placement/STRUCTURE.md`](../../.claude/skills/placement/SKILL.md) (the harness — the canonical layout).
 - ADR-0004 / ADR-0006 / ADR-0019 / ADR-0020 / ADR-0014 (the reversed/refined decisions).
