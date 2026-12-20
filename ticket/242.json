@@ -2,7 +2,7 @@
   "attempts": [
     {
       "failures": 1,
-      "identity": "HAR-GATE-EVFIELDS field-malformed .gate-runner/evidence-fields.md"
+      "identity": "HAR-GATE-EVCLAIMS untouched-changed AGENTS.md"
     },
     {
       "failures": 5,
@@ -16,8 +16,13 @@
   "failing_claims": 6,
   "gate_hits": [
     {
+      "carrier": "HAR-GATE-EVCLAIMS",
+      "failures": 1,
+      "row": "HAR-GATE-EVCLAIMS"
+    },
+    {
       "carrier": "HAR-GATE-EVFIELDS",
-      "failures": 6,
+      "failures": 5,
       "row": "HAR-GATE-EVFIELDS"
     }
   ],
