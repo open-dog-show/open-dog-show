@@ -16,3 +16,12 @@ Thumbs.db
 .claude/worktrees/
 # The respond-pr-review skill, cloned per developer by scripts/install-respond-pr-review.py
 .claude/skills/respond-pr-review/
+
+# Per-developer skills installed locally, not by the harness Payload: listed by exact name,
+# so a skill the harness installs later is never ignored by accident.
+.claude/skills/code-review/
+.claude/skills/implement/
+.claude/skills/implement-spec/
+.claude/skills/tdd/
+.claude/skills/to-spec/
+.claude/skills/to-tickets/
