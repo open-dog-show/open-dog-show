@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 the OpenDogShow contributors
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Install or update the respond-pr-review skill under .github/skills/ and .cline/skills/.
+"""Install or update the respond-pr-review skill under .claude/skills/.
 
 The skill lives in its own repo (open-dog-show/respond-pr-review) and is consumed
-locally here, under the gitignored .github/skills/ and .cline/skills/ directories — skills are treated
+locally here, under the gitignored .claude/skills/respond-pr-review/ directory — the skill is treated
 as per-developer tooling, not tracked files. This script pins the version so every
 contributor runs the same skill, WITHOUT a git submodule (no submodule-init
 friction on fresh clones, and no .gitignore surgery).
@@ -21,8 +21,7 @@ import sys
 REPO = "https://github.com/open-dog-show/respond-pr-review"
 VERSION = "v0.1.0"
 TARGETS = [
-    os.path.join(".github", "skills", "respond-pr-review"),
-    os.path.join(".cline", "skills", "respond-pr-review"),
+    os.path.join(".claude", "skills", "respond-pr-review"),
 ]
 
 

@@ -16,7 +16,7 @@ status: accepted
 > canonical **aggregate-package** layout (`domain/model/<aggregate>/` +
 > `domain/service/` + `domain/shared/`) and `application/<UseCase>/` use-case
 > folders, per the `placement` skill's harness
-> (`.github/skills/placement/STRUCTURE.md`). Read ADR-0021 for the
+> ([`.claude/skills/placement/SKILL.md`](../../.claude/skills/placement/SKILL.md)). Read ADR-0021 for the
 > current shape.
 
 > **Amended 2026-09-11 (#184):** the `layers/` catalog data this ADR placed

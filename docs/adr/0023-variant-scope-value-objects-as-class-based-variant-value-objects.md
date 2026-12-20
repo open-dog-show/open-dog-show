@@ -11,7 +11,7 @@ status: accepted
 > implementation-patterns harness's value-object shapes, per
 > [ADR-0022](0022-adopt-implementation-patterns-harness-as-leading-standard.md).
 > The harness promotes the variant value object to a first-class object in
-> [implementation-patterns/typescript.md](../../.github/skills/implementation-patterns/typescript.md).
+> v1's `implementation-patterns/typescript.md` (retired at the harness v2 cut-over; see the [implementation-patterns skill](../../.claude/skills/implementation-patterns/SKILL.md)).
 > Per the ADR-0024 amendment below, `TransactionScope` migrates from a structural
 > discriminated union to a class-based **variant value object** (a discriminated
 > union of value-object classes, each with a private constructor plus a validating
@@ -141,6 +141,6 @@ class-aggregate decision); this ADR covers only the scope value objects
 - `pnpm typecheck` / `lint` / `test` green. No database migration — the wire
   `scope` values are unchanged.
 - The harness records the conformance in
-  [implementation-patterns/typescript.md](../../.github/skills/implementation-patterns/typescript.md)
+  v1's `implementation-patterns/typescript.md` (retired at the harness v2 cut-over; see the [implementation-patterns skill](../../.claude/skills/implementation-patterns/SKILL.md))
   (the "Variant value object" and "Same shape, multiple factories" sections), so
   the shape is discoverable from the leading standard.
