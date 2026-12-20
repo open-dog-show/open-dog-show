@@ -1,0 +1,967 @@
+entries:
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/iam/domain/model/user-role-grants/events/role-granted.ts
+      hunk: sha256:3a64f50c08ae4299fe8a5dbb112ba50dec3a443e1293c60b314cde357a2a6a0f
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/iam/domain/model/user-role-grants/events/role-revoked.ts
+      hunk: sha256:e1048c293f9164c0dd7f1e55441a5677479571ee4584bfe733e2d2f7e395a508
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/sample/domain/model/announcement/events/announcement-created.ts
+      hunk: sha256:afc44fcfd0d6f38d69c5dbf3df74d7e7e2865a71cde2548e630fcd2e676a6f91
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/sample/domain/model/announcement/events/announcement-renamed.ts
+      hunk: sha256:5be68a24c2c70ac61bd5dc4a315c63239a648db540aff81336706a824160afa0
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/sample/domain/model/item/events/item-created.ts
+      hunk: sha256:ff3684d22ed1b12e37752de740c57ca15d6a457532e4dad9281d5bd22aa4ba9d
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/sample/domain/model/item/events/item-renamed.ts
+      hunk: sha256:7a0fde338a48f9f638e4c7855782c9b706d4402c92b82a1d0c3c1c49571021d8
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/sample/domain/model/note/events/note-created.ts
+      hunk: sha256:20485822639761be60a4ceae37898e3ffa7e8b282d3e3e307e0f3c35dbfe0036
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/sample/domain/model/note/events/note-renamed.ts
+      hunk: sha256:2e84da8e9d8c06c8d46adffea0bfca1d9267dd77dc5dbb20b809206b5858ff8e
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/sample/domain/model/ticket/events/ticket-created.ts
+      hunk: sha256:240c8e0f38f5608068e1d81b282dfd6f10d7c6fe56c4a7c1ff77040942a4e47e
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-MODSTATE mutable-const
+      file: src/sample/domain/model/ticket/events/ticket-renamed.ts
+      hunk: sha256:afbd647cf9d98e374a0bab87e644a47e5c71b64f979239893c167f1ef94bde83
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-EXHAUST default-on-finite
+      file: src/Shared/infrastructure/persistence/postgres/owner-columns.ts
+      hunk: sha256:bbb165bbba1f26bcd2989ba10fc10e73542af0ea007665db248e97650734b041
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/effective-ruleset/effective-ruleset.ts
+      hunk: sha256:760642c4d1d686ec596b7c013e8d5564480afe9620b22282caf28973c5a1ee0c
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/effective-ruleset/effective-ruleset.ts
+      hunk: sha256:95cb7003c247111466571e5426471243eb69ec672f5356a139efcdd313da2832
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/effective-ruleset/effective-ruleset.ts
+      hunk: sha256:7ae90848afbbea4e2436c4516694a1d9adcad23856ea722b17808b42e531db0c
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/effective-ruleset/effective-ruleset.ts
+      hunk: sha256:a93697cdac7a771e1e0aa1fa6639e04b165004b5ba2d5cbbd658c552673aceea
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/effective-ruleset/effective-ruleset.ts
+      hunk: sha256:cab9b502628cf279b87482a4518d2e93e1ce65a422b4ae48284b063be5a081e4
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/effective-ruleset/entities/award-type.ts
+      hunk: sha256:135191baa91c89b4893c0c755c8e1619e07cf4d4b96ab83a16b51271be678cb2
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/ruleset-layer-edition/ruleset-layer-edition.ts
+      hunk: sha256:fa0c7e85003c93c4b4115514cec8ed985e9b228e53ca6ec9d273ced8628318a8
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/ruleset-layer-edition/ruleset-layer-edition.ts
+      hunk: sha256:b2bf2cb1b179749be3feff41535010d42588219bb45822daca8b8c550cd2e941
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/ruleset-layer-edition/ruleset-layer-edition.ts
+      hunk: sha256:a4b7a0da3002d39adfa158360dfe4aa22ecc784e0964aed61f45380d4c839ddc
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/model/ruleset-layer-edition/ruleset-layer-edition.ts
+      hunk: sha256:d24dda8989006bc27f9f2cf58796ae91ec56470cf4edaa4f4e7e2f28982a4d87
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-DEP cycle
+      file: src/rulesets/domain/service/award-policy/award-policy.ts
+      hunk: sha256:efbc9709dfa8cc88f161d50f87239129df735d9696b82c6ed9c0cc08348509b0
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/iam/application/authenticate/authenticate.ts
+      hunk: sha256:0b69a01331654ef77e598275e61f93138bd068ba321bc55f616187e31378d476
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/iam/application/identity-query/identity-query.ts
+      hunk: sha256:9bdbfae5139cfc17890c18e1cb6e41b6f141fed84fb7727c833e04fc50aa1d59
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/iam/application/ports/unit-of-work.ts
+      hunk: sha256:6c011de73da7743d3dd847d6b704def5e27487f6a950969d728584192596fe54
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/iam/domain/model/role-grant/role-grant.ts
+      hunk: sha256:f6d2c99f740069d016254b43bdf5ed704bdc13b4f9fa33c4a0c650aadb0ab9a5
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/iam/domain/model/role-grant/value-objects/role-scope.ts
+      hunk: sha256:00a02d721ebaf00dc90a47731d4f25fe5c65a690b768625f38a1ebbd6ba8f7f8
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/iam/domain/model/user-role-grants/events/role-granted.ts
+      hunk: sha256:f223b3ce108a7fb2111c57210d72cb170f092485ffc682e8eb52aa161d5aef77
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/iam/domain/model/user-role-grants/events/role-revoked.ts
+      hunk: sha256:f223b3ce108a7fb2111c57210d72cb170f092485ffc682e8eb52aa161d5aef77
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/iam/domain/model/user-role-grants/user-role-grants.ts
+      hunk: sha256:f92df93733ec906e0dd0bfc66070d5ecab8f7235b9c47016494aef36328320f9
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/iam/domain/model/user/user.ts
+      hunk: sha256:7e6a3c24cf7045bc2750f8cda892728ec26cecf1cbd3647d4f0d13a000e66e48
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/iam/domain/shared/domain-ids.ts
+      hunk: sha256:6cf719167cac7d56c80ae5cc47b7d65314ee667303598a2d701fe29a1ccd0dd6
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/iam/infrastructure/persistence/inmemory/fake-iam-unit-of-work.ts
+      hunk: sha256:f4264d1624f7bc262cc9cf4d940841b2401f2d66248cec9e390d07d7f0127cac
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/iam/infrastructure/persistence/inmemory/fake-iam-unit-of-work.ts
+      hunk: sha256:be3ae8881479eaeef42f1d289784c09c35694531cb9903667c92330d4c25bb81
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/model/effective-ruleset/effective-ruleset.ts
+      hunk: sha256:7e6a3c24cf7045bc2750f8cda892728ec26cecf1cbd3647d4f0d13a000e66e48
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/model/effective-ruleset/entities/award-type.ts
+      hunk: sha256:bfdb62b501caba53da578a81a2711c99262f61ef1757e5ba6d9909448cc9539c
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/model/effective-ruleset/entities/class-definition.ts
+      hunk: sha256:bfdb62b501caba53da578a81a2711c99262f61ef1757e5ba6d9909448cc9539c
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/model/effective-ruleset/entities/grade-scale.ts
+      hunk: sha256:bfdb62b501caba53da578a81a2711c99262f61ef1757e5ba6d9909448cc9539c
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/model/effective-ruleset/value-objects/age-months.ts
+      hunk: sha256:3c3d2ee7edb93a9f57ad4ea639455f6cf0fc34703e914c22e54703f44377a5e3
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/model/effective-ruleset/value-objects/age-months.ts
+      hunk: sha256:bfdb62b501caba53da578a81a2711c99262f61ef1757e5ba6d9909448cc9539c
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/model/effective-ruleset/value-objects/grade-ordinal.ts
+      hunk: sha256:3c3d2ee7edb93a9f57ad4ea639455f6cf0fc34703e914c22e54703f44377a5e3
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/model/effective-ruleset/value-objects/grade-ordinal.ts
+      hunk: sha256:bfdb62b501caba53da578a81a2711c99262f61ef1757e5ba6d9909448cc9539c
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/model/effective-ruleset/value-objects/local-date.ts
+      hunk: sha256:bfdb62b501caba53da578a81a2711c99262f61ef1757e5ba6d9909448cc9539c
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/service/award-policy/placement.ts
+      hunk: sha256:a66aa2e042c5b419324ac0d2318d9a660beb425c5bcadb007e8a0a5eeadc5319
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/service/award-policy/placement.ts
+      hunk: sha256:7e6a3c24cf7045bc2750f8cda892728ec26cecf1cbd3647d4f0d13a000e66e48
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/service/collective-award-policy/entry-ref.ts
+      hunk: sha256:a66aa2e042c5b419324ac0d2318d9a660beb425c5bcadb007e8a0a5eeadc5319
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/service/resolve-effective-ruleset.ts
+      hunk: sha256:82f93ac082bf7fccde76a4ea6c236277b2599f972396f4ba21e773fb482ed856
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/rulesets/domain/shared/domain-ids.ts
+      hunk: sha256:6cf719167cac7d56c80ae5cc47b7d65314ee667303598a2d701fe29a1ccd0dd6
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/application/create-announcement/create-announcement.ts
+      hunk: sha256:50b52e848e68914c6c93b8387268c975652b079b3cc7434e454fa38fd992a24e
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/application/create-item/create-item.ts
+      hunk: sha256:89d1dd3c5437d7b943bf4801ddb07200e4885425a8e75155812824faa7ecc58a
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/application/create-note/create-note.ts
+      hunk: sha256:b9b3c86595389e6e6b4790015295e276cca9d66373f401aa73ecc5d92f24cf90
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/application/create-ticket/create-ticket.ts
+      hunk: sha256:8fdff14e41283e15971855b83eea0317f3551a806523d9c4e06469c3077bd5b9
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/application/ports/unit-of-work.ts
+      hunk: sha256:6c011de73da7743d3dd847d6b704def5e27487f6a950969d728584192596fe54
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/application/rename-announcement/rename-announcement.ts
+      hunk: sha256:50b52e848e68914c6c93b8387268c975652b079b3cc7434e454fa38fd992a24e
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/application/rename-item/rename-item.ts
+      hunk: sha256:50b52e848e68914c6c93b8387268c975652b079b3cc7434e454fa38fd992a24e
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/application/rename-note/rename-note.ts
+      hunk: sha256:50b52e848e68914c6c93b8387268c975652b079b3cc7434e454fa38fd992a24e
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/application/rename-ticket/rename-ticket.ts
+      hunk: sha256:50b52e848e68914c6c93b8387268c975652b079b3cc7434e454fa38fd992a24e
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/announcement/announcement.ts
+      hunk: sha256:dbbfcb6f455560de33e1810df1389958c5b5e74189e066a80b2dd7286af5384e
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/announcement/events/announcement-created.ts
+      hunk: sha256:297cf6d0747be2f19e3443f15bc47af9a77a7e85e9862c76e2faaab8dcf86181
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/announcement/events/announcement-renamed.ts
+      hunk: sha256:297cf6d0747be2f19e3443f15bc47af9a77a7e85e9862c76e2faaab8dcf86181
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/item/events/item-created.ts
+      hunk: sha256:297cf6d0747be2f19e3443f15bc47af9a77a7e85e9862c76e2faaab8dcf86181
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/item/events/item-renamed.ts
+      hunk: sha256:297cf6d0747be2f19e3443f15bc47af9a77a7e85e9862c76e2faaab8dcf86181
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/item/item.ts
+      hunk: sha256:422db0a8396a45dad38d36d3f09e0d2244cf11a0338fc94d018370ae6961ed1b
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/note/events/note-created.ts
+      hunk: sha256:297cf6d0747be2f19e3443f15bc47af9a77a7e85e9862c76e2faaab8dcf86181
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/note/events/note-renamed.ts
+      hunk: sha256:297cf6d0747be2f19e3443f15bc47af9a77a7e85e9862c76e2faaab8dcf86181
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/note/note.ts
+      hunk: sha256:c442ccba3e03c39cd0cc1d442653487185cd2c772254286dca305a488b0e2798
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/ticket/events/ticket-created.ts
+      hunk: sha256:297cf6d0747be2f19e3443f15bc47af9a77a7e85e9862c76e2faaab8dcf86181
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/ticket/events/ticket-renamed.ts
+      hunk: sha256:297cf6d0747be2f19e3443f15bc47af9a77a7e85e9862c76e2faaab8dcf86181
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX index-from-inner-layer
+      file: src/sample/domain/model/ticket/ticket.ts
+      hunk: sha256:422db0a8396a45dad38d36d3f09e0d2244cf11a0338fc94d018370ae6961ed1b
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/sample/domain/shared/domain-ids.ts
+      hunk: sha256:6cf719167cac7d56c80ae5cc47b7d65314ee667303598a2d701fe29a1ccd0dd6
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/sample/infrastructure/persistence/inmemory/fake-sample-unit-of-work.ts
+      hunk: sha256:f4264d1624f7bc262cc9cf4d940841b2401f2d66248cec9e390d07d7f0127cac
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-XCTX past-index
+      file: src/sample/infrastructure/persistence/inmemory/fake-sample-unit-of-work.ts
+      hunk: sha256:be3ae8881479eaeef42f1d289784c09c35694531cb9903667c92330d4c25bb81
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT value-object-without-equality
+      file: src/rulesets/domain/model/effective-ruleset/value-objects/age-months.ts
+      hunk: sha256:499a40241085690b38e39ace05357fac9a1ead75d928c76e7407cb717d03d0b0
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT value-object-without-equality
+      file: src/rulesets/domain/model/effective-ruleset/value-objects/grade-ordinal.ts
+      hunk: sha256:9b1146407f584c946ec9afc630612a636cafa79f86ff335fe31518cb4441f5df
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT value-object-without-equality
+      file: src/rulesets/domain/model/effective-ruleset/value-objects/local-date.ts
+      hunk: sha256:ebf6c7a84fa79f379c95b043feb4d1ad3ac1a825b9d2e4ec75e3fc423a699426
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT value-object-without-equality
+      file: src/rulesets/domain/model/effective-ruleset/value-objects/local-date.ts
+      hunk: sha256:fe223daa801885f564abd67c3bd540b1515186dc32cffb8e151b9dfd9d3390b0
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT index-type-not-plain
+      file: src/iam/infrastructure/messaging/iam-event-registry.ts
+      hunk: sha256:071f98a35e26cad065e83992e2b1d7dbc9be950aef935729cc4dd778f436e9d2
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT index-type-not-plain
+      file: src/iam/infrastructure/messaging/iam-event-registry.ts
+      hunk: sha256:6664833ff8799a88b264d61ae38ebb26d4e8b39b8658727ea4ef11c62f1fff70
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT index-type-not-plain
+      file: src/iam/infrastructure/persistence/inmemory/fake-iam-unit-of-work.ts
+      hunk: sha256:b2fb7c7a8538eda52feda770304401306bc0252e15eb8403ea305712895a495a
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT index-type-not-plain
+      file: src/sample/infrastructure/messaging/sample-event-registry.ts
+      hunk: sha256:269513a649e79d6d89c53085dddc893cd859d0b72d12552bd6fed90e553f0a64
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT index-type-not-plain
+      file: src/sample/infrastructure/persistence/inmemory/fake-sample-unit-of-work.ts
+      hunk: sha256:1a05471bb7bbf458d37dd9cb01c566255084b27d4ea89c4c7e6c69adb5d5b585
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-LAYOUT index-type-not-plain
+      file: src/sample/infrastructure/persistence/postgres/pg-unit-of-work.ts
+      hunk: sha256:b627f3d955c1278135ed6748fb7d4d1038cf522af6f4fe94c6946c67e4f70e31
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/Shared/domain/event-scope.ts
+      hunk: sha256:a9607a4287d6eb1f5af6d0e941c02dd316c06d4e43e03d7920c73dd155d50156
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/Shared/domain/event-scope.ts
+      hunk: sha256:d3d1493ef056839ef197b52215b6c841cfa2c44b2579fe27116f5b7dde3e78e9
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/Shared/domain/transaction-scope.ts
+      hunk: sha256:a9607a4287d6eb1f5af6d0e941c02dd316c06d4e43e03d7920c73dd155d50156
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/Shared/domain/transaction-scope.ts
+      hunk: sha256:d3d1493ef056839ef197b52215b6c841cfa2c44b2579fe27116f5b7dde3e78e9
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/Shared/infrastructure/messaging/pg-polling-dispatcher.ts
+      hunk: sha256:add051955133c12b3238e1afff8a4e6c6b93f06b5be29c0e78bf7cc1a91be5bf
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/iam/domain/model/role-grant/role-grant.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/iam/domain/model/user-role-grants/events/role-granted.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/iam/domain/model/user-role-grants/events/role-revoked.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/iam/domain/model/user-role-grants/user-role-grants.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/iam/domain/model/user/user.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/rulesets/domain/model/effective-ruleset/effective-ruleset.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/rulesets/domain/model/ruleset-layer-edition/ruleset-layer-edition.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/announcement/announcement.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/announcement/events/announcement-created.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/announcement/events/announcement-renamed.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/item/events/item-created.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/item/events/item-renamed.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/item/item.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/note/events/note-created.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/note/events/note-renamed.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/note/note.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/ticket/events/ticket-created.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/ticket/events/ticket-renamed.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/domain/model/ticket/ticket.ts
+      hunk: sha256:e1d8322ea36fcf35a75c48648b46fa7cbfc327af119eca61b552f0935ffd8888
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/infrastructure/persistence/inmemory/fake-sample-unit-of-work.ts
+      hunk: sha256:cd33b835d82892aef4500d1c49745330d33226015334c34c096bfe82ab29994f
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/infrastructure/persistence/inmemory/fake-sample-unit-of-work.ts
+      hunk: sha256:f94b1118e9a485a0419f1d0aff141b3d67d34b650733bd23339d915cedb2efee
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: src/sample/infrastructure/persistence/postgres/pg-unit-of-work.ts
+      hunk: sha256:f94b1118e9a485a0419f1d0aff141b3d67d34b650733bd23339d915cedb2efee
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/domain/domain-event.test.ts
+      hunk: sha256:4d6c5bf7929a1fb6b11c2f9add1d118c196c7c1fe52ca0ffca7cdf9cbc082654
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/domain/domain-event.test.ts
+      hunk: sha256:c95e819ffe130d5b653fd47bdbc7631fd497eb8d409e866230821ea5fa29e8b1
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/domain/domain-event.test.ts
+      hunk: sha256:e98d2d88d9f4ea74995c28f838fa5352a9ea366128e091865b015232c87687ff
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/infrastructure/messaging/pg-polling-dispatcher.test.ts
+      hunk: sha256:7ce3731c1f1b45cb2d009ef576caec7dee8a3087a2bf9777094b8911ea2b7432
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:9a84aaef8902c041a38b31b129860276847e7a6f71a450eef81077c6540a1742
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:461582a6b41b4a41651ecd77f4ce286dc2f1e73df45fa0ada47251e0cba9df65
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES lint-disable
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:b169e6a45b56f56ebcfd83525756edaf7e8e533fddbffcc1e73005eb428d9d70
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES unsafe-assignment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:31670d8dc88c3e3709f53975f99991f98bc442c50e8e26e6fe0f29396a07b5b6
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:a1973238f0557130fd7063fb9d17439495100be64ab4e5db06ea6d208e6ac170
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:61c0ddeb68d1289be08fbbe2ca7f58b33656cfcffbe6c2edc84e1619a739f09d
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES unsafe-assignment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:494f8a2a628a5aa613fbd165cd87cbc4f580882fad4e972ec6135524214ae070
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:5fa87631a552738dc99bc581479d2ab6018e4081e7c07382bb0c7db564f93dfb
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES unsafe-assignment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:c0c8debeb979867f9c6828f22abd550bd288938fb98fc2454ff3b562fde9b0e3
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:bb6deebf37d7b5f66effa2a779f64421efdadd883dfb1a8f6f7bc1702cc552e5
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:e62248b184a9d8bb7bd9c087321d9ec61319bf0feba96e049ff10e7c59666184
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:e81758afda9edb21abf936c15198e9d50c0bf90ed302ec94e4609ede46ff3544
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/Shared/kernel-public-surface.test.ts
+      hunk: sha256:f58859142cfb143f854e1bc98a104a47949d2525006bf2106d96520c533e30aa
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/iam/domain/model/role-grant/role-grant.test.ts
+      hunk: sha256:9b140fd25912d7fedac5fe760300a679a942513eb108dc8c1baab587f900930a
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/iam/domain/model/user-role-grants/user-role-grants.test.ts
+      hunk: sha256:9b140fd25912d7fedac5fe760300a679a942513eb108dc8c1baab587f900930a
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/iam/domain/model/user/user.test.ts
+      hunk: sha256:9b140fd25912d7fedac5fe760300a679a942513eb108dc8c1baab587f900930a
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/rulesets/domain/model/effective-ruleset/effective-ruleset.test.ts
+      hunk: sha256:9b140fd25912d7fedac5fe760300a679a942513eb108dc8c1baab587f900930a
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/rulesets/domain/model/effective-ruleset/value-objects/age-months.test.ts
+      hunk: sha256:7c603e8d3dffff3e209c38b0a89e4e5aca1c0a05a0d903cc5ee9ac6b64c08af5
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/rulesets/domain/model/effective-ruleset/value-objects/grade-ordinal.test.ts
+      hunk: sha256:56ab9a6e9a2d8b703671a0f94ca1d2c6e22126e5df8f22b44bc9bf8fd958365f
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/rulesets/domain/model/effective-ruleset/value-objects/local-date.test.ts
+      hunk: sha256:3e3a9dc3048b3212ced3af8b84d22375de1dcf4c9143d6cabc397ac994fb2904
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/rulesets/domain/model/effective-ruleset/value-objects/local-date.test.ts
+      hunk: sha256:ee76864c870622a24bcc92d322957b20629b029d80d9a531a50da88ac39b964d
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/rulesets/domain/model/ruleset-layer-edition/ruleset-layer-edition.test.ts
+      hunk: sha256:9b140fd25912d7fedac5fe760300a679a942513eb108dc8c1baab587f900930a
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/rulesets/domain/service/award-policy/placement.test.ts
+      hunk: sha256:b25447f42133194483093ba79bf937e9f13eb37498556c025d0eaf97e5394562
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/rulesets/domain/service/collective-award-policy/entry-ref.test.ts
+      hunk: sha256:a902f97bc8a590349bdc5d091917dbb7f53fa77a26b24bb9647e82287d846b11
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
+    - kind: baseline
+      rule: HAR-GATE-SAFETIES ts-comment
+      file: tests/rulesets/domain/service/collective-award-policy/entry-ref.test.ts
+      hunk: sha256:f7b7b86098ad13ac1c33648b14ab43f53bcf2aa4504015e6f15fd97546eaa218
+      reason: legacy baseline
+      judge: installer
+      date: '2026-12-20'
