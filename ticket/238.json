@@ -7,7 +7,7 @@
   ],
   "attested": true,
   "branch": "244-harness-v2-follow-ups",
-  "claims": 6,
+  "claims": 7,
   "context": null,
   "failing_claims": 5,
   "gate_hits": [
@@ -33,6 +33,6 @@
   "slices": [],
   "stops": {},
   "ticket": 238,
-  "tip": "c28489fcaaac2f4d8398c073a0239209591ba7cd",
+  "tip": "67345b86d22315fbb03b575c092f4a48f4933c0f",
   "trust_ledger": []
 }
