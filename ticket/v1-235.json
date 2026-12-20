@@ -1,0 +1,19 @@
+{
+  "attested": true,
+  "branch": "234-lint-staged-skip-harness",
+  "comments": 0,
+  "findings": "unknown",
+  "first_commit_at": "2026-12-19T09:41:45Z",
+  "harness": "v1",
+  "kind": "ticket",
+  "merge_commit": "80df31ee41b89e474f545a5f3f89d3b684191277",
+  "merged_at": "2026-12-19T11:28:49Z",
+  "payload_version": "33705e03c46310fcd469f0c552dee4f87cd74457",
+  "pull_request": 235,
+  "red_runs": 0,
+  "reviews": 0,
+  "tickets": [
+    234
+  ],
+  "wall_clock": 6424
+}
