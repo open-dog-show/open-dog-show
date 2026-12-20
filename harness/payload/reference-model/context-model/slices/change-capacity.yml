@@ -1,0 +1,121 @@
+slice: Change capacity
+stories:
+  - As a facilities manager, I want to change how many people a room seats, so that its bookings fit the room as it is furnished.
+rules:
+  - name: A room's capacity is changed to the number given
+    category: happy path
+    statement: Changing a bookable room's capacity records the new number of people it seats, and the price a day it is quoted at for them.
+    scenarios:
+      - title: The one where the Garden Room seats twenty
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+        when:
+          command: Change capacity
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+            capacity: "20"
+        then:
+          events:
+            - event: Capacity changed
+              data:
+                roomId: room-1
+                capacity: "20"
+                price: "200"
+  - name: A room seats at least one person
+    category: invariant
+    invariant: A room seats someone
+    guarantor:
+      kind: declared constraint
+      detail: Capacity declares a minimum of one.
+    scenarios:
+      - title: The one where the Garden Room is changed to seat no one
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+        when:
+          command: Change capacity
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+            capacity: "0"
+        then:
+          rejected:
+            reason: Invalid input
+            data:
+              capacity: must be at least 1
+  - name: A capacity change changes the capacity
+    category: invariant
+    invariant: A capacity change changes it
+    scenarios:
+      - title: The one where the Garden Room is changed to the twelve it seats
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+        when:
+          command: Change capacity
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+            capacity: "12"
+        then:
+          rejected:
+            reason: Capacity unchanged
+            data:
+              capacity: "12"
+  - name: A withdrawn room's capacity is not changed
+    category: invariant
+    invariant: A withdrawn room stays as it is
+    guarantor:
+      kind: Code-model constraint
+      detail: Room's lifecycle allows Change capacity only while the room is bookable.
+    scenarios:
+      - title: The one where the withdrawn Garden Room is changed to seat twenty
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+          - event: Room withdrawn
+            data:
+              roomId: room-1
+        when:
+          command: Change capacity
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+            capacity: "20"
+        then:
+          rejected:
+            reason: Room not bookable

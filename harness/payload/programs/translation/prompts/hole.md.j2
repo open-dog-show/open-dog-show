@@ -1,0 +1,39 @@
+## The Hole
+
+```yaml
+{{ document | yaml }}
+```
+
+It is the {{ hole.kind.value }} of `{{ hole.element }}`. Its `options` bound the choice{% if hole.kind.enumerated %}: the choice is exactly one of them{% endif %}. Its `candidate` is the Draft's proposal{% if hole.inputs %}, computed from its `inputs`{% endif %}. Its `evidence` names the Slices, Rules, Scenarios, fields, events and elements the choice rests on.
+
+## What this judgement is ({{ row.row }})
+
+**{{ row.judgement }}.** {{ row.text }}
+{% if guidance %}
+
+## How to judge it
+
+{{ guidance }}
+{% endif %}
+
+## The shape of a choice
+
+A choice of this kind fits this JSON Schema:
+
+```json
+{{ schema | json }}
+```
+
+The Code model declares these types: {{ types | join(", ") }}. A field a choice types names one of them.
+
+## The evidence
+
+The Context model files the Hole's evidence reaches, under `context-model/`:
+{% for file in files %}
+
+### `context-model/{{ file.path }}`
+
+```yaml
+{{ file.text | trim }}
+```
+{% endfor %}

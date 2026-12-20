@@ -1,0 +1,133 @@
+# The Payload's issue-closed workflow (ADR-0030, ADR-0032), a locked file: a
+# target never edits it, and what it does differently goes in its config
+# (ADR-0049).
+#
+# A Slice ticket closes when its Slice pull request merges. Once every Slice
+# ticket of a Spec has closed, the Spec review runs its three passes, clones,
+# drift and conformance, over the context as main holds it, and opens the
+# Spec's Findings issue with every hit as an item to dispose, and its Review
+# sheet once the review is due. A Findings issue
+# closed with an item undisposed, and a Spec, a Feature ticket labelled
+# `signed`, closed while its Definition of done is red, are reopened by
+# spec-done, with a comment naming why. A Spec's journeys are green only on
+# the integration workflow's latest finished run on main, which spec-done
+# reads. Two Escape sources run here (HAR-SELF-01): the Spec review writes an
+# Escape of each Slice ticket whose merged diff holds a hit's file, and a
+# Findings issue closed with a departure disposed as a defect in a filled
+# region is an Escape of each Slice ticket whose Fill files its repair touches.
+name: harness-done
+
+on:
+  issues:
+    types: [closed]
+
+# The programs open, comment on, close and reopen issues and read the
+# integration workflow's runs; the jobs that write Escapes and Touchpoints
+# alone write the scoreboard branch.
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+# What a target does differently is set in its repository variables, never in
+# this file (ADR-0049, ADR-0071), as the push workflow reads them.
+env:
+  HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
+  HARNESS_PROJECT: ${{ vars.HARNESS_PROJECT || 'harness' }}
+
+jobs:
+  # A run per closed issue, never cancelled. GitHub keeps one pending run per
+  # concurrency group and cancels the one before it, so a group shared by
+  # every issue would drop a close. Two Slice tickets of one Spec closing
+  # within one run can each find the other closed and open a Findings issue
+  # apiece; the review then closes every one but the lowest-numbered.
+  spec-review:
+    if: ${{ contains(github.event.issue.labels.*.name, 'slice') }}
+    runs-on: ubuntu-latest
+    # It writes the Spec review's Escapes to the scoreboard branch.
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+    concurrency:
+      group: harness-spec-review-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      # Main as every merged Slice left it, with its history: the passes read
+      # its work tree, and the Review sheet whether the integration run's
+      # commit descends from the one the review read.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      # The issue's number reaches the program through the environment, never
+      # spliced into the command.
+      - name: Spec review
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: uv run --locked --no-dev python -m payload.programs.spec_review.program "$GITHUB_WORKSPACE/$HARNESS_HOME" "$ISSUE"
+
+      # A Findings issue opened with the workflow's own token starts no other
+      # workflow, and main's integration run may have finished before it, so
+      # the Review sheet is posted here once that run covers the review.
+      - name: Review sheet
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --locked --no-dev python -m payload.programs.feature_review.program sheet "$GITHUB_WORKSPACE/$HARNESS_HOME"
+
+  spec-done:
+    if: ${{ contains(github.event.issue.labels.*.name, 'signed') || contains(github.event.issue.labels.*.name, 'findings') }}
+    runs-on: ubuntu-latest
+    # It writes a Findings issue's close and its departures' Escapes to the
+    # scoreboard branch.
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+    concurrency:
+      group: harness-spec-done-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      # Main with its history: the Suppression list is read there, and whether
+      # the integration run's commit descends from the one the review read.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      - name: spec-done
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: uv run --locked --no-dev python -m payload.programs.spec_done.program "$GITHUB_WORKSPACE/$HARNESS_HOME" "$ISSUE"
+
+      # After spec-done, which reopens a Findings issue closed undisposed: only
+      # one still closed is the Spec's close.
+      - name: Feature review Escapes
+        if: ${{ contains(github.event.issue.labels.*.name, 'findings') }}
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: uv run --locked --no-dev python -m payload.programs.escapes.program departures "$GITHUB_WORKSPACE/$HARNESS_HOME" "$ISSUE"

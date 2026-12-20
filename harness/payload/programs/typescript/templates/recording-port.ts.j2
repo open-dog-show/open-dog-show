@@ -1,0 +1,14 @@
+{% set name = port.name | pascal %}
+{{ generated_note }}
+{% if value_types %}
+
+import type { {{ value_types | join(", ") }} } from "{{ imports.value_types }}";
+{% endif %}
+
+/** {{ port.name }}, as the {{ port.system }} fulfils it: the command's fields, as plain data. */
+export type {{ name }}Command = { {{ port.input | members }} };
+
+/** The outgoing port to the {{ port.system }}: it fulfils {{ port.name }} and returns nothing. */
+export interface {{ name }} {
+  fulfil(command: {{ name }}Command): Promise<void>;
+}

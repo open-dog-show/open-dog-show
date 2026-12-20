@@ -1,0 +1,9 @@
+{% set name = region.element | pascal %}
+// The Fill file of the {{ region.name }} region: replace this scaffold's body.
+
+import type { Project{{ name }} } from "{{ imports.owner }}";
+import { RegionUnfilled } from "{{ imports.region_unfilled }}";
+
+export const project: Project{{ name }} = () => {
+  throw new RegionUnfilled({{ region.name | ts }});
+};

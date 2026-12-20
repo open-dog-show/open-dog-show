@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+
+slice: Confirm booking
+rules:
+  - name: A weekday booking is confirmed by mail
+    category: policy
+    scenarios:
+      - title: The one where the Garden Room's booking for the fifth is confirmed
+        test:
+          file: tests/application/confirm-booking/confirm-booking.scenarios.test.ts
+          name: "Confirm booking › Rule: A weekday booking is confirmed by mail › The one where the Garden Room's booking for the fifth is confirmed"
+      - title: The one where the Garden Room's booking for Saturday the tenth is not confirmed
+        test:
+          file: tests/application/confirm-booking/confirm-booking.scenarios.test.ts
+          name: "Confirm booking › Rule: A weekday booking is confirmed by mail › The one where the Garden Room's booking for Saturday the tenth is not confirmed"
+actors: []
+fills:
+  - region: Falls on a weekday service
+    file: src/domain/service/falls-on-a-weekday.service.ts
+generated:
+  - src/application/confirm-booking/confirm-booking.ts
+  - src/domain/service/falls-on-a-weekday.ts
+  - tests/application/confirm-booking/confirm-booking.scenarios.test.ts
+translation: code-model/translation.yml
+unresolved: []

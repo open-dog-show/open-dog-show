@@ -1,0 +1,82 @@
+aggregate: Booking
+identity:
+  field: bookingId
+  type: BookingId
+  strategy: id generator
+  timing: early
+state:
+- field: bookingId
+  type: BookingId
+- field: roomId
+  type: RoomId
+- field: day
+  type: Day
+- field: bookedBy
+  type: StaffMemberId
+commands:
+- name: Book room
+  slice: Book room
+  creates: true
+  actors:
+  - Facilities manager
+  - Booker
+  fields:
+  - field: roomId
+    type: RoomId
+  - field: day
+    type: Day
+  - field: bookedBy
+    type: StaffMemberId
+  from_actor:
+    bookedBy: staffMemberId
+  ports:
+  - Id generator
+  services: []
+  existence_checks:
+  - field: roomId
+    aggregate: Room
+    rejection: No such room
+  decision_model:
+    state:
+    - field: heldBy
+      type: BookingId
+    events:
+    - event: Room booked
+      key:
+        roomId: roomId
+        day: day
+      evolve:
+        heldBy: bookingId
+  rules:
+  - A room is booked for the day given
+  - A room is not booked twice on one day
+  - A day is a date that exists
+  - Only a registered room is booked
+  rejections:
+  - name: Room already booked
+    rule: A room is not booked twice on one day
+    fields:
+    - field: bookingId
+      type: BookingId
+  - name: No such room
+    rule: Only a registered room is booked
+    fields:
+    - field: roomId
+      type: RoomId
+  exposed: true
+events:
+- name: Room booked
+  fields:
+  - field: bookingId
+    type: BookingId
+  - field: roomId
+    type: RoomId
+  - field: day
+    type: Day
+  - field: bookedBy
+    type: StaffMemberId
+  evolve:
+    bookingId: bookingId
+    roomId: roomId
+    day: day
+    bookedBy: bookedBy

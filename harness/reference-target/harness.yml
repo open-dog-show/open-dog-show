@@ -1,0 +1,4 @@
+stack: typescript
+header:
+  - "SPDX-License-Identifier: MIT"
+instance: apps/web/server.ts

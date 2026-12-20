@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/persona-pass.schema.json",
+  "title": "The persona challenge pass: the briefs the human confirmed, and each persona's debrief",
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "briefs": {
+      "description": "The persona briefs the human confirmed in one batch, on the storm's Feature ticket.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature", "personas"],
+      "properties": {
+        "feature": { "type": "integer", "minimum": 1 },
+        "journeys_ticket": { "type": "integer", "minimum": 1 },
+        "personas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "mission", "areas"],
+            "properties": {
+              "role": { "$ref": "#/$defs/text" },
+              "mission": { "$ref": "#/$defs/text" },
+              "areas": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } },
+              "walk": {
+                "description": "The primary user's mission: walk the feature as its user.",
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "proposal": {
+      "description": "A Hot spot proposal, in the Hot spot's own fields but those the facilitator sets.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rank",
+        "name",
+        "question",
+        "kind",
+        "about",
+        "basis",
+        "basis_detail",
+        "why",
+        "answer_by",
+        "boundary"
+      ],
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1 },
+        "name": { "$ref": "context-model.schema.json#/$defs/hotSpot/properties/name" },
+        "question": { "$ref": "context-model.schema.json#/$defs/hotSpot/properties/question" },
+        "kind": { "enum": ["unsure", "disagreement", "risk", "assumption"] },
+        "about": { "$ref": "context-model.schema.json#/$defs/hotSpot/properties/about" },
+        "basis": { "$ref": "context-model.schema.json#/$defs/hotSpot/properties/basis" },
+        "basis_detail": {
+          "$ref": "context-model.schema.json#/$defs/hotSpot/properties/basis_detail"
+        },
+        "why": { "$ref": "context-model.schema.json#/$defs/hotSpot/properties/why" },
+        "answer_by": { "$ref": "context-model.schema.json#/$defs/hotSpot/properties/answer_by" },
+        "boundary": { "type": "boolean" }
+      }
+    },
+    "debrief": {
+      "description": "One persona's debrief: its mission, at most eight ranked proposals, what it could not judge.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mission", "proposals", "obstacles"],
+      "properties": {
+        "mission": { "$ref": "#/$defs/text" },
+        "proposals": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/proposal" } },
+        "obstacles": { "type": "string" },
+        "walk": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } }
+      }
+    }
+  }
+}

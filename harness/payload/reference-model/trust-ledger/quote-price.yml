@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+
+slice: Quote price
+rules:
+  - name: A room is priced at ten a seat
+    category: happy path
+    scenarios:
+      - title: The one where a room that seats twelve is quoted
+        test:
+          file: tests/domain/service/quote-price.scenarios.test.ts
+          name: "Quote price › Rule: A room is priced at ten a seat › The one where a room that seats twelve is quoted"
+actors: []
+fills:
+  - region: Quote price service
+    file: src/domain/service/quote-price.service.ts
+generated:
+  - src/domain/service/quote-price.ts
+  - tests/domain/service/quote-price.scenarios.test.ts
+translation: code-model/translation.yml
+unresolved: []

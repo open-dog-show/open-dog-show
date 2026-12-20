@@ -1,0 +1,124 @@
+context: Room booking
+actors:
+- name: Facilities manager
+  identity:
+    field: staffMemberId
+    type: StaffMemberId
+  acts_for:
+  - field: buildingId
+    type: BuildingId
+- name: Booker
+  identity:
+    field: staffMemberId
+    type: StaffMemberId
+  acts_for: []
+id_types:
+- BookingId
+- BuildingId
+- RoomId
+- SeatId
+- StaffMemberId
+value_types:
+- name: Capacity
+  base: integer
+  constraints:
+    minimum: '1'
+- name: Day
+  base: date
+- name: Name
+  base: text
+  constraints:
+    min_length: 1
+    max_length: 100
+  validate:
+  - A room's name is not blank
+- name: Position
+  attributes:
+  - field: row
+    type: Row
+  - field: number
+    type: SeatNumber
+- name: Price
+  base: integer
+  constraints:
+    minimum: '0'
+- name: Row
+  base: text
+  constraints:
+    pattern: ^[A-Z]$
+- name: SeatNumber
+  base: integer
+  constraints:
+    minimum: '1'
+- name: Weekday
+  base: boolean
+ports:
+- name: Id generator
+  kind: controlling
+- name: Send booking confirmation
+  kind: recording
+  system: Mail service
+  input:
+  - field: bookingId
+    type: BookingId
+  - field: roomId
+    type: RoomId
+  - field: day
+    type: Day
+domain_services:
+- name: Quote price
+  slice: Quote price
+  rules:
+  - A room is priced at ten a seat
+  inputs:
+  - field: capacity
+    type: Capacity
+  result:
+  - field: price
+    type: Price
+- name: Falls on a weekday
+  inputs:
+  - field: day
+    type: Day
+  result:
+  - field: weekday
+    type: Weekday
+read_models:
+- name: Room bookings
+  slice: Room bookings
+  rules:
+  - Every booking is listed with its room and day
+  - Nothing is listed while nothing is booked
+  key:
+  - bookingId
+  fields:
+  - field: bookingId
+    type: BookingId
+  - field: roomId
+    type: RoomId
+  - field: day
+    type: Day
+  readers:
+  - Facilities manager
+  sources:
+  - event: Room booked
+    mapping:
+      bookingId: bookingId
+      roomId: roomId
+      day: day
+policies:
+- name: Confirm booking
+  slice: Confirm booking
+  rules:
+  - A weekday booking is confirmed by mail
+  triggers:
+  - Room booked
+  issues: Send booking confirmation
+  condition:
+    service: Falls on a weekday
+    inputs:
+      day: day
+  mapping:
+    bookingId: bookingId
+    roomId: roomId
+    day: day

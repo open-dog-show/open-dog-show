@@ -1,0 +1,54 @@
+slice: Room bookings
+stories:
+  - As a facilities manager, I want to see every booking of the rooms with its day, so that each room is ready on the days it is booked.
+rules:
+  - name: Every booking is listed with its room and day
+    category: happy path
+    statement: The room bookings list each booking once, with the room it holds and its day, in the order they were made.
+    scenarios:
+      - title: The one where the Garden Room and the Box Room are booked for the fifth
+        given:
+          - event: Room booked
+            data:
+              bookingId: booking-1
+              roomId: room-1
+              day: "2026-10-05"
+              bookedBy: booker-1
+          - event: Room booked
+            data:
+              bookingId: booking-2
+              roomId: room-2
+              day: "2026-10-05"
+              bookedBy: booker-1
+        reader:
+          name: Facilities manager
+          data:
+            staffMemberId: manager-1
+            buildingId: building-1
+        then:
+          rows:
+            - bookingId: booking-1
+              roomId: room-1
+              day: "2026-10-05"
+            - bookingId: booking-2
+              roomId: room-2
+              day: "2026-10-05"
+  - name: Nothing is listed while nothing is booked
+    category: alternative path
+    statement: Before the first booking the room bookings list nothing, however many rooms are registered.
+    scenarios:
+      - title: The one where rooms are registered and none is booked
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+        reader:
+          name: Facilities manager
+          data:
+            staffMemberId: manager-1
+            buildingId: building-1
+        then:
+          rows: []

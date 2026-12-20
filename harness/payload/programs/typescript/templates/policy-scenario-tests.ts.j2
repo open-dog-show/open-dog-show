@@ -1,0 +1,36 @@
+{% set name = policy.name | pascal %}
+{% set port = policy.issues | pascal %}
+{% set port_field = policy.issues | camel %}
+{{ generated_note }}
+
+import { describe, expect, it } from "vitest";
+import { {{ policy.name | camel }}Policy, type {{ name }}Trigger } from "{{ imports.policy }}";
+import { Recording{{ port }} } from "{{ imports.recording_fake }}";
+import { anyUnfilled } from "{{ imports.scaffold_check }}";
+
+{% include "serving-regions.ts.j2" %}
+
+describe({{ slice.name | ts }}, () => {
+{% for rule in rules %}
+{% if not loop.first %}
+
+{% endif %}
+  describe({{ rule.name | rule_title | ts }}, () => {
+{% for scenario in rule.scenarios %}
+{% if not loop.first %}
+
+{% endif %}
+    it.skipIf(unfilled)({{ scenario.title | ts }}, async () => {
+      // The Given, as the Storm wrote it: each event the policy reacts to, in order.
+      const given = {{ scenario.given }} as {{ name }}Trigger[];
+      const {{ port_field }} = new Recording{{ port }}();
+      const react = {{ policy.name | camel }}Policy({ {{ port_field }} });
+      for (const event of given) {
+        await react(event);
+      }
+      expect({{ port_field }}.recorded).toStrictEqual({{ scenario.expected }});
+    });
+{% endfor %}
+  });
+{% endfor %}
+});

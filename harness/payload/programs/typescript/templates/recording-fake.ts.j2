@@ -1,0 +1,19 @@
+{% set name = element | pascal %}
+{{ generated_note }}
+
+import type { {{ name }}, {{ name }}Command } from "{{ imports.recording_port }}";
+
+/** Keeps every {{ element }} it is asked to fulfil, for a Scenario's Then to compare. */
+export class Recording{{ name }} implements {{ name }} {
+  readonly #recorded: {{ name }}Command[] = [];
+
+  /** Every command it was asked to fulfil, in order. */
+  get recorded(): readonly {{ name }}Command[] {
+    return [...this.#recorded];
+  }
+
+  fulfil(command: {{ name }}Command): Promise<void> {
+    this.#recorded.push(command);
+    return Promise.resolve();
+  }
+}

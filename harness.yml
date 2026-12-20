@@ -1,0 +1,2 @@
+stack: typescript
+install: pnpm install --frozen-lockfile

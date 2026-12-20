@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+
+slice: Withdraw room
+rules:
+  - name: A room is withdrawn
+    category: happy path
+    scenarios:
+      - title: The one where the Garden Room is withdrawn
+        test:
+          file: tests/application/withdraw-room/withdraw-room.scenarios.test.ts
+          name: "Withdraw room › Rule: A room is withdrawn › The one where the Garden Room is withdrawn"
+actors:
+  - actor: Facilities manager
+    file: src/application/withdraw-room/withdraw-room.ts
+    symbol: handle
+fills:
+  - region: Withdraw room decide
+    file: src/domain/model/room/withdraw-room.decide.ts
+generated:
+  - src/application/withdraw-room/withdraw-room.ts
+  - src/interfaces/http/controllers/withdraw-room.ts
+  - tests/application/withdraw-room/withdraw-room.scenarios.test.ts
+translation: code-model/translation.yml
+unresolved: []

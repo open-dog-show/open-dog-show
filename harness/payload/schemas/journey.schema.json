@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/journey.schema.json",
+  "title": "Journey scenario (ADR-0022, as decided by ADR-0026): one file per journey in `journeys/`",
+  "description": "A journey names the contexts and features it crosses and lists its steps in order. A step has no Given: the deployed instance and the earlier steps are the state. Ids and times the instance produces are captured from a Then, and a later step's data refers to a capture as `${name}`. `strictRequired` and `strictMinItems` are what the strict mode demands beyond the draft shape, as in the Context model's schema.",
+  "$defs": {
+    "name": { "type": "string", "minLength": 1 },
+    "names": { "type": "array", "items": { "$ref": "#/$defs/name" }, "uniqueItems": true },
+    "fieldName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+    "data": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/fieldName" },
+      "additionalProperties": { "type": "string" }
+    },
+    "actor": {
+      "description": "The actor or credential the outside sends the step with.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["data"],
+      "properties": { "name": { "$ref": "#/$defs/name" }, "data": { "$ref": "#/$defs/data" } }
+    },
+    "when": {
+      "description": "One exposed command of one context with its data, or one read model queried.",
+      "type": "object",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "required": ["context", "command"],
+          "strictRequired": ["data"],
+          "properties": {
+            "context": { "$ref": "#/$defs/name" },
+            "command": { "$ref": "#/$defs/name" },
+            "actor": { "$ref": "#/$defs/actor" },
+            "data": { "$ref": "#/$defs/data" }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["context", "read_model"],
+          "properties": {
+            "context": { "$ref": "#/$defs/name" },
+            "read_model": { "$ref": "#/$defs/name" },
+            "actor": { "$ref": "#/$defs/actor" },
+            "data": { "$ref": "#/$defs/data" }
+          }
+        }
+      ]
+    },
+    "then": {
+      "description": "A published event with data, or the read model's rows.",
+      "type": "object",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "required": ["event"],
+          "strictRequired": ["data"],
+          "properties": { "event": { "$ref": "#/$defs/name" }, "data": { "$ref": "#/$defs/data" } }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["rows"],
+          "properties": { "rows": { "type": "array", "items": { "$ref": "#/$defs/data" } } }
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["when"],
+      "strictRequired": ["then"],
+      "properties": {
+        "when": { "$ref": "#/$defs/when" },
+        "then": { "$ref": "#/$defs/then" },
+        "captures": {
+          "description": "Capture name to the field of the Then whose value the instance produced.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/fieldName" },
+          "additionalProperties": { "$ref": "#/$defs/fieldName" }
+        }
+      }
+    },
+    "journey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["journey"],
+      "strictRequired": ["contexts", "features", "steps"],
+      "properties": {
+        "journey": { "$ref": "#/$defs/name" },
+        "contexts": { "$ref": "#/$defs/names", "strictMinItems": 1 },
+        "features": { "$ref": "#/$defs/names", "strictMinItems": 1 },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" }, "strictMinItems": 1 }
+      }
+    }
+  }
+}

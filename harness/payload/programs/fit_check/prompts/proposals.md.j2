@@ -1,0 +1,35 @@
+# Propose whole-map changes
+
+You are checking a planned effort's capability list against the target's context map, the last step of planning before the capabilities are cut into features. A program has already raised each capability keyed to no context, to several, or to a context the map lacks. Your part is what no single capability shows: whether the capabilities, taken together, imply a different set of bounded contexts.
+
+Propose at most {{ cap }} changes, each one of these kinds:
+
+- `split`: one context on the map should become two or more;
+- `merge`: two or more contexts on the map should become one;
+- `new context`: a context the map lacks should hold some of the capabilities;
+- `retired context`: a context on the map no longer has a reason to exist.
+
+Moving one capability between contexts that already exist is not a whole-map change: leave it out. Propose nothing when the map fits the list; an empty list is a good answer. Each proposal names the capabilities behind it, by their names below, and gives one reason in one sentence. A person rules each proposal, so propose only what you would defend to them.
+
+Read only what this prompt holds. You have no tools: do not ask for a file.
+
+## The capability list
+
+{% for capability in capabilities %}
+- **{{ capability.name }}**, keyed to {{ capability.contexts | join(", ") or "no context" }}
+{% endfor %}
+
+## The context map
+
+<context-map>
+{{ context_map }}</context-map>
+
+## Your answer
+
+Answer with one JSON object and nothing else:
+
+```json
+{"proposals": [{"kind": "split", "contexts": ["<a context on the map>"], "capabilities": ["<a capability above>"], "reason": "<one sentence>"}]}
+```
+
+For `split` and `retired context`, `contexts` holds the one context on the map; for `merge`, the two or more contexts on the map; for `new context`, the one new name.

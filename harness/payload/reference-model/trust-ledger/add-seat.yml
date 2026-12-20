@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: MIT
+
+slice: Add seat
+rules:
+  - name: A seat is added at the position given
+    category: happy path
+    scenarios:
+      - title: The one where seat A1 is added to the Garden Room
+        test:
+          file: tests/application/add-seat/add-seat.scenarios.test.ts
+          name: "Add seat › Rule: A seat is added at the position given › The one where seat A1 is added to the Garden Room"
+  - name: A seat beyond the room's capacity grows it
+    category: alternative path
+    scenarios:
+      - title: The one where a second seat is added to a room that seats one
+        test:
+          file: tests/application/add-seat/add-seat.scenarios.test.ts
+          name: "Add seat › Rule: A seat beyond the room's capacity grows it › The one where a second seat is added to a room that seats one"
+  - name: A seat is numbered from one
+    category: validation
+    scenarios:
+      - title: The one where the seat is numbered zero
+        test:
+          file: tests/application/add-seat/add-seat.scenarios.test.ts
+          name: "Add seat › Rule: A seat is numbered from one › The one where the seat is numbered zero"
+    homes:
+      - kind: value type
+        made: generated
+        file: src/domain/model/value-types.ts
+        symbol: toPosition
+  - name: No two seats of a room share a position
+    category: invariant
+    invariant: Seats are at distinct positions
+    scenarios:
+      - title: The one where a second seat is added at A1
+        test:
+          file: tests/application/add-seat/add-seat.scenarios.test.ts
+          name: "Add seat › Rule: No two seats of a room share a position › The one where a second seat is added at A1"
+    homes:
+      - kind: decide
+        made: filled
+        file: src/domain/model/room/add-seat.decide.ts
+        symbol: decide
+        builds: PositionTaken
+actors:
+  - actor: Facilities manager
+    file: src/application/add-seat/add-seat.ts
+    symbol: handle
+fills:
+  - region: Add seat decide
+    file: src/domain/model/room/add-seat.decide.ts
+  - region: Quote price service
+    file: src/domain/service/quote-price.service.ts
+generated:
+  - src/application/add-seat/add-seat.ts
+  - src/interfaces/http/controllers/add-seat.ts
+  - tests/application/add-seat/add-seat.scenarios.test.ts
+translation: code-model/translation.yml
+unresolved: []

@@ -1,0 +1,8 @@
+# Payload config: the cap on the Fit check's whole-map proposals (ADR-0052).
+#
+# At the end of charting an agent proposes a few splits, merges, new or retired
+# contexts that the capability list implies together, and the human rules each
+# one. The prompt asks for at most this many, and the program keeps only the
+# first this many it is given. The number is unmeasured, as ADR-0037's cap of
+# eight persona proposals is, and moves only in a self-improvement pull request.
+proposals: 3

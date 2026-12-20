@@ -1,0 +1,14 @@
+{% if contracts %}
+
+## What the generated code promises each Fill
+
+Each Fill file below is called by generated code the change does not touch. Its Fill type, as that code declares it, says what the Fill is given and how it is called: judge the Fill's lines against it. The type is generated, so it is not under review, and the Fill need not repeat what the calling code already does.
+{% for contract in contracts %}
+
+### `{{ contract.fill }}`, typed in `{{ contract.declared_in }}`
+
+```ts
+{{ contract.text }}
+```
+{% endfor %}
+{% endif %}

@@ -1,0 +1,180 @@
+aggregate: Room
+identity:
+  field: roomId
+  type: RoomId
+  strategy: id generator
+  timing: early
+state:
+- field: roomId
+  type: RoomId
+- field: buildingId
+  type: BuildingId
+- field: name
+  type: Name
+- field: capacity
+  type: Capacity
+members:
+- name: Seat
+  field: seats
+  identity:
+    field: seatId
+    type: SeatId
+  attributes:
+  - field: position
+    type: Position
+lifecycle:
+  field: status
+  states:
+  - Bookable
+  - Withdrawn
+  initial: Bookable
+  rejection: Room not bookable
+  allowed_in:
+    Register room:
+    - Bookable
+    Change capacity:
+    - Bookable
+    Withdraw room:
+    - Bookable
+    Add seat:
+    - Bookable
+  moves_to:
+    Room registered: Bookable
+    Room withdrawn: Withdrawn
+commands:
+- name: Register room
+  slice: Register room
+  creates: true
+  actors:
+  - Facilities manager
+  fields:
+  - field: buildingId
+    type: BuildingId
+  - field: name
+    type: Name
+  - field: capacity
+    type: Capacity
+  from_actor:
+    buildingId: buildingId
+  ports:
+  - Id generator
+  services: []
+  rules:
+  - A room is registered under the name given
+  - A room's name is not blank
+  - Only a facilities manager registers a room
+  rejections: []
+  exposed: true
+- name: Change capacity
+  slice: Change capacity
+  creates: false
+  actors:
+  - Facilities manager
+  fields:
+  - field: roomId
+    type: RoomId
+  - field: capacity
+    type: Capacity
+  ports: []
+  services:
+  - Quote price
+  rules:
+  - A room's capacity is changed to the number given
+  - A room seats at least one person
+  - A capacity change changes the capacity
+  - A withdrawn room's capacity is not changed
+  rejections:
+  - name: Capacity unchanged
+    rule: A capacity change changes the capacity
+    fields:
+    - field: capacity
+      type: Capacity
+  exposed: true
+- name: Withdraw room
+  slice: Withdraw room
+  creates: false
+  actors:
+  - Facilities manager
+  fields:
+  - field: roomId
+    type: RoomId
+  ports: []
+  services: []
+  rules:
+  - A room is withdrawn
+  rejections: []
+  exposed: true
+- name: Add seat
+  slice: Add seat
+  creates: false
+  actors:
+  - Facilities manager
+  fields:
+  - field: roomId
+    type: RoomId
+  - field: position
+    type: Position
+  - field: seatId
+    type: SeatId
+  from_id_generator:
+  - seatId
+  ports:
+  - Id generator
+  services:
+  - Quote price
+  rules:
+  - A seat is added at the position given
+  - A seat beyond the room's capacity grows it
+  - A seat is numbered from one
+  - No two seats of a room share a position
+  rejections:
+  - name: Position taken
+    rule: No two seats of a room share a position
+    fields:
+    - field: seatId
+      type: SeatId
+  exposed: true
+events:
+- name: Room registered
+  fields:
+  - field: roomId
+    type: RoomId
+  - field: buildingId
+    type: BuildingId
+  - field: name
+    type: Name
+  - field: capacity
+    type: Capacity
+  evolve:
+    roomId: roomId
+    buildingId: buildingId
+    name: name
+    capacity: capacity
+- name: Capacity changed
+  fields:
+  - field: roomId
+    type: RoomId
+  - field: capacity
+    type: Capacity
+  - field: price
+    type: Price
+  evolve:
+    capacity: capacity
+- name: Room withdrawn
+  fields:
+  - field: roomId
+    type: RoomId
+  evolve: {}
+- name: Seat added
+  fields:
+  - field: roomId
+    type: RoomId
+  - field: seatId
+    type: SeatId
+  - field: position
+    type: Position
+  evolve:
+    seats:
+      add:
+        seatId: seatId
+        position: position

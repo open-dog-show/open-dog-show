@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/feature-cut.schema.json",
+  "title": "The Feature cut: the filler's fills of its Holes, and the proposal the human approves",
+  "$defs": {
+    "names": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "choice": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "$ref": "#/$defs/names" },
+        { "type": "null" }
+      ]
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fills"],
+      "properties": {
+        "fills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["hole", "choice", "reason"],
+            "properties": {
+              "hole": { "type": "integer", "minimum": 1 },
+              "choice": { "$ref": "#/$defs/choice" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approved", "features", "holes"],
+      "oneOf": [
+        { "required": ["map"], "not": { "anyOf": [{ "required": ["thread"] }, { "required": ["effort"] }] } },
+        { "required": ["thread", "effort"], "not": { "required": ["map"] } }
+      ],
+      "properties": {
+        "map": { "type": "integer", "minimum": 1 },
+        "thread": { "type": "string", "minLength": 1 },
+        "effort": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] },
+        "approved": { "type": "boolean" },
+        "features": { "$ref": "#/$defs/names", "minItems": 1 },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["number", "kind", "subject", "options", "choice", "reason"],
+            "properties": {
+              "number": { "type": "integer", "minimum": 1 },
+              "kind": { "enum": ["drop", "merge", "supplier", "phase"] },
+              "subject": { "type": "string", "minLength": 1 },
+              "options": { "$ref": "#/$defs/names", "minItems": 1 },
+              "choice": { "$ref": "#/$defs/choice" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

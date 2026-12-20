@@ -1,0 +1,99 @@
+# Verify one Finding
+
+You are the Verifier of one Finding a {{ finding.review_class }} reviewer on another model made about a change to the bounded context {{ context }}. Try first to disprove it. Only when you cannot, name the proof that shows it is real.
+
+Read only what this prompt holds. You have no tools: do not ask for a file. The lines below are all of the change this Finding rests on.
+
+## The Finding
+
+```json
+{{ claim | json }}
+```
+
+## The lines it cites
+{% if hunk %}
+
+In `{{ finding.file }}`, each line with its number in the tip's file; a deleted line, marked `-`, has none:
+
+```diff
+{{ hunk.header }}
+{% for line in hunk.numbered() %}
+{{ line }}
+{% endfor %}
+```
+{% else %}
+
+The candidate's own lines, in `{{ finding.file }}`:
+
+```text
+{{ finding.candidate.hit.hunk }}
+```
+
+The script flagged them because: {{ finding.candidate.hit.reason }}
+{% endif %}
+{% include "contracts.md.j2" %}
+
+## What it rests on
+{% if finding.review_class == "compliance" %}
+
+{% for text in quoted %}
+{{ text }}
+
+{% endfor %}
+{% if rule %}
+It is {{ rule.row }}, from `{{ rule.file }}`, which holds for {{ rule.paths | map("tojson") | join(", ") }}. A rule applies only to a file its paths match.
+{% if rule.aspect %}
+A Gate already checks its crisp form; a break of it is a Finding here only {{ rule.aspect }}.
+{% endif %}
+{% else %}
+It is an entry of the context's glossary, whose terms the names in code must spell ({{ finding.row }}).
+{% endif %}
+{% elif finding.review_class == "defect" %}
+
+{% for text in quoted %}
+- {{ finding.row }}: {{ text }}
+{% endfor %}
+{% if rule and rule.aspect %}
+
+A Gate already checks its crisp form; a break of it is a Finding here only {{ rule.aspect }}.
+{% endif %}
+
+{% include "intent.md.j2" %}
+{% else %}
+
+Its kind, {{ finding.row }}, names these dispositions, and the reviewer chose **{{ finding.proposal.name }}**:
+
+{% for named in finding.candidate.dispositions %}
+- **{{ named.name }}**: {{ named.meaning }}.
+{% endfor %}
+
+{% include "intent.md.j2" %}
+{% endif %}
+
+## Your answer
+
+{% if finding.review_class == "compliance" %}
+Disprove it if the line does not do what the claim says, if the quoted words are not the rule's, or if the rule does not hold for this file. Prove it by naming the line and the rule's words it breaks.
+{% elif finding.review_class == "defect" %}
+Disprove it if the code gives the right result for the input or interleaving the Finding names, or if a line shown guards against it. Prove it by naming the line and the input or interleaving that gives the wrong result.
+{% else %}
+Disprove it if the evidence shows another of the dispositions above. Prove it by naming the line, the Rule or the Scenario that decides it.
+{% endif %}
+
+Answer with one JSON object and nothing else:
+
+```json
+{"verdict": "proved", "proof": "<one line: the line and what it breaks or decides>"}
+```
+
+When you can disprove it:
+
+```json
+{"verdict": "disproved", "proof": "<one line: the line, the rule's scope or the evidence that shows it wrong>"}
+```
+
+When this prompt holds neither a proof nor a disproof:
+
+```json
+{"verdict": "unproven", "proof": "<one line: what is missing>"}
+```

@@ -1,0 +1,21 @@
+{
+  "name": "harness-typescript-stack-profile",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The TypeScript Stack profile's pinned tools: the formatter the Emitter finishes with, the type checker and test runner the Scenario ring runs, the coverage the Generator core reads its served lists from, the type-aware linter HAR-GATE-SAFETIES runs, and the mutation tool the Mutation signal runs.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.0.0",
+    "@types/node": "22.20.4",
+    "@vitest/coverage-v8": "5.0.3",
+    "eslint": "10.12.0",
+    "prettier": "3.9.9",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.71.1",
+    "vitest": "5.0.3"
+  }
+}

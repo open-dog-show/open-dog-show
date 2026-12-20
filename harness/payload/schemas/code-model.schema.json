@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/code-model.schema.json",
+  "title": "Code model (ADR-0024, as amended by ADR-0027, 0028, 0033, 0035, 0042, 0046, 0053 and 0063)",
+  "description": "One definition per document kind: `context` for code-model/context.yml and `aggregate` for each code-model/<aggregate>.yml. It holds the constructs the first slice's walking skeleton generates and the member entities ADR-0058 renders; consumed events and domain services, event-sourced aggregates, stored failure events and time-triggered events join with the ticket that first emits them, and until then no document can carry them. Every aggregate is state-stored and carries a version, which is never declared. Every persistence operation the generated code calls receives the Actor, or its absence, opaquely (ADR-0042); nothing here declares it. Cross-element constraints are the model constraints' (HAR-GATE-MODEL, HAR-MODEL-ONEREJ, HAR-GATE-DMCOV), not the schema's; a domain service's lack of ports (ADR-0063) is the schema's.",
+  "$defs": {
+    "name": { "type": "string", "minLength": 1 },
+    "names": { "type": "array", "items": { "$ref": "#/$defs/name" }, "uniqueItems": true },
+    "typeName": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+    "fieldName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+    "fieldNames": { "type": "array", "items": { "$ref": "#/$defs/fieldName" }, "uniqueItems": true },
+    "typedField": {
+      "description": "A field name and the value type or id type that types it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "type"],
+      "properties": {
+        "field": { "$ref": "#/$defs/fieldName" },
+        "type": { "$ref": "#/$defs/typeName" }
+      }
+    },
+    "typedFields": { "type": "array", "items": { "$ref": "#/$defs/typedField" } },
+    "fieldMapping": {
+      "description": "Field to field, the target's field name to the source's.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/fieldName" },
+      "additionalProperties": { "$ref": "#/$defs/fieldName" }
+    },
+    "evolve": {
+      "description": "Per state field it sets, the event field it takes or a literal (ADR-0024), or, on the field that holds a member entity, the member it adds, each of its fields from an event field (ADR-0058); never a Filled region.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/fieldName" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/fieldName" },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["literal"],
+            "properties": { "literal": { "type": "string" } }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["add"],
+            "properties": { "add": { "$ref": "#/$defs/fieldMapping", "minProperties": 1 } }
+          }
+        ]
+      }
+    },
+    "actor": {
+      "description": "A business role: its own typed identity and what it acts for, each typed (ADR-0042).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "identity", "acts_for"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "identity": { "$ref": "#/$defs/typedField" },
+        "acts_for": { "$ref": "#/$defs/typedFields" }
+      }
+    },
+    "constraints": {
+      "description": "A single-primitive value type's declared constraints (ADR-0024): length and pattern for text, range for a number or a date, membership for any.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min_length": { "type": "integer", "minimum": 0 },
+        "max_length": { "type": "integer", "minimum": 1 },
+        "pattern": { "type": "string", "minLength": 1 },
+        "minimum": { "type": "string", "minLength": 1 },
+        "maximum": { "type": "string", "minLength": 1 },
+        "one_of": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true }
+      }
+    },
+    "valueType": {
+      "description": "A value type: one base primitive with its declared constraints, or attributes typed by other value types; `validate` lists the Rules its Filled validate region holds beyond what is declared, and no region exists without it.",
+      "type": "object",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "required": ["name", "base"],
+          "properties": {
+            "name": { "$ref": "#/$defs/typeName" },
+            "base": { "enum": ["text", "integer", "decimal", "boolean", "date", "timestamp"] },
+            "constraints": { "$ref": "#/$defs/constraints" },
+            "validate": { "$ref": "#/$defs/names" }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "base": { "const": "text" } } },
+              "then": {
+                "properties": {
+                  "constraints": { "not": { "anyOf": [{ "required": ["minimum"] }, { "required": ["maximum"] }] } }
+                }
+              },
+              "else": {
+                "properties": {
+                  "constraints": {
+                    "not": {
+                      "anyOf": [
+                        { "required": ["min_length"] },
+                        { "required": ["max_length"] },
+                        { "required": ["pattern"] }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "required": ["name", "attributes"],
+          "properties": {
+            "name": { "$ref": "#/$defs/typeName" },
+            "attributes": { "$ref": "#/$defs/typedFields", "minItems": 2 },
+            "validate": { "$ref": "#/$defs/names" }
+          }
+        }
+      ]
+    },
+    "port": {
+      "description": "A controlling port a Scenario's Given fixes (ADR-0021), or the recording port to the external system that fulfils a command, named by the command, its one operation taking the command's fields and returning nothing (ADR-0028). Each aggregate's repository port is implied by the aggregate and never declared.",
+      "type": "object",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "required": ["name", "kind"],
+          "properties": {
+            "name": { "enum": ["Clock", "Id generator"] },
+            "kind": { "const": "controlling" }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["name", "kind", "system", "input"],
+          "properties": {
+            "name": { "$ref": "#/$defs/name" },
+            "kind": { "const": "recording" },
+            "system": { "$ref": "#/$defs/name" },
+            "input": { "$ref": "#/$defs/typedFields" }
+          }
+        }
+      ]
+    },
+    "domainService": {
+      "description": "A stateless operation of the model over typed fields, called by commands or by a policy and declaring no port (ADR-0063); its body is a Filled region.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "inputs", "result"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "slice": { "$ref": "#/$defs/name" },
+        "rules": { "$ref": "#/$defs/names" },
+        "inputs": { "$ref": "#/$defs/typedFields" },
+        "result": { "$ref": "#/$defs/typedFields", "minItems": 1 }
+      }
+    },
+    "readModelSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "mapping"],
+      "properties": {
+        "event": { "$ref": "#/$defs/name" },
+        "mapping": { "$ref": "#/$defs/fieldMapping" }
+      }
+    },
+    "readModel": {
+      "description": "The information a decision needs: its key, its fields and the events that feed them; exposed, and its query gating the Actor, exactly when it has readers (ADR-0042). `project` lists the Rules its Filled projection holds beyond the mapping, and no region exists without it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "key", "fields", "readers", "sources"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "slice": { "$ref": "#/$defs/name" },
+        "rules": { "$ref": "#/$defs/names" },
+        "key": { "$ref": "#/$defs/fieldNames", "minItems": 1 },
+        "fields": { "$ref": "#/$defs/typedFields", "minItems": 1 },
+        "readers": { "$ref": "#/$defs/names" },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/readModelSource" }, "minItems": 1 },
+        "project": { "$ref": "#/$defs/names" }
+      }
+    },
+    "policy": {
+      "description": "Whenever its trigger events, then its one command, an aggregate's or an outgoing port's, with each command field taken from the trigger's (ADR-0024, ADR-0028).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "triggers", "issues", "mapping"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "slice": { "$ref": "#/$defs/name" },
+        "rules": { "$ref": "#/$defs/names" },
+        "triggers": { "$ref": "#/$defs/names", "minItems": 1 },
+        "issues": { "$ref": "#/$defs/name" },
+        "consults": { "$ref": "#/$defs/name" },
+        "condition": { "$ref": "#/$defs/policyCondition" },
+        "mapping": { "$ref": "#/$defs/fieldMapping" }
+      }
+    },
+    "policyCondition": {
+      "description": "The port-less domain service a policy calls, whose one boolean result decides whether the mapped command is issued, each of its inputs taken from a trigger field (ADR-0062); the service is the policy Slice's Fill, no Slice of its own.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service", "inputs"],
+      "properties": {
+        "service": { "$ref": "#/$defs/name" },
+        "inputs": { "$ref": "#/$defs/fieldMapping" }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context", "actors", "id_types", "value_types", "ports",
+        "domain_services", "read_models", "policies"
+      ],
+      "properties": {
+        "context": { "$ref": "#/$defs/name" },
+        "actors": { "type": "array", "items": { "$ref": "#/$defs/actor" } },
+        "id_types": { "type": "array", "items": { "$ref": "#/$defs/typeName" }, "uniqueItems": true },
+        "value_types": { "type": "array", "items": { "$ref": "#/$defs/valueType" } },
+        "ports": { "type": "array", "items": { "$ref": "#/$defs/port" } },
+        "domain_services": { "type": "array", "items": { "$ref": "#/$defs/domainService" } },
+        "read_models": { "type": "array", "items": { "$ref": "#/$defs/readModel" } },
+        "policies": { "type": "array", "items": { "$ref": "#/$defs/policy" } }
+      }
+    },
+    "identity": {
+      "description": "The root identity: its field and id type, and where and when it comes from (ADR-0027, row 2): drawn early from the id generator, or provided in the creating command.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "type", "strategy", "timing"],
+      "properties": {
+        "field": { "$ref": "#/$defs/fieldName" },
+        "type": { "$ref": "#/$defs/typeName" },
+        "strategy": { "enum": ["id generator", "provided"] },
+        "timing": { "const": "early" }
+      }
+    },
+    "lifecycle": {
+      "description": "The aggregate's states (ADR-0024, ADR-0053): the field that holds them, the initial state, the guard's named rejection, the states each command is allowed in, the state each event moves to, and the state fields that exist only in some state.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "states", "initial", "rejection", "allowed_in", "moves_to"],
+      "properties": {
+        "field": { "$ref": "#/$defs/fieldName" },
+        "states": { "$ref": "#/$defs/names", "minItems": 1 },
+        "initial": { "$ref": "#/$defs/name" },
+        "rejection": { "$ref": "#/$defs/name" },
+        "allowed_in": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/names", "minItems": 1 }
+        },
+        "moves_to": { "type": "object", "additionalProperties": { "$ref": "#/$defs/name" } },
+        "only_in": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/fieldNames", "minItems": 1 }
+        }
+      }
+    },
+    "member": {
+      "description": "A member entity of the aggregate (ADR-0024, ADR-0058): a record with a local identity and attributes, held in the root's state under `field` and changed only by evolve.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "field", "identity", "attributes"],
+      "properties": {
+        "name": { "$ref": "#/$defs/typeName" },
+        "field": { "$ref": "#/$defs/fieldName" },
+        "identity": { "$ref": "#/$defs/typedField" },
+        "attributes": { "$ref": "#/$defs/typedFields" }
+      }
+    },
+    "rejection": {
+      "description": "A returned rejection: its name, the Rule it belongs to, and its payload (ADR-0024, ADR-0035).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "rule", "fields"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "rule": { "$ref": "#/$defs/name" },
+        "fields": { "$ref": "#/$defs/typedFields" }
+      }
+    },
+    "decisionEvent": {
+      "description": "One event the decision reads, the key it is read by, the event's field to the command's (ADR-0027 row 6), and how it evolves the decision state; it sets at least one state field, since the decision sees the event only through the state it sets.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "key", "evolve"],
+      "properties": {
+        "event": { "$ref": "#/$defs/name" },
+        "key": { "$ref": "#/$defs/fieldMapping", "minProperties": 1 },
+        "evolve": { "$ref": "#/$defs/evolve", "minProperties": 1 }
+      }
+    },
+    "decisionModel": {
+      "description": "The state a Rule spanning instances or aggregates is decided over, built from keyed events and passed into decide; the save is conditional on it (ADR-0024).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "events"],
+      "properties": {
+        "state": { "$ref": "#/$defs/typedFields", "minItems": 1 },
+        "lifecycles": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/decisionLifecycle" },
+          "minItems": 1
+        },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/decisionEvent" }, "minItems": 1 }
+      }
+    },
+    "decisionLifecycle": {
+      "description": "Another aggregate's lifecycle the decision reads (ADR-0081): held in the state field named, set by each event the decision reads to the state that lifecycle moves to on it, or to its initial state on an event that starts the aggregate and moves it nowhere.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["aggregate", "field"],
+      "properties": {
+        "aggregate": { "$ref": "#/$defs/name" },
+        "field": { "$ref": "#/$defs/fieldName" }
+      }
+    },
+    "existenceCheck": {
+      "description": "A step for the generator to write into the handler (ADR-0078): it is to load the aggregate whose identity the command field holds, through that aggregate's repository port, and refuse with the rejection, one of the command's, when none exists, before decide.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "aggregate", "rejection"],
+      "properties": {
+        "field": { "$ref": "#/$defs/fieldName" },
+        "aggregate": { "$ref": "#/$defs/name" },
+        "rejection": { "$ref": "#/$defs/name" }
+      }
+    },
+    "command": {
+      "description": "A use-case command: its decide is a pure function from state and command to events or one of its rejections. `actors` is empty for a command a policy issues; `from_actor` binds a field, kept out of the Input record, to the Actor's identity or an acts-for name (ADR-0042); `from_id_generator` names each field, kept out of the Input record too, the handler draws from the id generator (ADR-0084).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name", "slice", "creates", "actors", "fields", "ports",
+        "services", "rules", "rejections", "exposed"
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "slice": { "$ref": "#/$defs/name" },
+        "creates": { "type": "boolean" },
+        "actors": { "$ref": "#/$defs/names" },
+        "fields": { "$ref": "#/$defs/typedFields" },
+        "from_actor": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/fieldName" },
+          "additionalProperties": { "$ref": "#/$defs/fieldName" },
+          "minProperties": 1
+        },
+        "from_id_generator": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fieldName" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "ports": { "$ref": "#/$defs/names" },
+        "services": { "$ref": "#/$defs/names" },
+        "existence_checks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/existenceCheck" },
+          "minItems": 1
+        },
+        "decision_model": { "$ref": "#/$defs/decisionModel" },
+        "rules": { "$ref": "#/$defs/names", "minItems": 1 },
+        "rejections": { "type": "array", "items": { "$ref": "#/$defs/rejection" } },
+        "exposed": { "type": "boolean" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "fields", "evolve"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "fields": { "$ref": "#/$defs/typedFields" },
+        "evolve": { "$ref": "#/$defs/evolve" }
+      }
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["aggregate", "identity", "state", "commands", "events"],
+      "properties": {
+        "aggregate": { "$ref": "#/$defs/name" },
+        "identity": { "$ref": "#/$defs/identity" },
+        "state": { "$ref": "#/$defs/typedFields" },
+        "members": { "type": "array", "items": { "$ref": "#/$defs/member" } },
+        "lifecycle": { "$ref": "#/$defs/lifecycle" },
+        "commands": { "type": "array", "items": { "$ref": "#/$defs/command" } },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{% set name = service.name | pascal %}
+{% set function = service.name | camel %}
+{{ generated_note }}
+
+import { guarded } from "{{ imports.crash }}";
+import type { DeepReadonly } from "{{ imports.deep_readonly }}";
+import type { {{ value_types | join(", ") }} } from "{{ imports.value_types }}";
+import { service as {{ function }}Fill } from "{{ fill }}";
+
+/** What {{ service.name }} is given. */
+export type {{ name }}Inputs = { {{ service.inputs | members }} };
+
+/** What {{ service.name }} returns. */
+export type {{ name }}Result = { {{ service.result | members }} };
+
+/** The {{ service.name }} service Fill: deep-readonly inputs and no port, returning plain data; called inside the crash wrapper, so a throw is a crash. */
+export type {{ name }} = (inputs: DeepReadonly<{{ name }}Inputs>) => {{ name }}Result;
+
+/** {{ service.name }}: the Fill file's result, called one way inside the crash wrapper. */
+export function {{ function }}(inputs: {{ name }}Inputs): {{ name }}Result {
+  return guarded({{ region | ts }}, () => {{ function }}Fill(inputs));
+}

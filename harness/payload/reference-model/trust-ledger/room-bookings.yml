@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+
+slice: Room bookings
+rules:
+  - name: Every booking is listed with its room and day
+    category: happy path
+    scenarios:
+      - title: The one where the Garden Room and the Box Room are booked for the fifth
+        test:
+          file: tests/application/room-bookings/room-bookings.scenarios.test.ts
+          name: "Room bookings › Rule: Every booking is listed with its room and day › The one where the Garden Room and the Box Room are booked for the fifth"
+  - name: Nothing is listed while nothing is booked
+    category: alternative path
+    scenarios:
+      - title: The one where rooms are registered and none is booked
+        test:
+          file: tests/application/room-bookings/room-bookings.scenarios.test.ts
+          name: "Room bookings › Rule: Nothing is listed while nothing is booked › The one where rooms are registered and none is booked"
+actors:
+  - actor: Facilities manager
+    file: src/application/room-bookings/room-bookings.ts
+    symbol: roomBookingsQuery
+fills: []
+generated:
+  - src/application/room-bookings/room-bookings.ts
+  - src/interfaces/http/controllers/room-bookings.ts
+  - tests/application/room-bookings/room-bookings.scenarios.test.ts
+translation: code-model/translation.yml
+unresolved: []

@@ -1,0 +1,114 @@
+# The reference model's Context model: an invented room-booking domain the
+# harness owns, never a context of any target. It grows one construct at a time
+# until it exercises each once; today it holds four command Slices on a room
+# with a lifecycle and its seats, two of which call a domain service, a booking
+# decided over the room's other bookings, that domain service, a policy the
+# Mail service fulfils, and a read model, with an actor that acts for its
+# building and one that acts for none, two roles of one staff member who both
+# book rooms.
+context: Room booking
+actors:
+  - name: Facilities manager
+    identity: staffMemberId
+    acts_for: [buildingId]
+  - name: Booker
+    identity: staffMemberId
+    acts_for: []
+aggregates:
+  - name: Room
+    identity: roomId
+    responsibilities:
+      - Knows the rooms of each building that can be booked, each by its name and the people it seats.
+      - Knows the seats of each room, each at its own row and number.
+    invariants:
+      - name: A room seats someone
+        statement: A room always seats at least one person.
+      - name: A capacity change changes it
+        statement: A room's capacity changes only to a number other than the one it has.
+      - name: A withdrawn room stays as it is
+        statement: A withdrawn room's capacity is never changed.
+      - name: Seats are at distinct positions
+        statement: No two seats of a room are at the same row and number.
+    lifecycle:
+      states: [Bookable, Withdrawn]
+      initial: Bookable
+      allowed_in:
+        Register room: [Bookable]
+        Change capacity: [Bookable]
+        Withdraw room: [Bookable]
+        Add seat: [Bookable]
+      moves_to:
+        Room registered: Bookable
+        Room withdrawn: Withdrawn
+    commands:
+      - name: Register room
+        actors: [Facilities manager]
+        fields: [buildingId, name, capacity]
+        marks:
+          buildingId:
+            from the Actor: buildingId
+      - name: Change capacity
+        actors: [Facilities manager]
+        fields: [roomId, capacity]
+        calls: [Quote price]
+      - name: Withdraw room
+        actors: [Facilities manager]
+        fields: [roomId]
+      - name: Add seat
+        actors: [Facilities manager]
+        fields: [roomId, position]
+        calls: [Quote price]
+    events:
+      - name: Room registered
+        fields: [roomId, buildingId, name, capacity]
+        marks:
+          roomId: id generator
+      - name: Capacity changed
+        fields: [roomId, capacity, price]
+      - name: Room withdrawn
+        fields: [roomId]
+      - name: Seat added
+        fields: [roomId, seatId, position]
+        marks:
+          seatId: id generator
+  - name: Booking
+    identity: bookingId
+    responsibilities:
+      - Knows which room each booking holds, on which day, and which staff member booked it.
+    invariants:
+      - name: A room is booked once a day
+        statement: No two bookings hold the same room on the same day.
+      - name: A booking holds a registered room
+        statement: A room is booked only once it is registered.
+    commands:
+      - name: Book room
+        actors: [Facilities manager, Booker]
+        fields: [roomId, day, bookedBy]
+        marks:
+          bookedBy:
+            from the Actor: staffMemberId
+    events:
+      - name: Room booked
+        fields: [bookingId, roomId, day, bookedBy]
+        marks:
+          bookingId: id generator
+read_models:
+  - name: Room bookings
+    fields: [bookingId, roomId, day]
+    readers: [Facilities manager]
+policies:
+  - name: Confirm booking
+    triggers: [Room booked]
+    issues: Send booking confirmation
+domain_services:
+  - name: Quote price
+    inputs: [capacity]
+    result: [price]
+external_systems:
+  - name: Mail service
+    fulfils:
+      - name: Send booking confirmation
+        fields: [bookingId, roomId, day]
+    triggers: []
+    issues: []
+hot_spots: []

@@ -1,0 +1,118 @@
+{% set root_type = root.name | pascal %}
+{{ generated_note }}
+
+import { assertionFailed } from "{{ imports.crash }}";
+import type { DeepReadonly } from "{{ imports.deep_readonly }}";
+import type { Decision } from "{{ imports.decision }}";
+import type { {{ value_types | join(", ") }} } from "{{ imports.value_types }}";
+{% if equalities %}
+import { {{ equalities | join(", ") }} } from "{{ imports.value_types }}";
+{% endif %}
+{% for service in services %}
+import type { {{ service.type }} } from "{{ service.path }}";
+{% endfor %}
+{% for command in commands %}
+import { decide as decide{{ command.name | pascal }}Fill } from "{{ command.fill }}";
+{% endfor %}
+{% for other in read %}
+import type { {{ other.types | join(", ") }} } from "{{ other.path }}";
+{% endfor %}
+{% if lifecycle %}
+
+/** The stages a {{ root.name }} passes through; it starts {{ lifecycle.initial }}. */
+export type {{ root_type }}Status = {{ lifecycle.states | map("ts") | join(" | ") }};
+{% endif %}
+{% for member in members %}
+
+export type {{ member.name }} = { {{ member.fields | members }} };
+{% endfor %}
+
+export type {{ root_type }}State = { {{ state }} };
+{% for event in root.events %}
+
+export type {{ event.name | pascal }} = { readonly type: {{ event.name | pascal | ts }}; {{ event.fields | members }} };
+{% endfor %}
+
+export type {{ root_type }}Event = {{ root.events | map(attribute="name") | map("pascal") | join(" | ") or "never" }};
+{% if lifecycle %}
+
+/** The allowed-in guard's rejection: the {{ root.name }}'s stage does not allow the command. */
+export type {{ lifecycle.rejection | pascal }} = { readonly rejection: {{ lifecycle.rejection | pascal | ts }} };
+{% endif %}
+{% for command in commands %}
+{% set name = command.name | pascal %}
+{% for rejection in command.declared_rejections %}
+
+export type {{ rejection.name | pascal }} = { readonly rejection: {{ rejection.name | pascal | ts }}; {{ rejection.fields | members }} };
+{% endfor %}
+
+export type {{ name }} = { {{ command.fields | members }} };
+
+export type {{ name }}Rejection = {{ command.decided_rejections | map(attribute="name") | map("pascal") | join(" | ") or "never" }};
+{% if command.decision_model %}
+{% set dm = command.decision_model %}
+
+/** The {{ command.name }} Decision model's state: built from the events its key reads, passed into decide as data. */
+export type {{ name }}DecisionModel = { {{ dm.state }} };
+
+/** The key the {{ command.name }} Decision model is read by, taken from the command. */
+export type {{ name }}DecisionKey = { {{ dm.key | members }} };
+
+/** The events the {{ command.name }} Decision model reads. */
+export type {{ name }}DecisionEvent = {{ dm.events | join(" | ") }};
+
+/** Whether the event is one the {{ command.name }} Decision model reads under the key. */
+export function is{{ name }}DecisionEvent(event: {{ dm.subject }}, key: {{ name }}DecisionKey): event is {{ name }}DecisionEvent {
+  return {{ dm.reads }};
+}
+
+/** Applies one event the {{ command.name }} Decision model reads, generated in full from its declared mapping. */
+export function evolve{{ name }}DecisionModel(model: {{ name }}DecisionModel, event: {{ name }}DecisionEvent): {{ name }}DecisionModel {
+  switch (event.type) {
+{% for case in dm.cases %}
+    case {{ case.type | ts }}:
+      return { ...model{{ ", " ~ case.assignments if case.assignments else "" }} };
+{% endfor %}
+  }
+}
+{% endif %}
+{% if command.services %}
+
+/** The domain services {{ command.name }}'s decide calls: each calls its Fill inside the crash wrapper, and none has a port. */
+export type {{ name }}Services = { {{ command.services }} };
+{% endif %}
+
+/** The {{ command.name }} decide Fill: deep-readonly inputs and no port, returning plain data{% if command.allowed %}; called only while {{ command.allowed }}, as the allowed-in guard refuses the rest{% endif %}. */
+export type Decide{{ name }} = ({{ command.fill_parameters }}) => Decision<{{ root_type }}Event, {{ name }}Rejection>;
+
+/** Decides {{ command.name }}: {{ "the allowed-in guard, then " if command.guard else "" }}the Fill file's decision, called one way. */
+export function decide{{ name }}({{ command.parameters }}): Decision<{{ root_type }}Event, {{ command.decided }}> {
+{% if command.guard %}
+  if ({{ command.guard }}) {
+    return { rejection: { rejection: {{ lifecycle.rejection | pascal | ts }} } };
+  }
+{% endif %}
+  return decide{{ name }}Fill({{ command.arguments }});
+}
+{% endfor %}
+
+/** Applies one event, generated in full from the declared mapping; a misapplied event is a crash. */
+export function evolve(state: {{ root_type }}State | undefined, event: {{ root_type }}Event): {{ root_type }}State {
+  switch (event.type) {
+{% for case in cases %}
+    case {{ case.type | ts }}: {
+{% if case.starts %}
+      if (state !== undefined) {
+        return assertionFailed({{ where | ts }}, {{ (case.event ~ " starts a " ~ root.name ~ " that exists") | ts }});
+      }
+      return { {{ case.assignments }} };
+{% else %}
+      if (state === undefined) {
+        return assertionFailed({{ where | ts }}, {{ (case.event ~ " applies to no existing " ~ root.name) | ts }});
+      }
+      return { ...state{{ ", " ~ case.assignments if case.assignments else "" }} };
+{% endif %}
+    }
+{% endfor %}
+  }
+}

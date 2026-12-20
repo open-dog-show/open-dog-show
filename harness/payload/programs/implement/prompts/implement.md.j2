@@ -1,0 +1,63 @@
+# Fill one Slice
+
+You are filling the Slice **{{ slice }}** of the {{ context }} context, Slice ticket #{{ ticket }}. Nobody watches this run and nobody answers a question: it ends with a green Evidence report or with a Stop, never by ending your turn.
+
+## The ticket
+
+{{ body }}
+
+## What you may change
+
+Only the Fill files the ticket names. Everything else of the Slice is signed or generated: the model files, the generated shell, the Scenario tests and the fakes, the Translation ledger, the Wire mapping and the Suppression list. A Gate fails a diff that touches any of them. Read the model files the ticket names, and nothing else of the model.
+
+## Start
+
+{% if translation %}
+This ticket re-fills a Fill file the Translation on `{{ translation }}` orphaned: its pull request merges into `{{ translation }}`, not main. You are on the branch `{{ branch }}`, cut from the Translation branch `{{ translation }}`; check the work tree is clean and work there. Another orphan of that Translation may stay red: the Gate runner allows the reds that only an orphan you leave as it is explains.
+{% else %}
+Check the work tree is clean, then work on the branch `{{ branch }}`: cut it from the commit checked out now, or carry on with it where it exists.
+{% endif %}
+
+## Red-green, Rule by Rule
+
+Every Scenario test of the Slice is generated and red, or skipped while a region serving it is still its scaffold. Take the Slice's Rules one at a time, in this order:
+
+{% for rule in rules %}
+{{ loop.index }}. `{{ rule.title }}`, {{ rule.kind }} Rule
+{% endfor %}
+
+For each Rule:
+
+1. Run its Scenario tests by their group's title: `{{ run_by_title }} "<the title above>"`.
+2. Fill the Fill files until those tests pass. Write only the logic the model cannot express, and only what a Scenario asks for.
+3. Run the Slice's whole Scenario suite, `{{ run_by_title }} "{{ slice }}"`, and mend any regression before the next Rule.
+
+Never change a Scenario test, a model file or a generated file to make a test pass. A Scenario that is wrong, ambiguous or missing is the Storm's to change: issue the Stop below.
+
+## One refactor pass
+
+Once every Scenario test of the Slice is green, refactor once, inside the Fill files only, running the Slice's suite after each change. Then commit.
+
+## Claim done
+
+Write the Evidence report's four fields, under the headings `## What changed`, `## Intentionally untouched`, `## Memory` and `## Deviations`, into `{{ fields }}` at the context's home, commit your work, and run the Gate runner:
+
+```bash
+{{ runner }}
+```
+
+It prints every failing Gate with the tail of its failure. Fix the cause, commit, and run it again. Each run is a Claim, and the runner counts them; when it names a Stop, issue that Stop.
+
+## Stop
+
+When the work cannot go on as signed, issue a typed Stop. It posts your Handover on the ticket and lets the ticket go:
+
+```bash
+{{ stop }}
+```
+
+The kinds are `wrong-scenario`, `ambiguous-scenario` and `missing-scenario`, each with `--hot-spot "<the question for the Storm>"`, and `law-change`, `broader-repair` and `cap-reached`. The diagnosis is one paragraph.
+
+## Finish
+
+End with the Gate runner's last green summary, or with the line the Stop printed.

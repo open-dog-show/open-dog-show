@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/translation-answers.schema.json",
+  "title": "The Translation's model answers: a Hole's fill and the Verifier's verdict (ADR-0027)",
+  "description": "What the filler and the Verifier answer about one Hole, each one JSON object. A fill's choice is then held to the ledger entry's shape for the Hole's kind, in translation-ledger.schema.json.",
+  "$defs": {
+    "name": { "type": "string", "minLength": 1 },
+    "fill": {
+      "description": "One option chosen with its one-line reason, or no option fitting, with the question the Slice's Storm decides.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["choice", "reason"],
+          "properties": { "choice": {}, "reason": { "$ref": "#/$defs/name" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["no_option_fits"],
+          "properties": { "no_option_fits": { "$ref": "#/$defs/name" } }
+        }
+      ]
+    },
+    "verdict": {
+      "description": "Confirmed, naming the evidence that proves the choice, or flagged, naming the definite problem.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "reason"],
+      "properties": {
+        "verdict": { "enum": ["confirmed", "flagged"] },
+        "reason": { "$ref": "#/$defs/name" }
+      }
+    }
+  }
+}

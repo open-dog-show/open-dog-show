@@ -1,0 +1,120 @@
+{% set name = read_model.name | pascal %}
+{% set store = (read_model.name | camel) ~ "Store" %}
+{{ generated_note }}
+
+import { toActor, type ActorInput } from "{{ imports.actor_input }}";
+{% for source in imports.events %}
+import type { {{ source.types | join(", ") }} } from "{{ source.path }}";
+{% endfor %}
+{% if equalities %}
+import { {{ equalities | join(", ") }} } from "{{ imports.value_types }}";
+{% endif %}
+{% if projection %}
+import { assertionFailed, escaped, guarded } from "{{ imports.crash }}";
+import type { DeepReadonly } from "{{ imports.deep_readonly }}";
+{% else %}
+import { escaped } from "{{ imports.crash }}";
+{% endif %}
+import type { {{ name }}Row, {{ name }}Store } from "{{ imports.store }}";
+{% if projection %}
+import { project as project{{ name }}Fill } from "{{ projection.fill }}";
+{% endif %}
+
+/** The events {{ read_model.name }} is projected from. */
+export type {{ name }}Source = {{ sources | join(" | ") }};
+{% if projection %}
+
+/** The {{ read_model.name }} projection Fill: the event and the rows the key fields it carries select once mapped; it returns the rows to stand in their place. */
+export type Project{{ name }} = (
+  event: DeepReadonly<{{ name }}Source>,
+  rows: readonly DeepReadonly<{{ name }}Row>[],
+) => readonly {{ name }}Row[];
+
+/** Applies one source event to the rows: its declared mapping, then the projection Fill on the rows its key fields select. */
+export function project{{ name }}(rows: readonly {{ name }}Row[], event: {{ name }}Source): readonly {{ name }}Row[] {
+  switch (event.type) {
+{% for case in cases %}
+    case {{ case.type | ts }}:
+{% if case.applied_by %}
+      return filled({{ case.applied_by }}(rows, {{ case.row }}), event, {{ case.selects }});
+{% else %}
+      return filled(rows, event, {{ case.selects }});
+{% endif %}
+{% endfor %}
+  }
+}
+
+/** The rows with the Fill's rows in place of those `selects` picks: where the first was, or after them all when none was. */
+function filled(
+  rows: readonly {{ name }}Row[],
+  event: {{ name }}Source,
+  selects: (row: {{ name }}Row) => boolean,
+): readonly {{ name }}Row[] {
+  const at = rows.findIndex(selects);
+  const kept = guarded({{ projection.region | ts }}, () => project{{ name }}Fill(event, rows.filter(selects)));
+  if (!kept.every(selects)) {
+    assertionFailed({{ projection.region | ts }}, "the Fill returned a row its event's key fields do not select");
+  }
+  const others = rows.filter((row) => !selects(row));
+  return at === -1 ? [...others, ...kept] : [...others.slice(0, at), ...kept, ...others.slice(at)];
+}
+{% else %}
+
+/** Applies one source event to the rows, generated in full from the declared mapping. */
+export function project{{ name }}(rows: readonly {{ name }}Row[], event: {{ name }}Source): readonly {{ name }}Row[] {
+  switch (event.type) {
+{% for case in cases %}
+    case {{ case.type | ts }}:
+      return {{ case.applied_by }}(rows, {{ case.row }});
+{% endfor %}
+  }
+}
+{% endif %}
+{% if upserts %}
+
+/** The rows with `row` in place of the one its key names, or after them all when none does. */
+function upserted(rows: readonly {{ name }}Row[], row: {{ name }}Row): readonly {{ name }}Row[] {
+  const at = rows.findIndex((held) => {{ same_key }});
+  return at === -1 ? [...rows, row] : rows.map((held, index) => (index === at ? row : held));
+}
+{% endif %}
+{% if updates %}
+
+/** The rows with the fields `row` sets changed on the one its key names; as they were when none does. */
+function updated(
+  rows: readonly {{ name }}Row[],
+  row: Pick<{{ name }}Row, {{ key_names }}> & Partial<{{ name }}Row>,
+): readonly {{ name }}Row[] {
+  return rows.map((held) => ({{ same_key }} ? { ...held, ...row } : held));
+}
+{% endif %}
+
+/** The {{ read_model.name }} query as it crosses the incoming port: its reader. */
+export type {{ name }}Input = { readonly actor: ActorInput };
+
+/** The rejection of an Actor that is none of the read model's readers. */
+export type NotAuthorised = { readonly rejection: "NotAuthorised"; readonly actor: string };
+
+export type {{ name }}Outcome =
+  | { readonly outcome: "answered"; readonly rows: readonly {{ name }}Row[] }
+  | { readonly outcome: "rejected"; readonly rejection: NotAuthorised };
+
+export type {{ name }}Ports = { readonly {{ store }}: {{ name }}Store; };
+
+/** Answers {{ read_model.name }} to its readers; any other Actor is not authorised. */
+export function {{ read_model.name | camel }}Query(
+  ports: {{ name }}Ports,
+): (input: {{ name }}Input) => Promise<{{ name }}Outcome> {
+  return async (input) => {
+    const actor = toActor(input.actor);
+    if ({{ not_read }}) {
+      // From the Input record: when every actor is allowed, `actor` is never here.
+      return { outcome: "rejected", rejection: { rejection: "NotAuthorised", actor: input.actor.actor } };
+    }
+    try {
+      return { outcome: "answered", rows: await ports.{{ store }}.query(actor) };
+    } catch (error) {
+      throw escaped({{ read_model.name | ts }}, error);
+    }
+  };
+}

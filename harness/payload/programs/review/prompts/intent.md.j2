@@ -1,0 +1,19 @@
+{% if intent.ticket %}
+This context has no Context model, no Scenario ring and no generated test. The ticket below is what the change is for, and nothing else checks the change's behaviour against it.
+
+```text
+{{ intent.ticket | trim }}
+```
+{% elif intent.slices %}
+The change fills the Slices below. Each Slice's Rules are what the change must do, and its Scenarios are examples of them. A generated test already proves every Scenario, so a Scenario's own case is not in doubt: look for what the Scenarios cannot state.
+{% for slice in intent.slices %}
+
+### `{{ slice.path }}`
+
+```yaml
+{{ slice.text | trim }}
+```
+{% endfor %}
+{% else %}
+The change touches no Slice's Fill: no Rule or Scenario frames it.
+{% endif %}

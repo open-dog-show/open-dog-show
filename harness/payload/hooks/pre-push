@@ -1,0 +1,13 @@
+#!/bin/sh
+# The Payload's pre-push hook (ADR-0032), a locked file: the fast subset of the
+# Gates over the checked-out commit, which blocks the push when one fails. It is
+# the Gates' local twin; CI's gate job runs the whole set and is the guarantee.
+#
+# HARNESS_HOME names the context's home from the repository's root, the root
+# itself unless set; HARNESS_PROJECT names the folder holding the Payload's uv
+# project, the repository's `harness` unless set. git hands the hook the refs
+# it pushes on stdin; the program judges the checked-out commit and reads none.
+root=$(git rev-parse --show-toplevel) || exit 1
+project=${HARNESS_PROJECT:-"$root/harness"}
+exec uv run --locked --no-dev --directory "$project" \
+  python -m payload.programs.runner.pre_push "$root/${HARNESS_HOME:-.}"

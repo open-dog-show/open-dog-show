@@ -1,0 +1,57 @@
+# The Payload's tracker-event workflow (ADR-0034), a locked file: a target
+# never edits it, and what it does differently goes in its config (ADR-0049).
+#
+# Each human act on an issue or a pull request is written to the Scoreboard as
+# a Touchpoint the moment it happens: a Handover posted is a Stop routed, a
+# `stopped:` label taken off a Stop reopened, and a comment, a review or a
+# review comment a person wrote a comment. A Handover the workflow's own token
+# posts raises no event, so the review job writes those it issues.
+name: harness-touchpoints
+
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [unlabeled]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+
+# The program reads the tracker and writes one Touchpoint to the scoreboard
+# branch, the only branch it writes.
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+# What a target does differently is set in its repository variables, never in
+# this file (ADR-0049, ADR-0071), as the push workflow reads them.
+env:
+  HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
+  HARNESS_PROJECT: ${{ vars.HARNESS_PROJECT || 'harness' }}
+
+jobs:
+  touchpoint:
+    runs-on: ubuntu-latest
+    steps:
+      # Main: the Payload's programs run from it, and the scoreboard branch is
+      # written through its remote.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      - name: Touchpoint
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: uv run --locked --no-dev python -m payload.programs.tracker_events "$GITHUB_WORKSPACE/$HARNESS_HOME" "$EVENT" "$GITHUB_EVENT_PATH"

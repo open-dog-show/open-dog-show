@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/always-on-cap.schema.json",
+  "title": "The cap on the Payload's contribution to the Always-on layer, in tokens",
+  "$defs": {
+    "cap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tokens"],
+      "properties": {
+        "tokens": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

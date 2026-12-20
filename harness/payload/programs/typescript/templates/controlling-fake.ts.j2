@@ -1,0 +1,21 @@
+{% set name = element | pascal %}
+{{ generated_note }}
+
+import type { {{ name }} } from "{{ imports.controlling_port }}";
+
+/** Returns the readings a Scenario's Given fixed, in order. */
+export class Fixed{{ name }} implements {{ name }} {
+  readonly #readings: string[];
+
+  constructor(readings: readonly string[]) {
+    this.#readings = [...readings];
+  }
+
+  next(): string {
+    const reading = this.#readings.shift();
+    if (reading === undefined) {
+      throw new Error({{ ("Fixed" ~ name ~ ": the Given fixed no further reading") | ts }});
+    }
+    return reading;
+  }
+}

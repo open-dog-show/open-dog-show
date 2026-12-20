@@ -1,0 +1,22 @@
+{{ generated_note }}
+
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+/** True while the Fill file equals the scaffold the Region manifest has the hash of. */
+export function isScaffold(fill: URL, scaffoldHash: string): boolean {
+  const text = readFileSync(fill, "utf8").replaceAll("\r\n", "\n");
+  const hash = createHash("sha256").update(text, "utf8").digest("hex");
+  return `sha256:${hash}` === scaffoldHash;
+}
+
+/** A region a Slice's Scenarios execute: its Fill file, and the hash of its scaffold. */
+export interface ServingRegion {
+  readonly fill: URL;
+  readonly scaffoldHash: string;
+}
+
+/** True while any region serving the Slice is still its scaffold, so its Scenarios wait. */
+export function anyUnfilled(regions: readonly ServingRegion[]): boolean {
+  return regions.some((region) => isScaffold(region.fill, region.scaffoldHash));
+}

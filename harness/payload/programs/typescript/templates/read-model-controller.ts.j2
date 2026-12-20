@@ -1,0 +1,25 @@
+{% set name = read_model.name | pascal %}
+{% set function = read_model.name | camel %}
+{{ generated_note }}
+
+import { {{ function }}Query, type {{ name }}Ports } from "{{ imports.use_case }}";
+import { {{ imports.wire_names | join(", ") }} } from "{{ imports.wire }}";
+
+/** The route the Wire mapping gives {{ read_model.name }}. */
+export const {{ function }}Route: Route = { verb: "GET", path: {{ route.path | ts }} };
+
+/** Serves {{ read_model.name }} over HTTP to its readers: the query's outcome as the response. */
+export function {{ function }}Controller(
+  ports: {{ name }}Ports,
+  identify: Identify,
+): (request: Request) => Promise<Response> {
+  const query = {{ function }}Query(ports);
+  return async (request) => {
+    const actor = await identify(request);
+    if (actor === undefined) {
+      return refuse({{ refusals.unidentified.status }}, {{ refusals.unidentified.error | ts }});
+    }
+    const outcome = await query({ actor });
+    return respond(outcome.outcome === "answered" ? {{ answered }} : {{ not_authorised }}, outcome);
+  };
+}

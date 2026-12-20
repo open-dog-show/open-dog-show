@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: MIT
+
+slice: Change capacity
+rules:
+  - name: A room's capacity is changed to the number given
+    category: happy path
+    scenarios:
+      - title: The one where the Garden Room seats twenty
+        test:
+          file: tests/application/change-capacity/change-capacity.scenarios.test.ts
+          name: "Change capacity › Rule: A room's capacity is changed to the number given › The one where the Garden Room seats twenty"
+  - name: A room seats at least one person
+    category: invariant
+    invariant: A room seats someone
+    scenarios:
+      - title: The one where the Garden Room is changed to seat no one
+        test:
+          file: tests/application/change-capacity/change-capacity.scenarios.test.ts
+          name: "Change capacity › Rule: A room seats at least one person › The one where the Garden Room is changed to seat no one"
+    guarantor:
+      kind: declared constraint
+      declarations:
+        - file: code-model/context.yml
+          symbol: value_types.Capacity.constraints
+  - name: A capacity change changes the capacity
+    category: invariant
+    invariant: A capacity change changes it
+    scenarios:
+      - title: The one where the Garden Room is changed to the twelve it seats
+        test:
+          file: tests/application/change-capacity/change-capacity.scenarios.test.ts
+          name: "Change capacity › Rule: A capacity change changes the capacity › The one where the Garden Room is changed to the twelve it seats"
+    homes:
+      - kind: decide
+        made: filled
+        file: src/domain/model/room/change-capacity.decide.ts
+        symbol: decide
+        builds: CapacityUnchanged
+  - name: A withdrawn room's capacity is not changed
+    category: invariant
+    invariant: A withdrawn room stays as it is
+    scenarios:
+      - title: The one where the withdrawn Garden Room is changed to seat twenty
+        test:
+          file: tests/application/change-capacity/change-capacity.scenarios.test.ts
+          name: "Change capacity › Rule: A withdrawn room's capacity is not changed › The one where the withdrawn Garden Room is changed to seat twenty"
+    guarantor:
+      kind: Code-model constraint
+      declarations:
+        - file: code-model/room.yml
+          symbol: lifecycle.allowed_in.Change capacity
+actors:
+  - actor: Facilities manager
+    file: src/application/change-capacity/change-capacity.ts
+    symbol: handle
+fills:
+  - region: Change capacity decide
+    file: src/domain/model/room/change-capacity.decide.ts
+  - region: Quote price service
+    file: src/domain/service/quote-price.service.ts
+generated:
+  - src/application/change-capacity/change-capacity.ts
+  - src/interfaces/http/controllers/change-capacity.ts
+  - tests/application/change-capacity/change-capacity.scenarios.test.ts
+translation: code-model/translation.yml
+unresolved: []

@@ -1,0 +1,19 @@
+Each hunk shows the tip's line numbers in its left column; a deleted line, marked `-`, has none. A Finding names its file and the number of the line it is about, a line this diff shows.
+{% for file in files %}
+
+### `{{ file.path }}`
+{% if file.hunks %}
+
+```diff
+{% for hunk in file.hunks %}
+{{ hunk.header }}
+{% for line in hunk.numbered() %}
+{{ line }}
+{% endfor %}
+{% endfor %}
+```
+{% else %}
+
+A binary file, or a change of mode alone: no lines to show.
+{% endif %}
+{% endfor %}
