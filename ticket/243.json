@@ -1,0 +1,38 @@
+{
+  "attempts": [
+    {
+      "failures": 1,
+      "identity": "HAR-GATE-EVFIELDS field-missing .gate-runner/evidence-fields.md"
+    }
+  ],
+  "attested": true,
+  "branch": "244-harness-v2-follow-ups",
+  "claims": 1,
+  "context": null,
+  "failing_claims": 1,
+  "gate_hits": [
+    {
+      "carrier": "HAR-GATE-EVFIELDS",
+      "failures": 1,
+      "row": "HAR-GATE-EVFIELDS"
+    }
+  ],
+  "kind": "ticket",
+  "models": {
+    "implement": "claude-opus-5-5",
+    "review.compliance.reviewer": "claude-sonnet-5",
+    "review.compliance.verifier": "claude-fable-5-1",
+    "review.defect.reviewer": "claude-fable-5-1",
+    "review.defect.verifier": "claude-sonnet-5",
+    "review.disposition.reviewer": "claude-sonnet-5",
+    "review.disposition.verifier": "claude-fable-5-1"
+  },
+  "payload_version": "6db28674b8a9cfe3eaf39748810753aac54cd7ba",
+  "pull_request": 245,
+  "scenario_tests": "unknown",
+  "slices": [],
+  "stops": {},
+  "ticket": 243,
+  "tip": "7e34475c53d2bff5b4669479313afb6887e40663",
+  "trust_ledger": []
+}
