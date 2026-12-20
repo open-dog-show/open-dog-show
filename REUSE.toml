@@ -19,7 +19,6 @@ path = [
   ".gitattributes",
   ".github/.gitignore",
   ".prettierignore",
-  "plop-templates/**/*.hbs",
   # The harness config and the Legacy baseline the install wrote: this repository's own (#185).
   "harness.yml",
   "suppression-list.yml",

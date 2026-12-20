@@ -98,10 +98,6 @@ pg — https://github.com/brianc/node-postgres
 Copyright (c) 2010 - 2021 Brian Carlson
 MIT — dev-only, used in open-dog-show (root)
 
-plop — https://plopjs.com
-Copyright (c) Andrew Worcester <andrew@amwmedia.com>
-MIT — dev-only, used in open-dog-show (root)
-
 prettier — https://prettier.io
 Copyright © James Long and contributors
 MIT — dev-only, used in open-dog-show (root)

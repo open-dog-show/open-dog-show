@@ -51,6 +51,7 @@ export default tseslint.config(
                         'src/sample/infrastructure/check.ts',
                         'src/sample/interfaces/check.ts',
                         'src/rulesets/domain/check.ts',
+                        'src/rulesets/interfaces/check.ts',
                         'src/iam/domain/check.ts',
                     ],
                 },
@@ -91,15 +92,6 @@ export default tseslint.config(
         files: ['tests/**'],
         rules: {
             'max-lines-per-function': 'off',
-        },
-    },
-    // plopfile.js is a plain Node script (not a .ts file, so it doesn't get
-    // typescript-eslint's no-undef exemption for ambient Node globals) — its
-    // custom migration-sequencing action reads the filesystem via `process.cwd()`.
-    {
-        files: ['plopfile.js'],
-        languageOptions: {
-            globals: { process: 'readonly' },
         },
     },
     // Tooling files outside tsconfig's `include` (root config files and plain
