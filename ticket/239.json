@@ -1,19 +1,19 @@
 {
   "attempts": [
     {
-      "failures": 3,
+      "failures": 4,
       "identity": "HAR-GATE-EVFIELDS field-missing .gate-runner/evidence-fields.md"
     }
   ],
   "attested": true,
   "branch": "244-harness-v2-follow-ups",
-  "claims": 3,
+  "claims": 4,
   "context": null,
-  "failing_claims": 3,
+  "failing_claims": 4,
   "gate_hits": [
     {
       "carrier": "HAR-GATE-EVFIELDS",
-      "failures": 3,
+      "failures": 4,
       "row": "HAR-GATE-EVFIELDS"
     }
   ],
@@ -33,6 +33,6 @@
   "slices": [],
   "stops": {},
   "ticket": 239,
-  "tip": "f667bb2699618b422e5cb137cfc8557add21ed47",
+  "tip": "95d892c56b015b9e75ade206f2c2f2e2c5906e17",
   "trust_ledger": []
 }
