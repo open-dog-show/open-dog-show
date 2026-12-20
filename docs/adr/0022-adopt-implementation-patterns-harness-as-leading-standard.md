@@ -4,12 +4,30 @@ status: accepted
 
 # Adopt the implementation-patterns harness as the leading implementation and layout standard (supersedes ADR-0012; aligns ADR-0014)
 
-> Adopts the implementation-patterns harness —
-> [.github/skills/implementation-patterns/](../../.github/skills/implementation-patterns/)
-> (`RULES.md` E/B/V/N/T/L rules + `typescript.md` per-object TypeScript shapes) and
-> [.github/skills/placement/STRUCTURE.md](../../.github/skills/placement/STRUCTURE.md)
-> (canonical layout) — as the **leading, prescriptive** source for _how each object is
-> implemented_ and _where each thing lives_. The harness's code snippets are prescriptive
+> **Amended 2026-12-20 (#238), after the harness v2 cut-over (#237):** the normative
+> reference this ADR adopts is now v2's, not v1's. It is:
+>
+> - the generated, path-scoped rule files under [`.claude/rules/`](../../.claude/rules/),
+>   which carry the coding rules each by its row id, and
+> - the installed [`placement`](../../.claude/skills/placement/SKILL.md) and
+>   [`implementation-patterns`](../../.claude/skills/implementation-patterns/SKILL.md)
+>   skills under `.claude/skills/`, which carry the canonical layout and the write-time
+>   patterns.
+>
+> The harness's install writes these files, and its Payload lock (`payload-lock.yml`) hashes
+> each one, so this repository never edits them. A change to the standard goes to the harness
+> as a pull request; this repository's own difference goes in `harness.yml` or its own lines.
+> Read "evolves by direct edit" below as "evolves by a harness release, installed here". The
+> v1 files this ADR names (`RULES.md`, `typescript.md`, `STRUCTURE.md` and their skill
+> mirrors) are gone. The three-way authority and the conflict rule stand, with v2's files in
+> the harness's place. See the harness's
+> [ADR-0029](https://github.com/pslits/ddd-clean-architecture-harness/blob/main/docs/adr/0029-first-slice-cutover-known-gaps-install-check.md)
+> (known gap 2) and [ADR-0030](0030-harness-v1-pinned-at-the-v1-tag-until-the-v2-cut-over.md).
+
+> Adopts the implementation-patterns harness — v1's `implementation-patterns` skill
+> (`RULES.md` E/B/V/N/T/L rules + `typescript.md` per-object TypeScript shapes) and its
+> `placement` skill's `STRUCTURE.md` (canonical layout) — as the **leading, prescriptive**
+> source for _how each object is implemented_ and _where each thing lives_. The harness's code snippets are prescriptive
 > ("they explain what to expect"), not illustrative — the repo conforms to the shapes.
 > Supersedes [ADR-0012](0012-rolegrant-as-discriminated-union-enforcing-scope-invariant.md)
 > (discriminated-union aggregate — the class-based harness does not sanction it); aligns
@@ -104,11 +122,12 @@ Full conformance to the harness shapes, across contexts:
 
 ## Sources
 
-- [.github/skills/implementation-patterns/RULES.md](../../.github/skills/implementation-patterns/RULES.md)
-    - [typescript.md](../../.github/skills/implementation-patterns/typescript.md) (the
-      implementation-patterns harness).
-- [.github/skills/placement/STRUCTURE.md](../../.github/skills/placement/STRUCTURE.md) (the
-  canonical layout — the harness's placement half).
+- [`.claude/rules/`](../../.claude/rules/) (v2's generated rule files) and the installed
+  [`implementation-patterns`](../../.claude/skills/implementation-patterns/SKILL.md) skill
+  (the write-time patterns), per the 2026-12-20 amendment. They replace v1's
+  `implementation-patterns/RULES.md` and `typescript.md`.
+- The installed [`placement`](../../.claude/skills/placement/SKILL.md) skill (the canonical
+  layout, the harness's placement half). It replaces v1's `placement/STRUCTURE.md`.
 - [ADR-0012](0012-rolegrant-as-discriminated-union-enforcing-scope-invariant.md) /
   [ADR-0014](0014-application-layer-unit-of-work-port.md) (the superseded/aligned decisions).
 - AGENTS.md "Coding standards" (the conventions index this ADR relates to).
