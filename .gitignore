@@ -16,3 +16,5 @@ src/smoke-test/
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
 .claude/worktrees/
+# The respond-pr-review skill, cloned per developer by scripts/install-respond-pr-review.py
+.claude/skills/respond-pr-review/

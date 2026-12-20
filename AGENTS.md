@@ -45,9 +45,8 @@ follows one source of truth and the docs never drift apart.
 Three sources share the "how to write code" space; each leads a different concern (see
 [ADR-0022](docs/adr/0022-adopt-implementation-patterns-harness-as-leading-standard.md)):
 
-- **The harness** — [.github/skills/implementation-patterns/](.github/skills/implementation-patterns/)
-  (`RULES.md` E/B/V/N/T/L rules + `typescript.md` per-object TypeScript shapes) and
-  [.github/skills/placement/STRUCTURE.md](.github/skills/placement/STRUCTURE.md) (canonical layout)
+- **The harness** — the [implementation-patterns](.claude/skills/implementation-patterns/SKILL.md)
+  skill (write-time patterns) and the [placement](.claude/skills/placement/SKILL.md) skill (canonical layout)
   — is the **leading, prescriptive** source for _how each object is implemented_ and _where each
   thing lives_. Its code snippets are prescriptive; the repo conforms to the shapes. It evolves by
   edit; the rule IDs are the stable contract.
