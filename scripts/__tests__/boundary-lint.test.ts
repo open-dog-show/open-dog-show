@@ -53,11 +53,13 @@ async function lint(code: string, virtualPath: string): Promise<string[]> {
     return ruleMessages(results);
 }
 
+// A probe ESLint cannot parse runs no rule at all, so it too would pass any
+// "allows" test: a fatal message fails the probe instead.
 function ruleMessages(results: ESLint.LintResult[]): string[] {
-    return results
-        .flatMap((r) => r.messages)
-        .filter((m) => m.ruleId === 'boundaries/dependencies')
-        .map((m) => m.message);
+    const messages = results.flatMap((r) => r.messages);
+    const fatal = messages.filter((m) => m.fatal).map((m) => m.message);
+    expect(fatal, 'the probe must parse').toEqual([]);
+    return messages.filter((m) => m.ruleId === 'boundaries/dependencies').map((m) => m.message);
 }
 
 // Virtual files in a context that does not exist on disk: enough for probes
@@ -67,23 +69,20 @@ const infraPath = 'src/boundary-probe/infrastructure/check.ts';
 const applicationPath = 'src/boundary-probe/application/check.ts';
 const interfacesPath = 'src/boundary-probe/interfaces/check.ts';
 
-// A same-context "allows" probe needs a real target in its own context. IAM
-// has real domain and application files, so those probes start in iam.
+// A same-context probe needs a real target in its own context. IAM has real
+// domain, application and infrastructure files, so those probes start in iam.
+// The parser's default project takes at most eight virtual paths, so the
+// probes share these seven (eslint.config.js `allowDefaultProject`).
+const iamDomainPath = 'src/iam/domain/check.ts';
 const iamInfrastructurePath = 'src/iam/infrastructure/check.ts';
 const iamInterfacesPath = 'src/iam/interfaces/check.ts';
-
-// A "must be blocked" probe needs a real import target, or the resolver finds
-// no file and the rule has nothing to classify. Rulesets has a real
-// infrastructure file, so the blocked layer probes start in rulesets.
-const rulesetsDomainPath = 'src/rulesets/domain/check.ts';
-const rulesetsInterfacesPath = 'src/rulesets/interfaces/check.ts';
-const rulesetsInfrastructureImport = `import { BundledRulesetLayerEditionRepository } from '../infrastructure/persistence/bundled/index.js';\n`;
+const iamInfrastructureImport = `import { FakeIdentityProvider } from '../infrastructure/persistence/inmemory/index.js';\n`;
 
 // ── Cross-layer violations ─────────────────────────────────────────────────
 
 describe('cross-layer boundary enforcement', () => {
     it('blocks domain layer from importing infrastructure', async () => {
-        const violations = await lint(rulesetsInfrastructureImport, rulesetsDomainPath);
+        const violations = await lint(iamInfrastructureImport, iamDomainPath);
         expect(violations.length, 'expected a boundaries/dependencies error').toBeGreaterThan(0);
     });
 
@@ -178,7 +177,7 @@ describe('ADR-0028: rulesets barrel — infrastructure and other contexts', () =
     it('allows a second context to import the rulesets barrel', async () => {
         const violations = await lint(
             `import type { RulesetId } from '../../rulesets/index.js';\n`,
-            'src/iam/domain/check.ts',
+            iamDomainPath,
         );
         expect(violations, 'iam domain → rulesets index should be allowed').toHaveLength(0);
     });
@@ -335,7 +334,7 @@ describe('ADR-0028: cross-context index import (not rulesets/iam)', () => {
 
 describe('interfaces layer boundary enforcement', () => {
     it('blocks interfaces from importing infrastructure', async () => {
-        const violations = await lint(rulesetsInfrastructureImport, rulesetsInterfacesPath);
+        const violations = await lint(iamInfrastructureImport, iamInterfacesPath);
         expect(
             violations.length,
             'interfaces → infrastructure must be blocked (ADR-0021: interfaces never imports infrastructure)',

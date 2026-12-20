@@ -41,7 +41,8 @@ export default tseslint.config(
         // instance (via `eslint.lintText`) to probe `boundaries/dependencies`
         // — without it the project service can't find a tsconfig for a path
         // that doesn't exist and fails the parse, silently zeroing out every
-        // violation the test expects.
+        // violation the test expects. The default project takes at most eight
+        // such paths before every further parse fails, so the list stays short.
         languageOptions: {
             parserOptions: {
                 projectService: {
@@ -50,8 +51,6 @@ export default tseslint.config(
                         'src/boundary-probe/application/check.ts',
                         'src/boundary-probe/infrastructure/check.ts',
                         'src/boundary-probe/interfaces/check.ts',
-                        'src/rulesets/domain/check.ts',
-                        'src/rulesets/interfaces/check.ts',
                         'src/iam/domain/check.ts',
                         'src/iam/infrastructure/check.ts',
                         'src/iam/interfaces/check.ts',
