@@ -1,0 +1,70 @@
+{% set repository = (root.name | camel) ~ "Repository" %}
+{{ generated_note }}
+
+import { describe, expect, it } from "vitest";
+import { {{ command.name | camel }}Handler } from "{{ imports.command_handler }}";
+{% if givens %}
+import type { {{ root.name | pascal }}Event } from "{{ imports.aggregate }}";
+{% endif %}
+{% for other in others if other.givens %}
+import type { {{ other.event }} } from "{{ other.imports.aggregate }}";
+{% endfor %}
+import { InMemoryEventLog } from "{{ imports.event_log }}";
+import { InMemory{{ root.name | pascal }}Repository } from "{{ imports.repository_fake }}";
+{% for other in others if other.loaded or other.givens %}
+import { {{ other.fake }} } from "{{ other.imports.repository_fake }}";
+{% endfor %}
+{% for port in ports %}
+import { Fixed{{ port.name | pascal }} } from "{{ port.path }}";
+{% endfor %}
+import { anyUnfilled } from "{{ imports.scaffold_check }}";
+
+{% include "serving-regions.ts.j2" %}
+
+describe({{ slice.name | ts }}, () => {
+{% for rule in rules %}
+{% if not loop.first %}
+
+{% endif %}
+  describe({{ rule.name | rule_title | ts }}, () => {
+{% for scenario in rule.scenarios %}
+{% if not loop.first %}
+
+{% endif %}
+    it.skipIf(unfilled)({{ scenario.title | ts }}, async () => {
+{% if scenario.seeded %}
+      // The Given, as the Storm wrote it: built by evolve alone, never through a Fill.
+{% endif %}
+{% if scenario.given %}
+      const given = [{{ scenario.given | join(", ") }}] as {{ root.name | pascal }}Event[];
+{% endif %}
+{% for other in others if scenario.others_given[other.aggregate] %}
+      const {{ other.given_name }} = [{{ scenario.others_given[other.aggregate] | join(", ") }}] as {{ other.event }}[];
+{% endfor %}
+      const actor = {{ scenario.actor }} as const;
+      const log = new InMemoryEventLog();
+      const {{ repository }} = new InMemory{{ root.name | pascal }}Repository({{ "given" if scenario.given else "[]" }}, log);
+{% for other in others %}
+{% if other.loaded %}
+      const {{ other.name }} = new {{ other.fake }}({{ other.given_name if scenario.others_given[other.aggregate] else "[]" }}, log);
+{% elif scenario.others_given[other.aggregate] %}
+      // The Given's {{ other.aggregate }} events reach the log through its repository, as its saves would; the handler reads them only through its Decision model.
+      new {{ other.fake }}({{ other.given_name }}, log);
+{% endif %}
+{% endfor %}
+{% if ports and scenario.unfixed %}
+      // The Given fixes no next ids: the id generator answers one the Then never shows.
+{% endif %}
+      const handle = {{ command.name | camel }}Handler({ {{ repository }}{% for other in others if other.loaded %}, {{ other.name }}{% endfor %}{% for port in ports %}, {{ port.name | camel }}: new Fixed{{ port.name | pascal }}({{ scenario.readings | list | ts }}){% endfor %} });
+      const outcome = await handle({{ scenario.input }});
+      expect(outcome).toStrictEqual({{ scenario.expected }});
+      // The Actor reaches persistence opaquely: every call on the way gets the When's, unchanged.
+      expect({{ repository }}.received).toStrictEqual({{ scenario.received }});
+{% for other in others if other.loaded %}
+      expect({{ other.name }}.received).toStrictEqual({{ scenario.others_received[other.aggregate] }});
+{% endfor %}
+    });
+{% endfor %}
+  });
+{% endfor %}
+});

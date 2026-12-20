@@ -1,0 +1,841 @@
+# SPDX-License-Identifier: MIT
+
+openapi: 3.1.0
+info:
+  title: Room booking
+  version: "1"
+paths:
+  /bookings:
+    post:
+      operationId: bookRoom
+      summary: Book room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - roomId
+                - day
+              properties:
+                roomId:
+                  $ref: "#/components/schemas/RoomId"
+                day:
+                  $ref: "#/components/schemas/Day"
+      responses:
+        "201":
+          description: accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - bookingId
+                properties:
+                  outcome:
+                    const: accepted
+                  bookingId:
+                    $ref: "#/components/schemas/BookingId"
+        "400":
+          description: the body is no JSON object of the Input record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "401":
+          description: the request names no Actor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "403":
+          description: "rejected: not authorised"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/NotAuthorised"
+        "404":
+          description: "rejected: No such room"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/NoSuchRoom"
+        "409":
+          description: "rejected: Room already booked; a save that lost a race"
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                      - rejection
+                    properties:
+                      outcome:
+                        const: rejected
+                      rejection:
+                        $ref: "#/components/schemas/RoomAlreadyBooked"
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                    properties:
+                      outcome:
+                        const: conflict
+        "422":
+          description: "rejected: invalid input"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/BookRoomInvalid"
+        "501":
+          description: a Fill file still at its scaffold
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - region
+                properties:
+                  outcome:
+                    const: not implemented
+                  region:
+                    type: string
+  /room-bookings:
+    get:
+      operationId: roomBookings
+      summary: Room bookings
+      responses:
+        "200":
+          description: answered
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rows
+                properties:
+                  outcome:
+                    const: answered
+                  rows:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/RoomBookingsRow"
+        "401":
+          description: the request names no Actor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "403":
+          description: "rejected: not authorised"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/NotAuthorised"
+  /rooms:
+    post:
+      operationId: registerRoom
+      summary: Register room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - name
+                - capacity
+              properties:
+                name:
+                  $ref: "#/components/schemas/Name"
+                capacity:
+                  $ref: "#/components/schemas/Capacity"
+      responses:
+        "201":
+          description: accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - roomId
+                properties:
+                  outcome:
+                    const: accepted
+                  roomId:
+                    $ref: "#/components/schemas/RoomId"
+        "400":
+          description: the body is no JSON object of the Input record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "401":
+          description: the request names no Actor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "403":
+          description: "rejected: not authorised"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/NotAuthorised"
+        "409":
+          description: a save that lost a race
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                properties:
+                  outcome:
+                    const: conflict
+        "422":
+          description: "rejected: invalid input"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/RegisterRoomInvalid"
+        "501":
+          description: a Fill file still at its scaffold
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - region
+                properties:
+                  outcome:
+                    const: not implemented
+                  region:
+                    type: string
+  /rooms/{roomId}/capacity:
+    put:
+      operationId: changeCapacity
+      summary: Change capacity
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/RoomId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - capacity
+              properties:
+                capacity:
+                  $ref: "#/components/schemas/Capacity"
+      responses:
+        "200":
+          description: accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                properties:
+                  outcome:
+                    const: accepted
+        "400":
+          description: the body is no JSON object of the Input record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "401":
+          description: the request names no Actor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "403":
+          description: "rejected: not authorised"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/NotAuthorised"
+        "404":
+          description: the request's path is not the route's; no Room has the identity given
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/WireError"
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                      - roomId
+                    properties:
+                      outcome:
+                        const: not found
+                      roomId:
+                        type: string
+        "409":
+          description:
+            "rejected: Capacity unchanged; rejected: Room not bookable; a save that lost a
+            race"
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                      - rejection
+                    properties:
+                      outcome:
+                        const: rejected
+                      rejection:
+                        $ref: "#/components/schemas/CapacityUnchanged"
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                      - rejection
+                    properties:
+                      outcome:
+                        const: rejected
+                      rejection:
+                        $ref: "#/components/schemas/RoomNotBookable"
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                    properties:
+                      outcome:
+                        const: conflict
+        "422":
+          description: "rejected: invalid input"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/ChangeCapacityInvalid"
+        "501":
+          description: a Fill file still at its scaffold
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - region
+                properties:
+                  outcome:
+                    const: not implemented
+                  region:
+                    type: string
+  /rooms/{roomId}/seats:
+    post:
+      operationId: addSeat
+      summary: Add seat
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/RoomId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - position
+              properties:
+                position:
+                  $ref: "#/components/schemas/Position"
+      responses:
+        "200":
+          description: accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                properties:
+                  outcome:
+                    const: accepted
+        "400":
+          description: the body is no JSON object of the Input record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "401":
+          description: the request names no Actor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "403":
+          description: "rejected: not authorised"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/NotAuthorised"
+        "404":
+          description: the request's path is not the route's; no Room has the identity given
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/WireError"
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                      - roomId
+                    properties:
+                      outcome:
+                        const: not found
+                      roomId:
+                        type: string
+        "409":
+          description: "rejected: Position taken; rejected: Room not bookable; a save that lost a race"
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                      - rejection
+                    properties:
+                      outcome:
+                        const: rejected
+                      rejection:
+                        $ref: "#/components/schemas/PositionTaken"
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                      - rejection
+                    properties:
+                      outcome:
+                        const: rejected
+                      rejection:
+                        $ref: "#/components/schemas/RoomNotBookable"
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                    properties:
+                      outcome:
+                        const: conflict
+        "422":
+          description: "rejected: invalid input"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/AddSeatInvalid"
+        "501":
+          description: a Fill file still at its scaffold
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - region
+                properties:
+                  outcome:
+                    const: not implemented
+                  region:
+                    type: string
+  /rooms/{roomId}/withdrawal:
+    post:
+      operationId: withdrawRoom
+      summary: Withdraw room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/RoomId"
+      responses:
+        "200":
+          description: accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                properties:
+                  outcome:
+                    const: accepted
+        "401":
+          description: the request names no Actor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WireError"
+        "403":
+          description: "rejected: not authorised"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - rejection
+                properties:
+                  outcome:
+                    const: rejected
+                  rejection:
+                    $ref: "#/components/schemas/NotAuthorised"
+        "404":
+          description: the request's path is not the route's; no Room has the identity given
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/WireError"
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                      - roomId
+                    properties:
+                      outcome:
+                        const: not found
+                      roomId:
+                        type: string
+        "409":
+          description: "rejected: Room not bookable; a save that lost a race"
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                      - rejection
+                    properties:
+                      outcome:
+                        const: rejected
+                      rejection:
+                        $ref: "#/components/schemas/RoomNotBookable"
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - outcome
+                    properties:
+                      outcome:
+                        const: conflict
+        "501":
+          description: a Fill file still at its scaffold
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - outcome
+                  - region
+                properties:
+                  outcome:
+                    const: not implemented
+                  region:
+                    type: string
+components:
+  schemas:
+    BookingId:
+      type: string
+    BuildingId:
+      type: string
+    RoomId:
+      type: string
+    SeatId:
+      type: string
+    StaffMemberId:
+      type: string
+    Capacity:
+      type: integer
+      minimum: 1
+    Day:
+      type: string
+      format: date
+      pattern: ^\d{4}-\d{2}-\d{2}$
+    Name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    Position:
+      type: object
+      additionalProperties: false
+      required:
+        - row
+        - number
+      properties:
+        row:
+          $ref: "#/components/schemas/Row"
+        number:
+          $ref: "#/components/schemas/SeatNumber"
+    Price:
+      type: integer
+      minimum: 0
+    Row:
+      type: string
+      pattern: ^[A-Z]$
+    SeatNumber:
+      type: integer
+      minimum: 1
+    Weekday:
+      type: boolean
+    RoomAlreadyBooked:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+        - bookingId
+      properties:
+        rejection:
+          const: RoomAlreadyBooked
+        bookingId:
+          $ref: "#/components/schemas/BookingId"
+    NoSuchRoom:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+        - roomId
+      properties:
+        rejection:
+          const: NoSuchRoom
+        roomId:
+          $ref: "#/components/schemas/RoomId"
+    BookRoomInvalid:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+      properties:
+        rejection:
+          const: InvalidInput
+        day:
+          type: string
+    RegisterRoomInvalid:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+      properties:
+        rejection:
+          const: InvalidInput
+        name:
+          type: string
+        capacity:
+          type: string
+    CapacityUnchanged:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+        - capacity
+      properties:
+        rejection:
+          const: CapacityUnchanged
+        capacity:
+          $ref: "#/components/schemas/Capacity"
+    RoomNotBookable:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+      properties:
+        rejection:
+          const: RoomNotBookable
+    ChangeCapacityInvalid:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+      properties:
+        rejection:
+          const: InvalidInput
+        capacity:
+          type: string
+    PositionTaken:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+        - seatId
+      properties:
+        rejection:
+          const: PositionTaken
+        seatId:
+          $ref: "#/components/schemas/SeatId"
+    AddSeatInvalid:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+      properties:
+        rejection:
+          const: InvalidInput
+        position:
+          type: string
+    NotAuthorised:
+      type: object
+      additionalProperties: false
+      required:
+        - rejection
+        - actor
+      properties:
+        rejection:
+          const: NotAuthorised
+        actor:
+          type: string
+    RoomBookingsRow:
+      type: object
+      additionalProperties: false
+      required:
+        - bookingId
+        - roomId
+        - day
+      properties:
+        bookingId:
+          $ref: "#/components/schemas/BookingId"
+        roomId:
+          $ref: "#/components/schemas/RoomId"
+        day:
+          $ref: "#/components/schemas/Day"
+    WireError:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          type: string

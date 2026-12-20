@@ -1,0 +1,44 @@
+# Payload config: the Model assignments (ADR-0047, ADR-0052), one per model-calling step and role.
+#
+# Each value is a pinned full model ID, never an alias or `inherit`, or `human`
+# for a checking role no model can take. The key list, and which keys must run
+# on different models, live in `programs/model_assignment.py`; HAR-GATE-MODELS
+# holds these defaults, with the target's overrides in its `harness.yml`, to
+# them. No default is measured yet; the Scoreboard tunes them, one unit per
+# self-improvement pull request, a model swap across every key being one.
+assignments:
+  # The Feature cut's Holes; the human's approval of the list is their check.
+  feature-cut.filler: claude-sonnet-5
+  feature-cut.verifier: human
+  # The Fit check's whole-map proposals and the Fit ruling.
+  fit-check.proposals: claude-sonnet-5
+  fit-check.verifier: human
+  # The Translation: once per storm, and every generated file inherits it.
+  translation.filler: claude-opus-5-5
+  translation.verifier: claude-sonnet-5
+  # The Slice fill and a Legacy ticket's implement action.
+  implement: claude-opus-5-5
+  # The three Review classes, none on the implementing model; the Verifiers swapped.
+  review.compliance.reviewer: claude-sonnet-5
+  review.compliance.verifier: claude-fable-5-1
+  review.disposition.reviewer: claude-sonnet-5
+  review.disposition.verifier: claude-fable-5-1
+  review.defect.reviewer: claude-fable-5-1
+  review.defect.verifier: claude-sonnet-5
+  # The persona challenge pass, on another model than the storm's facilitator.
+  persona-pass: claude-opus-5-5
+  # The conversations, each opened by the launcher on its assignment.
+  design-storm: claude-fable-5-1
+  big-picture-storm: claude-fable-5-1
+  hot-spot-session: claude-opus-5-5
+  domain-modeling: claude-opus-5-5
+  journeys-draft: claude-sonnet-5
+  drafting-skill: claude-opus-5-5
+# A model joins this list, with its date, once Anthropic deprecates it and sets
+# a retirement date (platform.claude.com/docs/en/about-claude/model-deprecations);
+# a "not sooner than" date is no retirement date. None of the models above is
+# deprecated on 2026-10-20.
+retirements: []
+# HAR-GATE-MODELS warns this many days ahead of a retirement; Anthropic gives at
+# least 60 days' notice, so a model is warned about from the day it is listed.
+warning_days: 60

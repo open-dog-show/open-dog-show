@@ -1,0 +1,156 @@
+# The Payload's Spec workflow (ADR-0038, ADR-0041), a locked file: a target
+# never edits it, and what it does differently goes in its config (ADR-0049).
+#
+# Merging a storm pull request signs its Spec. This workflow then renders the
+# Spec again from the merge commit, so the Feature ticket's links point at
+# main, and labels the ticket `signed`; the Translation runs from there. The
+# storm branch, `storm/<n>-<feature>`, names the Feature ticket, and only a
+# storm pull request merged into main signs. A storm pull request is merged
+# with a merge commit, since a squash drops the trailers the Spec lists; the
+# program refuses a commit with one parent, and the run is red.
+# A storm reopened on a Slice the Translation returned runs on the same
+# branch, so its merge signs the Spec again, and the Spec spans every storm
+# merged from the branch.
+#
+# Every push to an open storm pull request into main builds the board page
+# from the pull request's head commit, uploads it unzipped, so the browser
+# opens it from the artifact's URL, and links it from the pull request's one
+# board comment, edited in place (ADR-0041, as amended from #189). Once the
+# merge has signed the Spec, the board is built again from the merge commit
+# and the same comment edited to the merged storm's board. A board that cannot
+# be built fails its job, and the comment stays as it was.
+name: harness-spec
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+# The programs edit the Feature ticket, label it and comment on the pull
+# request; the signed job alone writes the scoreboard branch.
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+# What a target does differently is set in its repository variables, never in
+# this file (ADR-0049, ADR-0071), as the push workflow reads them.
+env:
+  HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
+  HARNESS_PROJECT: ${{ vars.HARNESS_PROJECT || 'harness' }}
+
+jobs:
+  # A newer push cancels the board it replaces; the merged board waits for a
+  # board still running, so the comment ends on the merged board.
+  board:
+    if: ${{ github.event.action != 'closed' && github.event.pull_request.base.ref == 'main' && startsWith(github.event.pull_request.head.ref, 'storm/') }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: harness-board-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      - name: Board page
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv run --locked --no-dev python -m payload.programs.board_view.program board "$GITHUB_WORKSPACE/$HARNESS_HOME" "$RUNNER_TEMP/board.html"
+
+      - id: board
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/board.html
+          archive: false
+          if-no-files-found: error
+
+      - name: Board comment
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+          LINK: ${{ steps.board.outputs.artifact-url }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: uv run --locked --no-dev python -m payload.programs.viewer_comment.program "$HARNESS_PROJECT" "$HARNESS_HOME" "$PULL" "$LINK" "$COMMIT"
+
+  signed:
+    if: ${{ github.event.pull_request.merged && github.event.pull_request.base.ref == 'main' && startsWith(github.event.pull_request.head.ref, 'storm/') }}
+    runs-on: ubuntu-latest
+    # It writes each Hot spot decided to the scoreboard branch.
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      # The merge commit with the whole history: the Spec's diff runs from the
+      # commit main stood at before the merge, its first parent.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      # The branch's name reaches the program through the environment, never
+      # spliced into the command, since a pull request's author chooses it.
+      - name: Signed Spec
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STORM_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: uv run --locked --no-dev python -m payload.programs.spec_projection.program signed "$GITHUB_WORKSPACE/$HARNESS_HOME" "$STORM_BRANCH"
+
+  # The merged board, once the Spec is signed, in a job of its own so that a
+  # board that cannot be built neither stops the signing nor turns it red; it
+  # waits for a board still running.
+  merged-board:
+    needs: signed
+    runs-on: ubuntu-latest
+    concurrency:
+      group: harness-board-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      - name: Board page
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv run --locked --no-dev python -m payload.programs.board_view.program board "$GITHUB_WORKSPACE/$HARNESS_HOME" "$RUNNER_TEMP/board.html"
+
+      - id: board
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/board.html
+          archive: false
+          if-no-files-found: error
+
+      - name: Board comment
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+          LINK: ${{ steps.board.outputs.artifact-url }}
+          COMMIT: ${{ github.event.pull_request.merge_commit_sha }}
+        run: uv run --locked --no-dev python -m payload.programs.viewer_comment.program "$HARNESS_PROJECT" "$HARNESS_HOME" "$PULL" "$LINK" "$COMMIT" --merged

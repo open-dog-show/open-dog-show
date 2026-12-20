@@ -4,8 +4,10 @@ One stack key picks both the Emitter and the Stack profile (ADR-0048). A
 target may override any Model assignment under `models`, one of its own lines
 (ADR-0047), which HAR-GATE-MODELS holds with the Payload's defaults. It names
 the source file of its runnable entry point under `instance`, which the
-integration workflow builds and starts for each Journey test (ADR-0022). The
-config is `harness.yml` at the target's root.
+integration workflow builds and starts for each Journey test (ADR-0022), and
+the command that installs its own dependencies under `install`, which the
+workflows and the Install check run before the Payload's pinned tools check
+its code (ADR-0086). The config is `harness.yml` at the target's root.
 """
 
 from dataclasses import dataclass, field
@@ -34,13 +36,15 @@ class TargetConfig:
     """The target's stack, the header lines the finishing step writes first, its model overrides.
 
     `models` maps a Model assignment's key to the model the target runs it on;
-    `instance` is the entry point's source file from the root, None when it names none.
+    `instance` is the entry point's source file from the root, None when it names none;
+    `install` the command that installs the target's dependencies, None when it names none.
     """
 
     stack: Stack
     header: tuple[str, ...]
     models: Mapping[str, str] = field(default_factory=lambda: MappingProxyType({}))
     instance: str | None = None
+    install: str | None = None
 
 
 def load_target_config(root: Path) -> TargetConfig:
@@ -53,4 +57,5 @@ def load_target_config(root: Path) -> TargetConfig:
         tuple(config.get("header", ())),
         MappingProxyType(dict(config.get("models", {}))),
         config.get("instance"),
+        config.get("install"),
     )

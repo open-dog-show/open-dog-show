@@ -1,0 +1,103 @@
+# The Payload's Install check workflow (ADR-0029, ADR-0032, ADR-0049), a locked
+# file: a target never edits it, and what it does differently goes in its
+# repository variables (ADR-0049, ADR-0071). It is the target's required check
+# on the install or upgrade pull request, and on any pull request that changes
+# what the check proves: the Payload's paths, the lock, the Payload's blocks'
+# files, the target config and the toolchain files. Never per Slice pull
+# request otherwise, and never on the target's own instruction lines, which the
+# push workflow's Self-drift step reports (ADR-0050).
+#
+# It runs the Install check's program at zero tokens: the tree against the
+# Payload lock, the lock re-derived from the harness when the pull request
+# changes it, the Always-on cap, HAR-GATE-TSCONFIG and HAR-GATE-MODELS, and
+# the reference model through every mechanical step on this runner's
+# toolchain. A red run blocks the pull request and writes nothing; a green
+# run's last step writes one Install record to the scoreboard branch. It runs
+# on Linux, and on Windows too, so a Windows checkout's line endings are held
+# as the lock reads them.
+name: harness-install-check
+
+on:
+  pull_request:
+    paths:
+      - 'harness/**'
+      - '.claude/skills/**'
+      - '.claude/rules/**'
+      - '.github/workflows/harness-*.yml'
+      - 'payload-lock.yml'
+      - '.gitattributes'
+      - 'harness.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - '.nvmrc'
+      - '.node-version'
+  workflow_dispatch:
+
+# The record is written to the scoreboard branch on a green run alone.
+permissions:
+  contents: write
+
+# One run per pull request at a time; a newer commit's run replaces an older one.
+concurrency:
+  group: harness-install-check-${{ github.ref }}
+  cancel-in-progress: true
+
+# HARNESS_HOME is the context's home from the repository's root, the root
+# itself unless set. The Payload's uv project is always harness/ (ADR-0049's
+# amendment), since this file's paths filter reads no variable.
+env:
+  HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
+
+jobs:
+  install-check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The whole history, so the lock is compared with the pull request's base.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      # Node runs the TypeScript Stack profile's pinned tools.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the Payload's pinned Python
+        working-directory: harness
+        run: uv sync --locked --no-dev
+
+      # A private harness is read with the target's HARNESS_READ_TOKEN secret, a
+      # fine-grained token with read access to the harness's contents (#469), when
+      # the lock is re-derived from it; without the secret git fetches it
+      # anonymously, as it does a public harness.
+      - name: Let git read the harness
+        env:
+          HARNESS_READ_TOKEN: ${{ secrets.HARNESS_READ_TOKEN }}
+        run: |
+          if [ -n "$HARNESS_READ_TOKEN" ]; then
+            git config --global "url.https://x-access-token:${HARNESS_READ_TOKEN}@github.com/pslits/ddd-clean-architecture-harness.insteadOf" "https://github.com/pslits/ddd-clean-architecture-harness"
+          fi
+
+      # The Install check installs the pinned tools and runs the target's install
+      # command itself (ADR-0086); corepack puts the target's pnpm or yarn on the
+      # runner. Linux alone writes the Install record, so one green run writes it once.
+      - name: Install check
+        working-directory: harness
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          RECORD: ${{ matrix.os == 'ubuntu-latest' && '--record' || '' }}
+        run: corepack enable && uv run --locked --no-dev python -m payload.programs.install_check.program "$GITHUB_WORKSPACE" --home "$GITHUB_WORKSPACE/$HARNESS_HOME" ${BASE:+--base "$BASE"} --report "$GITHUB_STEP_SUMMARY" $RECORD

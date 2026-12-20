@@ -1,0 +1,103 @@
+{{ generated_note }}
+{% if fills %}
+
+import { guarded } from "{{ imports.crash }}";
+{% for fill in fills %}
+import { validate as validate{{ fill.element | pascal }}Fill } from "{{ fill.path }}";
+{% endfor %}
+{% endif %}
+
+/** What a value type's constructor returns: the value, or every way the raw value is not one. */
+export type Validated<T> = { readonly value: T } | { readonly violation: string };
+
+/**
+ * The value a Fill builds from values already valid, so a violation is the Fill's own error:
+ * it throws, and the region's guard logs the crash. The branch sits here, in generated code,
+ * which the Coverage gate never measures; a Fill's own branches stay its Scenarios' to reach.
+ */
+export function valid<T>(built: Validated<T>): T {
+  if ("violation" in built) {
+    throw new Error(built.violation);
+  }
+  return built.value;
+}
+{% if calendar_date %}
+
+/** Whether a YYYY-MM-DD text names a date of the Gregorian calendar, leap years counted. */
+function isCalendarDate(raw: string): boolean {
+  const year = Number(raw.slice(0, 4));
+  const month = Number(raw.slice(5, 7));
+  const day = Number(raw.slice(8, 10));
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const lengths = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= (lengths[month - 1] ?? 0);
+}
+{% endif %}
+{% for name in id_types %}
+
+export type {{ name }} = string & { readonly __brand: {{ name | ts }} };
+
+export function to{{ name }}(raw: string): {{ name }} {
+  return raw as {{ name }};
+}
+{% endfor %}
+{% for value in values %}
+{% if value.attributes %}
+
+export type {{ value.name }} = { {{ value.attributes | members }} };
+
+/** Builds a {{ value.name }} from its Input-record form, or names every violation of its attributes. */
+export function to{{ value.name }}(raw: {{ value.raw }}): Validated<{{ value.name }}> {
+{% for attribute in value.checked %}
+  const {{ attribute.field }}Checked = to{{ attribute.type }}(raw.{{ attribute.field }});
+{% endfor %}
+{% if value.checked %}
+  if ({% for attribute in value.checked %}{{ " || " if not loop.first }}"violation" in {{ attribute.field }}Checked{% endfor %}) {
+    const violations: string[] = [];
+{% for attribute in value.checked %}
+    if ("violation" in {{ attribute.field }}Checked) {
+      violations.push({{ attribute.reported }});
+    }
+{% endfor %}
+    return { violation: violations.join({{ separator | ts }}) };
+  }
+{% endif %}
+  return { value: { {{ value.built }} } };
+}
+
+/** Two {{ value.name }}s are equal when every attribute is. */
+export function equals{{ value.name }}(a: {{ value.name }}, b: {{ value.name }}): boolean {
+  return {{ value.equal }};
+}
+{% else %}
+
+export type {{ value.name }} = {{ value.raw }} & { readonly __brand: {{ value.name | ts }} };
+{% if value.region %}
+
+/** The {{ value.region }} region: a violation beyond the declared constraints, or undefined; called only on a value its declared constraints admit. */
+export type Validate{{ value.name }} = (value: {{ value.raw }}) => string | undefined;
+{% endif %}
+
+/** Builds a {{ value.name }}, or names every violation of its declared constraints{{ ", then, when they hold, of its Rules" if value.region else "" }}. */
+export function to{{ value.name }}(raw: {{ value.raw }}): Validated<{{ value.name }}> {
+  const violations: string[] = [];
+{% for check in value.checks %}
+  if ({{ check.condition }}) {
+    violations.push({{ check.violation | ts }});
+  }
+{% endfor %}
+{% if value.region %}
+  // The Fill judges only a value its declared constraints admit.
+  if (violations.length === 0) {
+    const violation = guarded({{ value.region | ts }}, () => validate{{ value.name }}Fill(raw));
+    if (violation !== undefined) {
+      violations.push(violation);
+    }
+  }
+{% endif %}
+  return violations.length === 0
+    ? { value: raw as {{ value.name }} }
+    : { violation: violations.join({{ separator | ts }}) };
+}
+{% endif %}
+{% endfor %}

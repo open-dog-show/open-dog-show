@@ -1,0 +1,143 @@
+slice: Add seat
+stories:
+  - As a facilities manager, I want to add a seat to a room at its row and number, so that a booking can name the seat it takes.
+rules:
+  - name: A seat is added at the position given
+    category: happy path
+    statement: Adding a seat to a bookable room records the seat at the row and number given, under a new seat id.
+    scenarios:
+      - title: The one where seat A1 is added to the Garden Room
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+          - the next ids are: [seat-1]
+        when:
+          command: Add seat
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+            position:
+              row: A
+              number: "1"
+        then:
+          events:
+            - event: Seat added
+              data:
+                roomId: room-1
+                seatId: seat-1
+                position:
+                  row: A
+                  number: "1"
+  - name: A seat beyond the room's capacity grows it
+    category: alternative path
+    statement: Adding a seat to a room whose seats already fill its capacity records the seat and a capacity of one more, quoted at its new price a day.
+    scenarios:
+      - title: The one where a second seat is added to a room that seats one
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Box Room
+              capacity: "1"
+          - event: Seat added
+            data:
+              roomId: room-1
+              seatId: seat-1
+              position:
+                row: A
+                number: "1"
+          - the next ids are: [seat-2]
+        when:
+          command: Add seat
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+            position:
+              row: A
+              number: "2"
+        then:
+          events:
+            - event: Seat added
+              data:
+                roomId: room-1
+                seatId: seat-2
+                position:
+                  row: A
+                  number: "2"
+            - event: Capacity changed
+              data:
+                roomId: room-1
+                capacity: "2"
+                price: "20"
+  - name: A seat is numbered from one
+    category: validation
+    statement: A seat is added only under a number of one or more.
+    scenarios:
+      - title: The one where the seat is numbered zero
+        when:
+          command: Add seat
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+            position:
+              row: A
+              number: "0"
+        then:
+          rejected:
+            reason: Invalid input
+            data:
+              position: "number: must be at least 1"
+  - name: No two seats of a room share a position
+    category: invariant
+    invariant: Seats are at distinct positions
+    scenarios:
+      - title: The one where a second seat is added at A1
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+          - event: Seat added
+            data:
+              roomId: room-1
+              seatId: seat-1
+              position:
+                row: A
+                number: "1"
+          - the next ids are: [seat-2]
+        when:
+          command: Add seat
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+            position:
+              row: A
+              number: "1"
+        then:
+          rejected:
+            reason: Position taken
+            data:
+              seatId: seat-1

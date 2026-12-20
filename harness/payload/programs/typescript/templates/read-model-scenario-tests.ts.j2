@@ -1,0 +1,42 @@
+{% set name = read_model.name | pascal %}
+{{ generated_note }}
+
+import { describe, expect, it } from "vitest";
+import { {{ read_model.name | camel }}Query, type {{ name }}Source } from "{{ imports.read_model }}";
+import { InMemory{{ name }} } from "{{ imports.read_model_fake }}";
+import { anyUnfilled } from "{{ imports.scaffold_check }}";
+
+{% include "serving-regions.ts.j2" %}
+
+describe({{ slice.name | ts }}, () => {
+{% for rule in rules %}
+{% if not loop.first %}
+
+{% endif %}
+  describe({{ rule.name | rule_title | ts }}, () => {
+{% for scenario in rule.scenarios %}
+{% if not loop.first %}
+
+{% endif %}
+    it.skipIf(unfilled)({{ scenario.title | ts }}, async () => {
+{% if read_model.project is none %}
+      // The Given, as the Storm wrote it: applied by the generated projection, never through a Fill.
+{% else %}
+      // The Given, as the Storm wrote it: applied by the generated projection and its Fill.
+{% endif %}
+{% for event in scenario.left_out %}
+      // Left out of the Given: '{{ event }}' lacks a field of the key, so names no row.
+{% endfor %}
+      const given = {{ scenario.given }} as {{ name }}Source[];
+      const actor = {{ scenario.actor }} as const;
+      const {{ read_model.name | camel }}Store = new InMemory{{ name }}(given);
+      const query = {{ read_model.name | camel }}Query({ {{ read_model.name | camel }}Store });
+      const outcome = await query({{ scenario.input }});
+      expect(outcome).toStrictEqual({{ scenario.expected }});
+      // The Actor reaches persistence opaquely: the query gets the reader's, unchanged.
+      expect({{ read_model.name | camel }}Store.received).toStrictEqual({{ scenario.received }});
+    });
+{% endfor %}
+  });
+{% endfor %}
+});

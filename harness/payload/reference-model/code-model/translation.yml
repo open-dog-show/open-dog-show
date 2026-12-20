@@ -1,0 +1,512 @@
+context: Room booking
+entries:
+- element: Room booking
+  kind: pattern
+  options:
+  - transaction script
+  - active record
+  - domain model
+  - event-sourced domain model
+  candidate: domain model
+  evidence:
+  - element: Room
+  - element: Booking
+  choice: domain model
+  reason: Rooms and bookings carry invariants a transaction script would scatter; nothing asks for an
+    audit log.
+  by: hand edit
+- element: seatId
+  kind: local identity
+  options:
+  - identity
+  - value
+  candidate: identity
+  evidence:
+  - field: seatId
+  - element: Seat added
+  choice: identity
+  reason: 'Seat added carries seatId with a position, and the id generator draws a new one for each seat
+    added: a seat is told apart by it.'
+  by: hand edit
+- element: Name
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: name
+  - rule: A room's name is not blank
+  inputs:
+  - must not be blank
+  choice:
+    constraints:
+      min_length: 1
+      max_length: 100
+    validate:
+    - A room's name is not blank
+  reason: A blank name is refused by its own validation Rule; an empty one and one past a hundred characters
+    by declared lengths.
+  by: hand edit
+- element: Capacity
+  kind: base primitive
+  options:
+  - text
+  - integer
+  - decimal
+  candidate: integer
+  evidence:
+  - field: capacity
+  - rule: A seat is added at the position given
+  - rule: A seat beyond the room's capacity grows it
+  - rule: No two seats of a room share a position
+  - rule: A room is booked for the day given
+  - rule: A room is not booked twice on one day
+  - rule: A room's capacity is changed to the number given
+  - rule: A room seats at least one person
+  - rule: A capacity change changes the capacity
+  - rule: A withdrawn room's capacity is not changed
+  - rule: A room is priced at ten a seat
+  - rule: A room is registered under the name given
+  - rule: A room's name is not blank
+  - rule: Only a facilities manager registers a room
+  - rule: Nothing is listed while nothing is booked
+  - rule: A room is withdrawn
+  inputs:
+  - '0'
+  - '1'
+  - '12'
+  - '2'
+  - '20'
+  choice: integer
+  reason: Every example counts people in whole numbers.
+  by: hand edit
+- element: Capacity
+  kind: guarantor
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: capacity
+  - rule: A room seats at least one person
+  inputs:
+  - must be at least 1
+  choice:
+    constraints:
+      minimum: '1'
+  reason: 'The Guarantor''s detail: Capacity declares a minimum of one.'
+  by: hand edit
+- element: Position
+  kind: attributes
+  options:
+  - row
+  - number
+  candidate:
+    row: Row
+    number: Number
+  evidence:
+  - field: position
+  - rule: A seat is added at the position given
+  - rule: A seat beyond the room's capacity grows it
+  - rule: A seat is numbered from one
+  - rule: No two seats of a room share a position
+  inputs:
+  - row
+  - number
+  choice:
+    row: Row
+    number: SeatNumber
+  reason: A seat's number is a seat number, not any number; a row is a row.
+  by: hand edit
+- element: Position.row
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: position
+  - rule: A seat is numbered from one
+  choice:
+    constraints:
+      pattern: ^[A-Z]$
+  reason: Every row is one capital letter.
+  by: hand edit
+- element: Position.number
+  kind: base primitive
+  options:
+  - text
+  - integer
+  - decimal
+  candidate: integer
+  evidence:
+  - field: position
+  - rule: A seat is added at the position given
+  - rule: A seat beyond the room's capacity grows it
+  - rule: A seat is numbered from one
+  - rule: No two seats of a room share a position
+  inputs:
+  - '0'
+  - '1'
+  - '2'
+  choice: integer
+  reason: Seats are numbered in whole numbers.
+  by: hand edit
+- element: Position.number
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: position
+  - rule: A seat is numbered from one
+  inputs:
+  - must be at least 1
+  choice:
+    constraints:
+      minimum: '1'
+  reason: A seat is numbered from one, as its validation Rule states.
+  by: hand edit
+- element: Day
+  kind: base primitive
+  options:
+  - text
+  - date
+  candidate: date
+  evidence:
+  - field: day
+  - rule: A room is booked for the day given
+  - rule: A room is not booked twice on one day
+  - rule: A day is a date that exists
+  - rule: Only a registered room is booked
+  - rule: A weekday booking is confirmed by mail
+  - rule: Every booking is listed with its room and day
+  inputs:
+  - '2024-02-29'
+  - '2026-02-29'
+  - '2026-02-30'
+  - '2026-10-05'
+  - '2026-10-06'
+  - '2026-10-10'
+  - '2026-13-45'
+  choice: date
+  reason: A day is a calendar date, and the date base refuses one the calendar lacks.
+  by: hand edit
+- element: Day
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: day
+  - rule: A day is a date that exists
+  choice: {}
+  reason: The date base refuses a day the calendar lacks with the Rule's own violation, and no Scenario
+    refuses a day for more, so the day declares nothing.
+  by: hand edit
+- element: Price
+  kind: base primitive
+  options:
+  - text
+  - integer
+  - decimal
+  candidate: integer
+  evidence:
+  - field: price
+  - rule: A seat beyond the room's capacity grows it
+  - rule: A room's capacity is changed to the number given
+  - rule: A room is priced at ten a seat
+  inputs:
+  - '120'
+  - '20'
+  - '200'
+  choice: integer
+  reason: Every price is a whole amount a day.
+  by: hand edit
+- element: Price
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: price
+  choice:
+    constraints:
+      minimum: '0'
+  reason: A price is never negative.
+  by: hand edit
+- element: Room
+  kind: storage
+  options:
+  - state-stored
+  - event-sourced
+  candidate: state-stored
+  evidence:
+  - event: Room registered
+  - event: Capacity changed
+  - event: Room withdrawn
+  - event: Seat added
+  choice: state-stored
+  reason: It follows the context's pattern.
+  by: hand edit
+- element: Room
+  kind: data boundary
+  options:
+  - roomId
+  - buildingId
+  - name
+  - capacity
+  - price
+  - seatId
+  - position
+  candidate:
+    prune: []
+    members: []
+    only_in: {}
+  evidence:
+  - event: Room registered
+  - event: Capacity changed
+  - event: Room withdrawn
+  - event: Seat added
+  inputs:
+  - roomId
+  - buildingId
+  - name
+  - capacity
+  - price
+  - seatId
+  - position
+  choice:
+    prune:
+    - price
+    members:
+    - name: Seat
+      field: seats
+      identity: seatId
+      attributes:
+      - position
+    only_in: {}
+  reason: No Rule of Room reads the price; seats are members Seat added appends, told apart by seatId.
+  by: hand edit
+- element: Register room
+  kind: exposure
+  options:
+  - exposed
+  - not exposed
+  candidate: exposed
+  evidence:
+  - element: Register room
+  inputs:
+  - Facilities manager
+  choice: exposed
+  reason: 'The default: a facilities manager issues it.'
+  by: hand edit
+- element: Change capacity
+  kind: exposure
+  options:
+  - exposed
+  - not exposed
+  candidate: exposed
+  evidence:
+  - element: Change capacity
+  inputs:
+  - Facilities manager
+  choice: exposed
+  reason: 'The default: a facilities manager issues it.'
+  by: hand edit
+- element: Withdraw room
+  kind: exposure
+  options:
+  - exposed
+  - not exposed
+  candidate: exposed
+  evidence:
+  - element: Withdraw room
+  inputs:
+  - Facilities manager
+  choice: exposed
+  reason: 'The default: a facilities manager issues it.'
+  by: hand edit
+- element: Add seat
+  kind: exposure
+  options:
+  - exposed
+  - not exposed
+  candidate: exposed
+  evidence:
+  - element: Add seat
+  inputs:
+  - Facilities manager
+  choice: exposed
+  reason: 'The default: a facilities manager issues it.'
+  by: hand edit
+- element: Booking
+  kind: storage
+  options:
+  - state-stored
+  - event-sourced
+  candidate: state-stored
+  evidence:
+  - event: Room booked
+  choice: state-stored
+  reason: It follows the context's pattern.
+  by: hand edit
+- element: Booking
+  kind: data boundary
+  options:
+  - bookingId
+  - roomId
+  - day
+  - bookedBy
+  candidate:
+    prune: []
+    members: []
+    only_in: {}
+  evidence:
+  - event: Room booked
+  inputs:
+  - bookingId
+  - roomId
+  - day
+  - bookedBy
+  choice:
+    prune: []
+    members: []
+    only_in: {}
+  reason: Every field of Room booked is what a booking is.
+  by: hand edit
+- element: Book room
+  kind: exposure
+  options:
+  - exposed
+  - not exposed
+  candidate: exposed
+  evidence:
+  - element: Book room
+  inputs:
+  - Facilities manager
+  - Booker
+  choice: exposed
+  reason: 'The default: a booker or a facilities manager issues it.'
+  by: hand edit
+- element: 'Book room: Room booked'
+  kind: decision key
+  options:
+  - bookingId
+  - roomId
+  - day
+  - bookedBy
+  candidate:
+    key:
+      roomId: roomId
+      day: day
+      bookedBy: bookedBy
+    state:
+    - field: bookingId
+      type: BookingId
+    evolve:
+      bookingId: bookingId
+  evidence:
+  - event: Room booked
+  - rule: A room is booked for the day given
+  - rule: A room is not booked twice on one day
+  - scenario: The one where the Garden Room, booked for the fifth, is booked for the sixth
+  - scenario: The one where the Garden Room, booked for the fifth, is booked for the fifth again
+  inputs:
+  - roomId
+  - day
+  - bookedBy
+  choice:
+    key:
+      roomId: roomId
+      day: day
+    state:
+    - field: heldBy
+      type: BookingId
+    evolve:
+      heldBy: bookingId
+  reason: The Rule is one room once a day; who booked is the same person only by chance, and the refusal
+    names the booking that holds the day.
+  by: hand edit
+- element: Room bookings
+  kind: read model key
+  options:
+  - bookingId
+  - roomId
+  - day
+  candidate:
+    key:
+    - bookingId
+    - roomId
+  evidence:
+  - rule: Every booking is listed with its room and day
+  - rule: Nothing is listed while nothing is booked
+  - scenario: The one where the Garden Room and the Box Room are booked for the fifth
+  - scenario: The one where rooms are registered and none is booked
+  inputs:
+  - bookingId
+  - roomId
+  choice:
+    key:
+    - bookingId
+  reason: A row is a booking; a room booked on two days has two rows.
+  by: hand edit
+- element: Confirm booking
+  kind: condition
+  options:
+  - bookingId
+  - roomId
+  - day
+  - bookedBy
+  candidate: null
+  evidence:
+  - event: Room booked
+  - rule: A weekday booking is confirmed by mail
+  - scenario: The one where the Garden Room's booking for the fifth is confirmed
+  - scenario: The one where the Garden Room's booking for Saturday the tenth is not confirmed
+  inputs:
+  - bookingId
+  - roomId
+  - day
+  - bookedBy
+  choice:
+    service: Falls on a weekday
+    inputs:
+      day: day
+    result: weekday
+  reason: The Rule confirms weekday bookings only, and the day alone tells a weekday.
+  by: hand edit

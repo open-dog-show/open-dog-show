@@ -1,0 +1,29 @@
+{% set name = read_model.name | pascal %}
+{{ generated_note }}
+
+import type { Actor } from "{{ imports.actors }}";
+import { project{{ name }}, type {{ name }}Source } from "{{ imports.read_model }}";
+import type { {{ name }}Row, {{ name }}Store } from "{{ imports.store }}";
+
+/** One query called, and the Actor it was given (ADR-0042). */
+type Received = { readonly operation: "query"; readonly actor: Actor };
+
+/** Holds {{ read_model.name }} in memory, a Scenario's Given applied by the generated projection, and records the Actor each query received. */
+export class InMemory{{ name }} implements {{ name }}Store {
+  readonly #rows: readonly {{ name }}Row[];
+  readonly #received: Received[] = [];
+
+  constructor(given: readonly {{ name }}Source[] = []) {
+    this.#rows = given.reduce<readonly {{ name }}Row[]>(project{{ name }}, []);
+  }
+
+  /** Every query it was asked, in order, each with the Actor it received. */
+  get received(): readonly Received[] {
+    return [...this.#received];
+  }
+
+  query(actor: Actor): Promise<readonly {{ name }}Row[]> {
+    this.#received.push({ operation: "query", actor });
+    return Promise.resolve(this.#rows);
+  }
+}

@@ -1,0 +1,33 @@
+slice: Confirm booking
+stories:
+  - As a booker, I want a mail confirming my weekday booking, so that I know the room is mine that day.
+rules:
+  - name: A weekday booking is confirmed by mail
+    category: policy
+    statement: Whenever a room is booked for a weekday, the Mail service is asked to send the booking's confirmation; a booking for a Saturday or a Sunday is not confirmed, since no one staffs the building to hand the room over.
+    scenarios:
+      - title: The one where the Garden Room's booking for the fifth is confirmed
+        given:
+          - event: Room booked
+            data:
+              bookingId: booking-1
+              roomId: room-1
+              day: "2026-10-05"
+              bookedBy: booker-1
+        then:
+          issued:
+            command: Send booking confirmation
+            data:
+              bookingId: booking-1
+              roomId: room-1
+              day: "2026-10-05"
+      - title: The one where the Garden Room's booking for Saturday the tenth is not confirmed
+        given:
+          - event: Room booked
+            data:
+              bookingId: booking-1
+              roomId: room-1
+              day: "2026-10-10"
+              bookedBy: booker-1
+        then:
+          issued: nothing

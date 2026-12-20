@@ -1,0 +1,152 @@
+# The Payload's integration workflow (ADR-0022, ADR-0032, ADR-0073), a locked
+# file: a target never edits it, and what it does differently goes in its
+# config (ADR-0049). It has two triggers and one environment:
+#
+#   - a Slice pull request: the push workflow's last job calls it on every push
+#     to a ticket branch, once the jobs before it are green, and it runs the
+#     Contract tests' real adapters' halves, whose fakes' halves the gate job
+#     judged, or at a Legacy context's home the diff-coverage Gate over the
+#     unit and integration suites together;
+#   - a merge to main: it runs the real halves over the merge, then deploys the
+#     instance, starting the entry point harness.yml names on the runner, once
+#     per Journey test, runs the Journey set against it with the crash script
+#     watching, and on a red journey opens a repair ticket; its Scoreboard job
+#     writes each merged ticket's Ticket record with its merge commit.
+#
+# A target's real deployment is its own workflow, never this file: it starts
+# on this workflow's green run on main, so a red journey blocks it, as in
+#
+#   on:
+#     workflow_run:
+#       workflows: [harness-integration]
+#       types: [completed]
+#       branches: [main]
+#   jobs:
+#     deploy:
+#       if: ${{ github.event.workflow_run.conclusion == 'success' }}
+#
+# Reverting the merge that turned a journey red is the human's call.
+name: harness-integration
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+
+# The repair-ticket step opens or comments on an issue, and a Slice's run
+# reads its open pull request's base. Called from the push workflow, the run
+# holds no more than the push workflow grants.
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+# One run per ref at a time, never cancelled: each merge to main is judged.
+concurrency:
+  group: harness-integration-${{ github.ref }}
+  cancel-in-progress: false
+
+# What a target does differently is set in its repository variables, never in
+# this file (ADR-0049, ADR-0071), as the push workflow reads them.
+env:
+  HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
+  HARNESS_PROJECT: ${{ vars.HARNESS_PROJECT || 'harness' }}
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      # The whole history of every branch: a Slice's Diff runs from the merge base
+      # with the branch it merges into, a merge's from its first parent.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      # Node runs the TypeScript Stack profile's pinned tools and the instance.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      # The Payload's pinned tools into its project, then the install command the
+      # home's harness.yml names, at the home (ADR-0086); corepack puts the
+      # target's pnpm or yarn on the runner.
+      - name: Install the pinned tools and the target's dependencies
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+        run: |
+          corepack enable
+          uv run --locked --no-dev python -m payload.programs.installs "$GITHUB_WORKSPACE/$HARNESS_HOME"
+
+      - name: Real adapters
+        if: ${{ github.ref != 'refs/heads/main' }}
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --locked --no-dev python -m payload.programs.runner.integration "$GITHUB_WORKSPACE/$HARNESS_HOME"
+
+      # The push is judged whole, from the commit main stood at before it, so a
+      # fast-forward or rebased push of several commits is not read as its last.
+      - name: Real adapters, deploy, Journey set and crash script
+        if: ${{ github.ref == 'refs/heads/main' }}
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: uv run --locked --no-dev python -m payload.programs.runner.integration "$GITHUB_WORKSPACE/$HARNESS_HOME" --main --base "$BEFORE"
+
+      # The integration report is the run's check summary, red or green.
+      - name: Integration report
+        if: ${{ !cancelled() }}
+        working-directory: ${{ env.HARNESS_HOME }}
+        run: |
+          if [ -f .gate-runner/integration-report.md ]; then
+            cat .gate-runner/integration-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The merge workflow's repair-ticket step: one repair ticket per red
+      # journey, or a comment on its open one, with the workflow's own token.
+      - name: Repair tickets
+        if: ${{ failure() && github.ref == 'refs/heads/main' }}
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --locked --no-dev python -m payload.programs.runner.repair "$GITHUB_WORKSPACE/$HARNESS_HOME"
+
+  # The merge-time Ticket record (ADR-0034): on a push to main, each ticket a
+  # pull request of the push merged gets its Ticket record written one last
+  # time, with the merge commit, whatever the journeys say. This job alone may
+  # write the scoreboard branch, so the push workflow's call grants it.
+  scoreboard:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      - name: Merged Ticket records
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: uv run --locked --no-dev python -m payload.programs.runner.merged "$GITHUB_WORKSPACE/$HARNESS_HOME" --base "$BEFORE"

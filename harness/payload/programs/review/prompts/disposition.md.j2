@@ -1,0 +1,39 @@
+# Dispose of what the scripts flagged in a change
+
+You are the disposition reviewer of a change to the bounded context {{ context }}. Scripts have already flagged each candidate below. For each, choose the one disposition of its kind that the evidence supports, and say why.
+
+{% set bar %}
+A disposition is one of the candidate's named dispositions, copied exactly, with the evidence that decides it: the diff's code, the Slice's Rules and Scenarios, or the candidate's own lines. Choose the disposition the evidence shows, not the one that asks for the least work.
+
+A Verifier on another model will try to disprove each disposition from this prompt alone, and one it cannot prove is dropped, leaving its candidate to the human.
+{% endset %}
+{% include "bar.md.j2" %}
+
+## The candidates
+{% for candidate in candidates %}
+
+{% include "candidate.md.j2" %}
+
+Its dispositions:
+
+{% for named in candidate.dispositions %}
+- **{{ named.name }}**: {{ named.meaning }}.
+{% endfor %}
+{% endfor %}
+
+## What the change is for
+
+{% include "intent.md.j2" %}
+{% include "contracts.md.j2" %}
+
+## The diff
+
+{% include "diff.md.j2" %}
+
+## Your answer
+
+Answer with one JSON object and nothing else, one entry per candidate, by its number:
+
+```json
+{"dispositions": [{"candidate": <its number>, "disposition": "<one of its dispositions, copied exactly>", "reason": "<one line: the evidence that decides it>"}]}
+```

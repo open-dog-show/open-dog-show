@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/judgement-set.schema.json",
+  "title": "Judgement set",
+  "description": "Every rule of the source-derived catalogue and every pipeline judgement, one record per row id, placed on the Ladder (ADR-0031, ADR-0046).",
+  "$defs": {
+    "judgementSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["works", "rows"],
+      "properties": {
+        "works": {
+          "description": "Every work a footnote cites, once each; a footnote names its work by key.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/work" }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [{ "$ref": "#/$defs/catalogueRow" }, { "$ref": "#/$defs/harnessRow" }]
+          }
+        }
+      }
+    },
+    "text": { "type": "string", "minLength": 1 },
+    "catalogueRow": {
+      "description": "A rule of the source-derived rule catalogue, placed per context kind.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "section", "rule", "stormed", "legacy", "flags", "source", "footnotes"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(DDD|CA|HEX|EAA|CC|WELC|RF|REV)-[A-Z0-9]+(-[A-Z0-9]+)*$" },
+        "section": { "enum": ["ddd", "architecture", "code", "refactoring", "review"] },
+        "rule": { "$ref": "#/$defs/text" },
+        "stormed": { "$ref": "#/$defs/placement" },
+        "legacy": { "$ref": "#/$defs/placement" },
+        "rule_line": { "$ref": "#/$defs/ruleLine" },
+        "flags": { "$ref": "#/$defs/flags" },
+        "flag_notes": { "$ref": "#/$defs/flagNotes" },
+        "source": {
+          "description": "The catalogue's source cell: its quotes, with footnote markers numbered from 1 across the source and the flag notes.",
+          "$ref": "#/$defs/text"
+        },
+        "footnotes": { "$ref": "#/$defs/footnotes" }
+      }
+    },
+    "ruleLine": {
+      "description": "How a row a Gate or a Review class checks reads in the rule file of its scope: a Gate row's prohibition and its fix, or a review-only row's quotable rule text. The Emitter spells each scope's paths.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "text"],
+      "properties": {
+        "scope": {
+          "description": "Where the rule's element lives in the canonical layout.",
+          "enum": ["domain", "application", "inner", "adapters", "fill", "source", "tests"]
+        },
+        "text": { "description": "The prohibition, or the quotable rule; no footnote marker.", "$ref": "#/$defs/text" },
+        "fix": { "description": "What to do instead; a Gate row's alone.", "$ref": "#/$defs/text" }
+      }
+    },
+    "footnotes": {
+      "description": "A row's citations in marker order: footnote n is the one its texts mark [^n].",
+      "type": "array",
+      "items": { "$ref": "#/$defs/footnote" }
+    },
+    "footnote": {
+      "oneOf": [
+        { "$ref": "#/$defs/quotation" },
+        { "$ref": "#/$defs/chapterCitation" },
+        { "$ref": "#/$defs/wholeWork" }
+      ]
+    },
+    "quotation": {
+      "description": "A verbatim quote and the page it is on: the printed page, or the PDF's own page where the book prints none to cite. A web page has neither.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["work", "quote"],
+      "properties": {
+        "work": { "$ref": "#/$defs/workKey" },
+        "page": { "type": "integer", "minimum": 1 },
+        "pdf_page": { "type": "integer", "minimum": 1 },
+        "quote": { "$ref": "#/$defs/text" }
+      },
+      "not": { "required": ["page", "pdf_page"] }
+    },
+    "chapterCitation": {
+      "description": "A whole chapter and its page range.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["work", "chapter", "pages"],
+      "properties": {
+        "work": { "$ref": "#/$defs/workKey" },
+        "chapter": { "$ref": "#/$defs/text" },
+        "pages": { "type": "string", "pattern": "^[0-9]+–[0-9]+$" }
+      }
+    },
+    "wholeWork": {
+      "description": "A work as a whole, with no page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["work"],
+      "properties": { "work": { "$ref": "#/$defs/workKey" } }
+    },
+    "workKey": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "work": {
+      "description": "A cited book, paper or web page. A paper or a web page has a URL, a book never.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "author", "title", "year", "kind"],
+      "properties": {
+        "key": { "$ref": "#/$defs/workKey" },
+        "author": { "$ref": "#/$defs/text" },
+        "title": { "$ref": "#/$defs/text" },
+        "year": { "type": "integer", "minimum": 1900 },
+        "edition": { "$ref": "#/$defs/text" },
+        "kind": { "enum": ["book", "paper", "web"] },
+        "url": { "type": "string", "pattern": "^https://" }
+      },
+      "if": { "properties": { "kind": { "const": "book" } } },
+      "then": { "not": { "required": ["url"] } },
+      "else": { "required": ["url"] }
+    },
+    "placement": {
+      "description": "How a rule is carried in one context kind, one carrier per aspect of the rule, and the cases that exercise it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["carriers", "cases"],
+      "properties": {
+        "carriers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/carrier" } },
+        "cases": { "$ref": "#/$defs/cases" }
+      }
+    },
+    "carrier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rung"],
+      "properties": {
+        "rung": { "enum": ["1", "2", "3", "4", "not judged", "superseded", "none"] },
+        "review_class": { "enum": ["defect", "compliance", "disposition"] },
+        "text": {
+          "description": "What carries this aspect; a text that opens with punctuation is joined to the Review class without a space.",
+          "$ref": "#/$defs/text"
+        }
+      },
+      "if": { "required": ["review_class"] },
+      "then": { "properties": { "rung": { "const": "3" } } }
+    },
+    "cases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["GS", "SF", "EC", "RC", "unit test"] }
+    },
+    "flags": {
+      "description": "The catalogue memo's flags: crisp or taste, wrong results or maintainability only, inputs in the repo or intent outside it. Where the memo splits a flag, such as C for the shape and T for the rest, this is the value it names first and the flag note holds the split.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crisp", "consequence", "inputs"],
+      "properties": {
+        "crisp": { "enum": ["C", "T"] },
+        "consequence": { "enum": ["W", "M"] },
+        "inputs": { "enum": ["R", "X"] }
+      }
+    },
+    "flagNotes": {
+      "description": "The memo's reason beside a flag, where it gives one.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "crisp": { "$ref": "#/$defs/text" },
+        "consequence": { "$ref": "#/$defs/text" },
+        "inputs": { "$ref": "#/$defs/text" }
+      }
+    },
+    "harnessRow": {
+      "description": "A harness-owned Gate, signal or pipeline judgement, grounded in its own text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "section", "judgement", "rung", "grounding", "cases"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^HAR-[A-Z0-9]+(-[A-Z0-9]+)*$" },
+        "section": {
+          "enum": ["gates", "charting", "storm", "translation", "fill", "ticket-review", "close", "self"]
+        },
+        "judgement": { "$ref": "#/$defs/text" },
+        "rung": { "enum": ["1", "2", "3", "4", "program", "free-form"] },
+        "context": { "enum": ["stormed", "legacy", "both"] },
+        "rung_note": { "$ref": "#/$defs/text" },
+        "where": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } },
+        "judged_by": { "$ref": "#/$defs/text" },
+        "grounding": {
+          "description": "Why the judgement exists and why it sits on its rung, in a few sentences a reader needs nothing else for; a quote from a book carries a footnote marker.",
+          "$ref": "#/$defs/text"
+        },
+        "footnotes": { "$ref": "#/$defs/footnotes" },
+        "cases": { "$ref": "#/$defs/cases" }
+      }
+    }
+  }
+}

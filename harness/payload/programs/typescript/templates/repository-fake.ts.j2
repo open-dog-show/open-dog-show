@@ -1,0 +1,105 @@
+{% set root_type = root.name | pascal %}
+{% set id = root.identity %}
+{{ generated_note }}
+
+import type { Actor } from "{{ imports.actors }}";
+import { evolve, {% for command in decision_models %}is{{ command | pascal }}DecisionEvent, type {{ command | pascal }}DecisionEvent, type {{ command | pascal }}DecisionKey, {% endfor %}type {{ root_type }}Event, type {{ root_type }}State } from "{{ imports.aggregate }}";
+import type { {{ root_type }}Repository, {{ root_type }}SaveResult, Stored{{ root_type }}{% for command in decision_models %}, {{ command | pascal }}DecisionReading{% endfor %}{{ ", " ~ root_type ~ "SaveCondition" if decision_models else "" }} } from "{{ imports.repository_port }}";
+import type { {{ id.type }} } from "{{ imports.value_types }}";
+import { InMemoryEventLog } from "{{ imports.event_log }}";
+
+/** One persistence operation called, and the Actor it was given (ADR-0042). */
+type Received = { readonly operation: "load" | "save"{% for command in decision_models %} | {{ ("read" ~ (command | pascal) ~ "DecisionModel") | ts }}{% endfor %}; readonly actor: Actor };
+
+/** Keeps each {{ root.name }} in memory and appends every event saved to the context's event log, reports a save at a stale version{{ " or on a changed Decision model" if decision_models else "" }} as a conflict, and records the Actor each operation received. */
+export class InMemory{{ root_type }}Repository implements {{ root_type }}Repository {
+  readonly #stored = new Map<{{ id.type }}, Stored{{ root_type }}>();
+  readonly #log: InMemoryEventLog;
+  readonly #received: Received[] = [];
+
+  /** Starts from a Scenario's Given, on the context's event log: each event applied by the generated evolve, a version each, and appended to the log. */
+  constructor(given: readonly {{ root_type }}Event[] = [], log: InMemoryEventLog = new InMemoryEventLog()) {
+    this.#log = log;
+    for (const event of given) {
+      const stored = this.#stored.get(event.{{ id.field }});
+      this.#stored.set(event.{{ id.field }}, {
+        state: evolve(stored?.state, event),
+        version: (stored?.version ?? 0) + 1,
+      });
+      this.#log.append({ aggregate: {{ root.name | ts }}, event });
+    }
+  }
+
+  /** Every operation it was called with, in order, each with the Actor it received. */
+  get received(): readonly Received[] {
+    return [...this.#received];
+  }
+
+  /** Every {{ root.name }} event in the log, the Given's first, oldest first: the outbox a Contract test reads. */
+  get outbox(): readonly {{ root_type }}Event[] {
+    return this.#log.entries.flatMap((entry) => (entry.aggregate === {{ root.name | ts }} ? [entry.event] : []));
+  }
+
+  load(actor: Actor, {{ id.field }}: {{ id.type }}): Promise<Stored{{ root_type }} | undefined> {
+    this.#received.push({ operation: "load", actor });
+    return Promise.resolve(this.#stored.get({{ id.field }}));
+  }
+{% for command in decision_models %}
+{% set name = command | pascal %}
+
+  /** Reads the events the {{ command }} Decision model reads under the key, across the log; how many there are is the version. */
+  read{{ name }}DecisionModel(actor: Actor, key: {{ name }}DecisionKey): Promise<{{ name }}DecisionReading> {
+    this.#received.push({ operation: {{ ("read" ~ name ~ "DecisionModel") | ts }}, actor });
+    const events = this.#{{ command | camel }}Events(key);
+    return Promise.resolve({ events, version: events.length });
+  }
+{% endfor %}
+
+  save(
+    actor: Actor,
+    state: {{ root_type }}State,
+    expectedVersion: number,
+    events: readonly {{ root_type }}Event[],
+{% if decision_models %}
+    condition?: {{ root_type }}SaveCondition,
+{% endif %}
+  ): Promise<{{ root_type }}SaveResult> {
+    this.#received.push({ operation: "save", actor });
+    const stored = this.#stored.get(state.{{ id.field }});
+    if ((stored?.version ?? 0) !== expectedVersion) {
+      return Promise.resolve("conflict");
+    }
+{% if decision_models %}
+    if (condition !== undefined && this.#version(condition) !== condition.version) {
+      return Promise.resolve("conflict");
+    }
+{% endif %}
+    this.#stored.set(state.{{ id.field }}, { state, version: expectedVersion + 1 });
+    for (const event of events) {
+      this.#log.append({ aggregate: {{ root.name | ts }}, event });
+    }
+    return Promise.resolve("saved");
+  }
+{% if decision_models %}
+
+  /** The version of a Decision model's keyed slot: how many of the events it reads the log holds now. */
+  #version(condition: {{ root_type }}SaveCondition): number {
+    switch (condition.decisionModel) {
+{% for command in decision_models %}
+      case {{ command | pascal | ts }}:
+        return this.#{{ command | camel }}Events(condition.key).length;
+{% endfor %}
+    }
+  }
+{% endif %}
+{% for command in decision_models %}
+{% set name = command | pascal %}
+
+  /** The events of the log the {{ command }} Decision model reads under the key, oldest first. */
+  #{{ command | camel }}Events(key: {{ name }}DecisionKey): {{ name }}DecisionEvent[] {
+    return this.#log.entries
+      .flatMap((entry) => ({% for subject in subjects %}{{ " || " if not loop.first }}entry.aggregate === {{ subject | ts }}{% endfor %} ? [entry.event] : []))
+      .filter((event): event is {{ name }}DecisionEvent => is{{ name }}DecisionEvent(event, key));
+  }
+{% endfor %}
+}

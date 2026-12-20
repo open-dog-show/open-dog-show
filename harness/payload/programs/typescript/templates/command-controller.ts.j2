@@ -1,0 +1,104 @@
+{% set name = command.name | pascal %}
+{% set function = command.name | camel %}
+{{ generated_note }}
+
+import type { ActorInput } from "{{ imports.actor_input }}";
+import {
+  {{ function }}Handler,
+  type {{ name }}Input,
+  type {{ name }}Outcome,
+  type {{ name }}Ports,
+} from "{{ imports.use_case }}";
+import { {{ imports.wire_names | join(", ") }} } from "{{ imports.wire }}";
+
+/** The route the Wire mapping gives {{ command.name }}. */
+export const {{ function }}Route: Route = { verb: {{ route.verb | ts }}, path: {{ route.path | ts }} };
+
+/** Serves {{ command.name }} over HTTP: the Input record from the request, the handler, the outcome as the response. */
+export function {{ function }}Controller(
+  ports: {{ name }}Ports,
+  identify: Identify,
+): (request: Request) => Promise<Response> {
+  const handle = {{ function }}Handler(ports);
+  return async (request) => {
+    const actor = await identify(request);
+    if (actor === undefined) {
+      return refuse({{ refusals.unidentified.status }}, {{ refusals.unidentified.error | ts }});
+    }
+{% if parameters %}
+    const parameters = pathParameters({{ function }}Route, request.url);
+    if (parameters === undefined) {
+      return refuse({{ refusals.unrouted.status }}, {{ refusals.unrouted.error | ts }});
+    }
+{% endif %}
+{% if body %}
+    const body = await readBody(request);
+    if (body === undefined) {
+      return refuse({{ refusals.malformed.status }}, {{ refusals.malformed.error | ts }});
+    }
+{% endif %}
+    const input = inputOf(actor{% if parameters %}, parameters{% endif %}{% if body %}, body{% endif %});
+    if (input === undefined) {
+      return refuse({{ refusals.malformed.status }}, {{ refusals.malformed.error | ts }});
+    }
+    const outcome = await handle(input);
+    return respond(statusOf(outcome), bodyOf(outcome));
+  };
+}
+
+/** The Input record from the Actor{% if parameters %}, the path parameters{% endif %}{% if body %} and the body{% endif %}; undefined when a field is not the primitive the record carries. */
+function inputOf(
+  actor: ActorInput,
+{% if parameters %}
+  parameters: Readonly<Record<string, string>>,
+{% endif %}
+{% if body %}
+  body: Readonly<Record<string, unknown>>,
+{% endif %}
+): {{ name }}Input | undefined {
+{% for read in reads.values() %}
+{% for statement in read.statements %}
+  {{ statement }}
+{% endfor %}
+{% endfor %}
+  return { actor{% for field, read in reads.items() %}, {{ field }}: {{ read.value }}{% endfor %} };
+}
+
+/** The tag of each rejection the handler may return. */
+type Rejection = Extract<{{ name }}Outcome, { readonly outcome: "rejected" }>["rejection"]["rejection"];
+
+/** The status the Wire mapping gives each rejection. */
+const REJECTED: Readonly<Record<Rejection, number>> = {
+{% for rejection in rejected %}
+  {{ rejection.tag }}: {{ rejection.status }},
+{% endfor %}
+};
+
+/**
+ * The body the outcome is answered with: an accepted command's outcome{% if identity %} and the identity
+ * it drew{% endif %}, never its events, which stay inside the context; any other outcome whole.
+ */
+function bodyOf(outcome: {{ name }}Outcome): unknown {
+  if (outcome.outcome === "accepted") {
+    return { outcome: "accepted"{% if identity %}, {{ identity }}: outcome.{{ identity }}{% endif %} };
+  }
+  return outcome;
+}
+
+/** The status the outcome is answered at. */
+function statusOf(outcome: {{ name }}Outcome): number {
+  switch (outcome.outcome) {
+    case "accepted":
+      return {{ accepted }};
+    case "rejected":
+      return REJECTED[outcome.rejection.rejection];
+    case "conflict":
+      return {{ conflict }};
+{% if not_found %}
+    case "not found":
+      return {{ not_found }};
+{% endif %}
+    case "not implemented":
+      return {{ not_implemented }};
+  }
+}

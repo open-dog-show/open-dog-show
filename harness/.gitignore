@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+# The Stack profile's pinned tools, installed here from payload/programs/typescript/pins/,
+# in this repository and in a target's harness/ alike (ADR-0086).
+/node_modules/
+/package.json
+/package-lock.json

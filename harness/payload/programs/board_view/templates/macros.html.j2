@@ -1,0 +1,67 @@
+{% macro sticky(kind, name, lines=(), hot=False, extra="") %}
+<div class="sticky {{ kind }}{% if hot %} hot{% endif %}{{ extra }}">{% if hot %}<span class="hot-mark">Hot spot</span>{% endif %}<span class="name">{{ name }}</span>{% for line in lines %}<span class="line">{{ line }}</span>{% endfor %}</div>
+{%- endmacro %}
+
+{% macro legend(keys) %}
+<p class="legend">
+{% for css, label in keys %}
+<span class="key"><span class="swatch {{ css }}"></span>{{ label }}</span>
+{% endfor %}
+</p>
+{% endmacro %}
+
+{% macro hot_spots(spots) %}
+{% if spots %}
+<section class="hot-spots" id="hot-spots">
+<h2>Open Hot spots</h2>
+<p>Each blocks the storm's close. The stickies they are about are outlined.</p>
+<ul>
+{% for spot in spots %}
+<li><strong>{{ spot.name }}</strong> {{ spot.sentence }}</li>
+{% endfor %}
+</ul>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro words(step_words) %}{% for word in step_words %}{% if word is string %}{{ word }}{% else %}<code>{{ word.text }}</code>{% endif %}{% endfor %}{% endmacro %}
+
+{% macro table(data) %}
+<table>
+<thead><tr>{% for column in data.columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in data.rows %}
+<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endmacro %}
+
+{% macro slice(view) %}
+<details class="slice{% if view.hot %} hot{% endif %}">
+<summary>Slice {{ view.name }}{% if view.hot %} (Hot spot){% endif %} <span class="source">{{ view.source }}</span></summary>
+<div class="slice-body">
+{% for story in view.stories %}
+<p>{{ story }}</p>
+{% endfor %}
+{% for rule in view.rules %}
+<div class="rule{% if rule.hot %} hot{% endif %}">
+<h3>Rule: {{ rule.name }} <span class="category">({{ rule.category }}){% if rule.hot %} (Hot spot){% endif %}</span></h3>
+<p>{% if rule.statement.invariant is not none %}<em>{{ rule.statement.invariant }}:</em> {% endif %}{{ rule.statement.text }}</p>
+{% if rule.guarantor %}
+<p>{{ rule.guarantor }}</p>
+{% endif %}
+{% for scenario in rule.scenarios %}
+<h4>Scenario: {{ scenario.title }}</h4>
+{% for step in scenario.steps %}
+<p class="step"><span class="keyword">{{ step.keyword }}</span> {{ words(step.words) }}</p>
+{% if step.table %}
+{{ table(step.table) }}
+{% endif %}
+{% endfor %}
+{% endfor %}
+</div>
+{% endfor %}
+</div>
+</details>
+{% endmacro %}

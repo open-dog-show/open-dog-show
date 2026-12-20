@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/fit-check.schema.json",
+  "title": "The Fit check: the proposals cap, the model's whole-map proposals, and the items file the human rules",
+  "$defs": {
+    "cap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposals"],
+      "properties": {
+        "proposals": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "names": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposals"],
+      "properties": {
+        "proposals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "contexts", "capabilities", "reason"],
+            "properties": {
+              "kind": { "enum": ["split", "merge", "new context", "retired context"] },
+              "contexts": { "$ref": "#/$defs/names", "minItems": 1 },
+              "capabilities": { "$ref": "#/$defs/names", "minItems": 1 },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["map", "stage", "items"],
+      "properties": {
+        "map": { "type": "integer", "minimum": 1 },
+        "stage": { "enum": ["charting", "close"] },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["number", "kind", "label", "capabilities", "contexts", "ruling"],
+            "properties": {
+              "number": { "type": "integer", "minimum": 1 },
+              "kind": {
+                "enum": [
+                  "no context",
+                  "several contexts",
+                  "not on the map",
+                  "split",
+                  "merge",
+                  "new context",
+                  "retired context"
+                ]
+              },
+              "label": { "type": "string" },
+              "capabilities": { "$ref": "#/$defs/names" },
+              "contexts": { "$ref": "#/$defs/names" },
+              "reason": { "type": "string" },
+              "ruling": { "enum": [null, "fits", "domain-modeling", "big-picture"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/suppression-list.schema.json",
+  "title": "The Suppression list: the mutants, operators, suppressed Findings and Legacy baseline entries the harness no longer raises (ADR-0023, ADR-0030, ADR-0031, ADR-0039)",
+  "$defs": {
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries"],
+      "properties": {
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+      }
+    },
+    "entry": {
+      "oneOf": [
+        { "$ref": "#/$defs/mutant" },
+        { "$ref": "#/$defs/operator" },
+        { "$ref": "#/$defs/finding" },
+        { "$ref": "#/$defs/baseline" }
+      ]
+    },
+    "mutant": {
+      "description": "A single mutant the Mutation signal no longer plants, keyed by region, operator and the mutated text rather than a line, so it survives a refactor; written by a disposition step.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "region", "operator", "mutated", "reason", "judge", "slice", "date"],
+      "properties": {
+        "kind": { "const": "mutant" },
+        "region": { "$ref": "#/$defs/text" },
+        "operator": { "$ref": "#/$defs/text" },
+        "mutated": { "$ref": "#/$defs/text" },
+        "reason": { "$ref": "#/$defs/text" },
+        "judge": { "$ref": "#/$defs/judge" },
+        "slice": { "$ref": "#/$defs/text" },
+        "date": { "$ref": "#/$defs/date" }
+      }
+    },
+    "operator": {
+      "description": "A mutation operator ruled unproductive repo-wide, entered only by the human once the Scoreboard shows the pattern.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "operator", "reason", "judge", "date"],
+      "properties": {
+        "kind": { "const": "operator" },
+        "operator": { "$ref": "#/$defs/text" },
+        "reason": { "$ref": "#/$defs/text" },
+        "judge": { "const": "human" },
+        "slice": { "$ref": "#/$defs/text" },
+        "date": { "$ref": "#/$defs/date" }
+      }
+    },
+    "finding": {
+      "description": "A suppressed Finding or Gate hit, entered by the human, keyed by its rule, its file and a fingerprint of its hunk, never a line.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "rule", "file", "hunk", "reason", "judge", "slice", "date"],
+      "properties": {
+        "kind": { "const": "finding" },
+        "rule": { "$ref": "#/$defs/rule" },
+        "file": { "$ref": "#/$defs/path" },
+        "hunk": { "$ref": "#/$defs/fingerprint" },
+        "reason": { "$ref": "#/$defs/text" },
+        "judge": { "const": "human" },
+        "slice": { "$ref": "#/$defs/text" },
+        "date": { "$ref": "#/$defs/date" }
+      }
+    },
+    "baseline": {
+      "description": "A Legacy context's hit the installer wrote at cut-over from the Gate set's first run, keyed like a suppressed Finding, cleared per file when the change that replaces the file deletes it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "rule", "file", "hunk", "reason", "judge", "date"],
+      "properties": {
+        "kind": { "const": "baseline" },
+        "rule": { "$ref": "#/$defs/rule" },
+        "file": { "$ref": "#/$defs/path" },
+        "hunk": { "$ref": "#/$defs/fingerprint" },
+        "reason": { "const": "legacy baseline" },
+        "judge": { "const": "installer" },
+        "date": { "$ref": "#/$defs/date" }
+      }
+    },
+    "rule": {
+      "description": "What the suppressed hit broke: a Gate's tool rule as `<Gate id> <rule name>`, such as `HAR-GATE-REGEN generated-differs`, or a review Finding's row id or defect kind.",
+      "type": "string",
+      "minLength": 1
+    },
+    "fingerprint": {
+      "description": "The hunk's fingerprint: SHA-256 over its lines stripped, blank lines dropped, so a line move or a re-indent keeps it; a hit on a whole file has the empty hunk.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "judge": {
+      "description": "Who judged: `human`, or the pinned model id of the disposition step's Verifier.",
+      "type": "string",
+      "minLength": 1
+    },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "text": { "type": "string", "minLength": 1 },
+    "path": {
+      "description": "A path relative to the context's home, with forward slashes and no step up.",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+    }
+  }
+}

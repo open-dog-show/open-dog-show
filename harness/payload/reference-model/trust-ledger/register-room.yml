@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: MIT
+
+slice: Register room
+rules:
+  - name: A room is registered under the name given
+    category: happy path
+    scenarios:
+      - title: The one where the Garden Room is registered
+        test:
+          file: tests/application/register-room/register-room.scenarios.test.ts
+          name: "Register room › Rule: A room is registered under the name given › The one where the Garden Room is registered"
+  - name: A room's name is not blank
+    category: validation
+    scenarios:
+      - title: The one where the name is only spaces
+        test:
+          file: tests/application/register-room/register-room.scenarios.test.ts
+          name: "Register room › Rule: A room's name is not blank › The one where the name is only spaces"
+    homes:
+      - kind: validate
+        made: filled
+        file: src/domain/model/name.validate.ts
+        symbol: validate
+        builds: must not be blank
+  - name: Only a facilities manager registers a room
+    category: validation
+    scenarios:
+      - title: The one where a booker registers the Garden Room
+        test:
+          file: tests/application/register-room/register-room.scenarios.test.ts
+          name: "Register room › Rule: Only a facilities manager registers a room › The one where a booker registers the Garden Room"
+    homes:
+      - kind: actor check
+        made: generated
+        file: src/application/register-room/register-room.ts
+        symbol: handle
+        builds: NotAuthorised
+actors:
+  - actor: Facilities manager
+    file: src/application/register-room/register-room.ts
+    symbol: handle
+fills:
+  - region: Register room decide
+    file: src/domain/model/room/register-room.decide.ts
+  - region: Name validate
+    file: src/domain/model/name.validate.ts
+generated:
+  - src/application/register-room/register-room.ts
+  - src/interfaces/http/controllers/register-room.ts
+  - tests/application/register-room/register-room.scenarios.test.ts
+translation: code-model/translation.yml
+unresolved: []

@@ -1,0 +1,35 @@
+{% set root_type = root.name | pascal %}
+{% set id = root.identity %}
+{{ generated_note }}
+
+import type { Actor } from "{{ imports.actors }}";
+import type { {{ id.type }} } from "{{ imports.value_types }}";
+import type { {{ root_type }}Event, {{ root_type }}State{% for command in decision_models %}, {{ command | pascal }}DecisionEvent, {{ command | pascal }}DecisionKey{% endfor %} } from "{{ imports.aggregate }}";
+
+/** A {{ root.name }} as its repository holds it: its state and the version a save expects. */
+export type Stored{{ root_type }} = { readonly state: {{ root_type }}State; readonly version: number };
+
+/** What a save reports: saved, or the conflict of a save that lost a race (ADR-0064). */
+export type {{ root_type }}SaveResult = "saved" | "conflict";
+{% for command in decision_models %}
+
+/** The events the {{ command }} Decision model reads under its key, and the version a save conditional on them expects. */
+export type {{ command | pascal }}DecisionReading = { readonly events: readonly {{ command | pascal }}DecisionEvent[]; readonly version: number };
+{% endfor %}
+{% if decision_models %}
+
+/** A save's condition: the events a Decision model read under its key are still all there are. */
+export type {{ root_type }}SaveCondition = {% for command in decision_models %}{{ " | " if not loop.first }}{ readonly decisionModel: {{ command | pascal | ts }}; readonly key: {{ command | pascal }}DecisionKey; readonly version: number }{% endfor %};
+{% endif %}
+
+/**
+ * Loads a {{ root.name }}, and saves its new state and its new events in one transaction{{ ", on its Decision model's condition" if decision_models else "" }}.
+ * A save that lost a race, at a stale version{{ " or on a Decision model changed since it was read" if decision_models else "" }}, reports the conflict and saves nothing.
+ */
+export interface {{ root_type }}Repository {
+  load(actor: Actor, {{ id.field }}: {{ id.type }}): Promise<Stored{{ root_type }} | undefined>;
+{% for command in decision_models %}
+  read{{ command | pascal }}DecisionModel(actor: Actor, key: {{ command | pascal }}DecisionKey): Promise<{{ command | pascal }}DecisionReading>;
+{% endfor %}
+  save(actor: Actor, state: {{ root_type }}State, expectedVersion: number, events: readonly {{ root_type }}Event[]{{ ", condition?: " ~ root_type ~ "SaveCondition" if decision_models else "" }}): Promise<{{ root_type }}SaveResult>;
+}

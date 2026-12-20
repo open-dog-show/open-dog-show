@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/region-manifest.schema.json",
+  "title": "The Region manifest: every generated file, and every Filled region with its Fill file, scaffold hash and the Slices it serves (ADR-0033, ADR-0043)",
+  "$defs": {
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "generated", "regions"],
+      "properties": {
+        "context": { "type": "string", "minLength": 1 },
+        "generated": {
+          "description": "Every generated file, relative to the context's home, sorted.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "regions": { "type": "array", "items": { "$ref": "#/$defs/region" } }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "home", "element", "fill", "scaffold_hash", "serves"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "home": { "enum": ["decide", "project", "validate", "service"] },
+        "element": { "type": "string", "minLength": 1 },
+        "fill": { "$ref": "#/$defs/path" },
+        "scaffold_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "serves": {
+          "description": "Every Slice whose Scenario test executes the region, computed by running the tests (ADR-0043), and, for a domain service's region, each command Slice whose `services` name it, the one edge the Code model declares (ADR-0063).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "path": {
+      "description": "A path relative to the context's home, with forward slashes and no step up.",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/dependency-allowlist.schema.json",
+  "title": "HAR-GATE-DEP's third-party allowlist: the packages each inner layer may import",
+  "$defs": {
+    "allowlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "application"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/packages" },
+        "application": { "$ref": "#/$defs/packages" }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$" }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/thread-verdict.schema.json",
+  "title": "The Verifier's verdict on a Copilot thread handed to it as a Candidate (HAR-SELF-02, ADR-0034)",
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "verdict": {
+      "description": "Proved, naming the row the thread's defect or rule break is of and the proof; disproved for a taste remark or a wrong claim; unproven when the prompt holds neither.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "row", "proof"],
+      "properties": {
+        "verdict": { "enum": ["proved", "disproved", "unproven"] },
+        "row": {
+          "description": "The row id the thread shows broken; `none` for a verdict other than proved.",
+          "$ref": "#/$defs/text"
+        },
+        "proof": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

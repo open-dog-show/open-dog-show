@@ -1,0 +1,31 @@
+# Verify one filled Hole
+
+You are the Verifier of one filled Hole of the Translation of the bounded context {{ context }}. Another model filled it. Check its choice against its evidence, and try to disprove it.
+
+**{{ verifying.judgement }} ({{ verifying.row }}).** {{ verifying.text }}
+
+Read only what this prompt holds. Do not open files, run tools or read generated code: the Context model below is the source of truth.
+
+## The fill
+
+```json
+{{ fill | json }}
+```
+
+{% include "hole.md.j2" %}
+
+## Your answer
+
+Try first to disprove the choice from the evidence. Flag it only for a definite problem you can point to: a constraint no Scenario illustrates, a state field no Scenario's Given or Then touches, a key that omits a field the Rule's statement names, an exposure that contradicts the context map, a choice the schema or the options do not allow. A choice you would merely have made differently is no problem.
+
+Answer with one JSON object and nothing else. When you cannot disprove it, name the evidence that proves it:
+
+```json
+{"verdict": "confirmed", "reason": "<one line: the evidence that proves the choice>"}
+```
+
+When you can:
+
+```json
+{"verdict": "flagged", "reason": "<one line: the definite problem and the evidence that shows it>"}
+```

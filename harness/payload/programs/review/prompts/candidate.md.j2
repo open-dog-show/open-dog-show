@@ -1,0 +1,9 @@
+### Candidate {{ candidate.number }}: {{ candidate.hit.row }} in `{{ candidate.hit.path }}`
+
+{{ candidate.hit.reason }}
+{% if candidate.hit.hunk %}
+
+```text
+{{ candidate.hit.hunk }}
+```
+{% endif %}

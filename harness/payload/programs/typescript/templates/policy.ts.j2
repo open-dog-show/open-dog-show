@@ -1,0 +1,52 @@
+{% set name = policy.name | pascal %}
+{% set port = policy.issues | pascal %}
+{% set port_field = policy.issues | camel %}
+{{ generated_note }}
+
+import { escaped } from "{{ imports.crash }}";
+{% for source in imports.events %}
+import type { {{ source.types | join(", ") }} } from "{{ source.path }}";
+{% endfor %}
+import type { {{ port }}, {{ port }}Command } from "{{ imports.port }}";
+{% if condition %}
+import { {{ condition.function }} } from "{{ condition.path }}";
+{% endif %}
+
+/** What {{ policy.name }} reacts to: its trigger events. */
+export type {{ name }}Trigger = {{ triggers | join(" | ") }};
+
+{% if condition %}
+/** Whenever {{ policy.triggers | join(" or ") }}, then {{ policy.issues }} if {{ condition.service }} holds: the commands it issues, generated from the declared mapping, its condition the service's Fill. */
+{% else %}
+/** Whenever {{ policy.triggers | join(" or ") }}, then {{ policy.issues }}: the commands it issues, generated from the declared mapping, with no Fill. */
+{% endif %}
+export function when{{ name }}(event: {{ name }}Trigger): readonly {{ port }}Command[] {
+  switch (event.type) {
+{% for trigger in triggers %}
+    case {{ trigger | ts }}:
+{% if condition %}
+      if (!{{ condition.holds }}) {
+        return [];
+      }
+{% endif %}
+      return [{{ command }}];
+{% endfor %}
+  }
+}
+
+export type {{ name }}Ports = { readonly {{ port_field }}: {{ port }}; };
+
+/** Handles {{ policy.name }}: issues {{ policy.issues }} through its outgoing port; any exception is a crash. */
+export function {{ policy.name | camel }}Policy(
+  ports: {{ name }}Ports,
+): (event: {{ name }}Trigger) => Promise<void> {
+  return async (event) => {
+    try {
+      for (const command of when{{ name }}(event)) {
+        await ports.{{ port_field }}.fulfil(command);
+      }
+    } catch (error) {
+      throw escaped({{ policy.name | ts }}, error);
+    }
+  };
+}

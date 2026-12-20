@@ -1,0 +1,8 @@
+# >>> harness: every file a Gate compares is stored and checked out as LF (ADR-0033)
+.claude/** text eol=lf
+region-manifest.yml text eol=lf
+src/** text eol=lf
+tests/** text eol=lf
+trust-ledger/** text eol=lf
+wire-declaration/** text eol=lf
+# <<< harness

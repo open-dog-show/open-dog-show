@@ -1,0 +1,13 @@
+# The target-convention paths the Payload's text may name (ADR-0050): locked
+# Payload text, never a config value a target overrides. A path ending in `/`
+# is a folder; each may sit at the root or at a context's home. The harness's
+# CI resolves a Payload path on this list; a target reports each one it lacks.
+paths:
+  - CONTEXT.md
+  - CONTEXT-MAP.md
+  - docs/adr/
+  - docs/agents/issue-tracker.md
+  - context-model/
+  - context-model/context.yml
+  - context-model/slices/
+  - journeys/

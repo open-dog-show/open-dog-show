@@ -1,0 +1,62 @@
+# Fill the Feature cut's Holes
+
+You are cutting a closed planning map's capability list into features, the last step before a person approves the list and its tickets open. A program has already cut one feature per capability line, and one per context where a line spans several. Your part is the Holes: the choices the list bounds but does not decide. Fill each with its options only, and give one reason in one sentence.
+
+The Holes are of four kinds:
+
+- `drop`, on a capability line no decision of the map kept: `keep` it as a feature, or `drop` it from the cut.
+- `merge`, on a feature whose context and impact an earlier feature shares: `none` keeps it a feature of its own, and an earlier feature's name merges it into that one.
+- `supplier`, on a feature whose context the context map puts downstream of another: which of the upstream contexts' features supply a domain service it consumes, so that their storms are offered first. Answer a list, empty when it consumes none.
+- `phase`, on a feature: the business phase it falls in, between the pivotal events that bracket it. A feature that spans phases takes the earliest.
+
+Answer `null` for a Hole when no option fits, with the reason; the person then chooses. A person approves the whole list, so choose only what you would defend to them.
+
+Read only what this prompt holds. You have no tools: do not ask for a file.
+
+## The capability list
+
+{% for line in lines %}
+- **{{ line.name }}**: {{ line.example }}
+  - Impact: {{ line.impact or "none named" }}
+  - Context: {{ line.contexts | join(", ") }}
+  - Decisions: {{ line.decisions or "none" }}
+{% endfor %}
+
+## Decisions so far
+
+{% for decision in decisions %}
+- {{ decision.text }}
+{% else %}
+None.
+{% endfor %}
+
+## Out of scope
+
+{{ out_of_scope or "Nothing named." }}
+
+## The features
+
+{% for feature in features %}
+- **{{ feature.name }}**, in {{ feature.context }}
+{% endfor %}
+
+## The context map
+
+<context-map>
+{{ context_map }}</context-map>
+
+## The Holes
+
+{% for hole in holes %}
+{{ loop.index }}. `{{ hole.kind }}` on **{{ hole.subject }}**; options: {{ hole.options | map("json") | join(", ") }}
+
+{% endfor %}
+## Your answer
+
+Answer with one JSON object and nothing else, one fill per Hole by its number:
+
+```json
+{"fills": [{"hole": 1, "choice": "<one option>", "reason": "<one sentence>"}, {"hole": 2, "choice": ["<an option>"], "reason": "<one sentence>"}]}
+```
+
+Each option is the JSON string shown, to be copied exactly. A `supplier` Hole's `choice` is a list of its options; every other Hole's is one option as a string; `null` is no option fitting.

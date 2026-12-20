@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: MIT
+
+context: Room booking
+generated:
+  - .claude/rules/adapters.md
+  - .claude/rules/application.md
+  - .claude/rules/domain.md
+  - .claude/rules/inner.md
+  - .claude/rules/source.md
+  - .claude/rules/tests.md
+  - src/application/add-seat/add-seat.ts
+  - src/application/book-room/book-room.ts
+  - src/application/change-capacity/change-capacity.ts
+  - src/application/confirm-booking/confirm-booking.ts
+  - src/application/dto/actor-input.ts
+  - src/application/ports/id-generator.ts
+  - src/application/ports/room-bookings-store.ts
+  - src/application/ports/send-booking-confirmation.ts
+  - src/application/register-room/register-room.ts
+  - src/application/room-bookings/room-bookings.ts
+  - src/application/withdraw-room/withdraw-room.ts
+  - src/domain/model/actors.ts
+  - src/domain/model/booking/booking-repository.ts
+  - src/domain/model/booking/booking.ts
+  - src/domain/model/room/room-repository.ts
+  - src/domain/model/room/room.ts
+  - src/domain/model/value-types.ts
+  - src/domain/service/falls-on-a-weekday.ts
+  - src/domain/service/quote-price.ts
+  - src/domain/shared/crash.ts
+  - src/domain/shared/decision.ts
+  - src/domain/shared/deep-readonly.ts
+  - src/domain/shared/region-unfilled.ts
+  - src/infrastructure/controlling/fixed-id-generator.ts
+  - src/infrastructure/persistence/inmemory/in-memory-booking-repository.ts
+  - src/infrastructure/persistence/inmemory/in-memory-event-log.ts
+  - src/infrastructure/persistence/inmemory/in-memory-room-bookings.ts
+  - src/infrastructure/persistence/inmemory/in-memory-room-repository.ts
+  - src/infrastructure/recording/recording-send-booking-confirmation.ts
+  - src/interfaces/http/controllers/add-seat.ts
+  - src/interfaces/http/controllers/book-room.ts
+  - src/interfaces/http/controllers/change-capacity.ts
+  - src/interfaces/http/controllers/register-room.ts
+  - src/interfaces/http/controllers/room-bookings.ts
+  - src/interfaces/http/controllers/withdraw-room.ts
+  - src/interfaces/http/wire.ts
+  - tests/application/add-seat/add-seat.scenarios.test.ts
+  - tests/application/book-room/book-room.scenarios.test.ts
+  - tests/application/change-capacity/change-capacity.scenarios.test.ts
+  - tests/application/confirm-booking/confirm-booking.scenarios.test.ts
+  - tests/application/register-room/register-room.scenarios.test.ts
+  - tests/application/room-bookings/room-bookings.scenarios.test.ts
+  - tests/application/withdraw-room/withdraw-room.scenarios.test.ts
+  - tests/domain/model/booking/booking-repository.contract.ts
+  - tests/domain/model/room/room-repository.contract.ts
+  - tests/domain/service/quote-price.scenarios.test.ts
+  - tests/infrastructure/persistence/inmemory/in-memory-booking-repository.contract.test.ts
+  - tests/infrastructure/persistence/inmemory/in-memory-room-repository.contract.test.ts
+  - tests/support/scaffold.ts
+  - wire-declaration/openapi.yml
+regions:
+  - name: Book room decide
+    home: decide
+    element: Book room
+    fill: src/domain/model/booking/book-room.decide.ts
+    scaffold_hash: sha256:17de8a6d35b6fac411e7de1b72dfefa679d856d45fdc42330f3efa7f5f99815c
+    serves:
+      - Book room
+  - name: Register room decide
+    home: decide
+    element: Register room
+    fill: src/domain/model/room/register-room.decide.ts
+    scaffold_hash: sha256:8df50e06b23851c5cd9a979eb6df297e80e9cf8716f74824b6427359d06196b1
+    serves:
+      - Register room
+  - name: Change capacity decide
+    home: decide
+    element: Change capacity
+    fill: src/domain/model/room/change-capacity.decide.ts
+    scaffold_hash: sha256:82e3b4d11f84d414a8c90c7e3ce4f2c2b7d4bc52e32c6908ccd66ae0b15179ab
+    serves:
+      - Change capacity
+  - name: Withdraw room decide
+    home: decide
+    element: Withdraw room
+    fill: src/domain/model/room/withdraw-room.decide.ts
+    scaffold_hash: sha256:9add15b11163b82fa47a511f00d458d115232c76c322b5d8697d46b0a36cff97
+    serves:
+      - Withdraw room
+  - name: Add seat decide
+    home: decide
+    element: Add seat
+    fill: src/domain/model/room/add-seat.decide.ts
+    scaffold_hash: sha256:9b3df75e1dbddc8a889508e5b242304df9eb226fb688d06ca5e4a2c422df768a
+    serves:
+      - Add seat
+  - name: Quote price service
+    home: service
+    element: Quote price
+    fill: src/domain/service/quote-price.service.ts
+    scaffold_hash: sha256:6c1b99b1851fe60a4e6560b94ab521c876bb06751fb1090d2f9fdb9d1c258a29
+    serves:
+      - Change capacity
+      - Add seat
+      - Quote price
+  - name: Falls on a weekday service
+    home: service
+    element: Falls on a weekday
+    fill: src/domain/service/falls-on-a-weekday.service.ts
+    scaffold_hash: sha256:0e3938fe2af955a57ebc7cd856e938f58e8f439dfbaf6873de8058bbcb5e2d00
+    serves:
+      - Confirm booking
+  - name: Name validate
+    home: validate
+    element: Name
+    fill: src/domain/model/name.validate.ts
+    scaffold_hash: sha256:dd9bbb0c78e8949beac616f8c8968858ee2cb4aa75a425d1dacb9cdeff93d0fb
+    serves:
+      - Register room

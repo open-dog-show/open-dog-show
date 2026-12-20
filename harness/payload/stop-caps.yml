@@ -1,0 +1,9 @@
+# Payload config: the loop's two caps (ADR-0032), tuned on the Scoreboard and never by the agent.
+#
+# The `failures_per_identity`th failure on one Failure identity is a Stop of
+# kind cap reached; a ticket may spend `failing_claims` failing Claims, and the
+# next one is that Stop. The Claim that gets there is red, and CI keeps every
+# later run on the pull request red until a Handover is posted on the ticket.
+# The local run log predicts the same counts and refuses the next Claim.
+failures_per_identity: 3
+failing_claims: 10

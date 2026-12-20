@@ -1,0 +1,30 @@
+slice: Withdraw room
+stories:
+  - As a facilities manager, I want to withdraw a room, so that it is no longer booked.
+rules:
+  - name: A room is withdrawn
+    category: happy path
+    statement: Withdrawing a bookable room records that it is withdrawn.
+    scenarios:
+      - title: The one where the Garden Room is withdrawn
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+        when:
+          command: Withdraw room
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+        then:
+          events:
+            - event: Room withdrawn
+              data:
+                roomId: room-1

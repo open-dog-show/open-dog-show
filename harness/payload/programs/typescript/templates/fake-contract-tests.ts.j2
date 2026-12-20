@@ -1,0 +1,27 @@
+{% set root_type = root.name | pascal %}
+{{ generated_note }}
+
+import { {{ root.name | camel }}RepositoryContract } from "{{ imports.contract }}";
+{% if others %}
+import { InMemoryEventLog } from "{{ imports.event_log }}";
+{% endif %}
+import { InMemory{{ root_type }}Repository } from "{{ imports.fake }}";
+{% for other in others %}
+import { {{ other.fake }} } from "{{ other.path }}";
+{% endfor %}
+
+// The fake's half runs no failed-save case: a fake never fails a save other than by conflict.
+{{ root.name | camel }}RepositoryContract(() => {
+{% if others %}
+  // The fakes of the aggregates its Decision models read share its event log, as the context's repositories share one log.
+  const log = new InMemoryEventLog();
+  const repository = new InMemory{{ root_type }}Repository([], log);
+{% for other in others %}
+  const {{ other.repository }} = new {{ other.fake }}([], log);
+{% endfor %}
+  return Promise.resolve({ repository{% for other in others %}, {{ other.repository }}{% endfor %}, outbox: () => Promise.resolve(repository.outbox) });
+{% else %}
+  const repository = new InMemory{{ root_type }}Repository();
+  return Promise.resolve({ repository, outbox: () => Promise.resolve(repository.outbox) });
+{% endif %}
+});

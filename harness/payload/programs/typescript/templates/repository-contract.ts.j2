@@ -1,0 +1,149 @@
+{% set root_type = root.name | pascal %}
+{% set contract = (root.name | camel) ~ "RepositoryContract" %}
+{% set id = root.identity %}
+{{ generated_note }}
+
+import { describe, expect, it } from "vitest";
+import { toActor } from "{{ imports.actor_input }}";
+import { evolve, type {{ root_type }}Event{% for name in root.decision_models %}, type {{ name | pascal }}DecisionKey{% endfor %} } from "{{ imports.aggregate }}";
+import type { {{ root_type }}Repository } from "{{ imports.repository_port }}";
+import { to{{ id.type }} } from "{{ imports.value_types }}";
+{% for other in others %}
+import { evolve as {{ other.evolve }}, type {{ other.event }} } from "{{ other.imports.aggregate }}";
+import type { {{ other.port }} } from "{{ other.imports.repository_port }}";
+{% endfor %}
+
+/** A {{ root.name }} repository over an empty store, {% for other in others %}the {{ other.port }} on the same store, {% endfor %}and the events its outbox holds, oldest first. */
+export type {{ root_type }}RepositoryUnderContract = {
+  readonly repository: {{ root_type }}Repository;
+{% for other in others %}
+  readonly {{ other.repository }}: {{ other.port }};
+{% endfor %}
+  readonly outbox: () => Promise<readonly {{ root_type }}Event[]>;
+};
+
+/** A {{ root.name }} repository whose store can be made to fail every later outbox append, and only that. */
+export type Failing{{ root_type }}RepositoryUnderContract = {{ root_type }}RepositoryUnderContract & {
+  readonly failOutboxAppends: () => Promise<void>;
+};
+
+// The examples: values the Storm's Scenarios give each field's type, and placeholders where they give none.
+const actor = toActor({{ actor }});
+// An instance as the event that starts it records it; the same instance with every other value changed; another instance.
+const first = {{ first }} as {{ root_type }}Event;
+const rival = {{ rival }} as {{ root_type }}Event;
+const second = {{ second }} as {{ root_type }}Event;
+const firstId = to{{ id.type }}({{ first_id }});
+const secondId = to{{ id.type }}({{ second_id }});
+
+/** Runs the cases every half of the {{ root.name }} repository's Contract runs, each over a store `open` returns empty. */
+export function {{ contract }}(open: () => Promise<{{ root_type }}RepositoryUnderContract>): void {
+  describe({{ title | ts }}, () => {
+    it({{ cases.round_trip | ts }}, async () => {
+      const { repository } = await open();
+      expect(await repository.save(actor, evolve(undefined, first), 0, [first])).toBe("saved");
+      expect(await repository.load(actor, firstId)).toStrictEqual({ state: evolve(undefined, first), version: 1 });
+      expect(await repository.save(actor, evolve(undefined, rival), 1, [rival])).toBe("saved");
+      expect(await repository.load(actor, firstId)).toStrictEqual({ state: evolve(undefined, rival), version: 2 });
+    });
+
+    it({{ cases.not_found | ts }}, async () => {
+      const { repository } = await open();
+      expect(await repository.load(actor, firstId)).toBeUndefined();
+      expect(await repository.save(actor, evolve(undefined, first), 0, [first])).toBe("saved");
+      expect(await repository.load(actor, secondId)).toBeUndefined();
+    });
+
+    it({{ cases.stale_version | ts }}, async () => {
+      const { repository, outbox } = await open();
+      expect(await repository.save(actor, evolve(undefined, first), 0, [first])).toBe("saved");
+      // A save at a version the store has moved past: as a new instance, then as one it holds.
+      expect(await repository.save(actor, evolve(undefined, rival), 0, [rival])).toBe("conflict");
+      expect(await repository.save(actor, evolve(undefined, rival), 1, [rival])).toBe("saved");
+      expect(await repository.save(actor, evolve(undefined, first), 1, [first])).toBe("conflict");
+      expect(await repository.load(actor, firstId)).toStrictEqual({ state: evolve(undefined, rival), version: 2 });
+      expect(await outbox()).toStrictEqual([first, rival]);
+    });
+
+    it({{ cases.outbox_append | ts }}, async () => {
+      const { repository, outbox } = await open();
+      expect(await repository.save(actor, evolve(undefined, first), 0, [first])).toBe("saved");
+      expect(await repository.save(actor, evolve(undefined, second), 0, [second])).toBe("saved");
+      expect(await repository.save(actor, evolve(undefined, rival), 1, [rival])).toBe("saved");
+      // Every save's events appended in order, and every earlier one left as it was.
+      expect(await outbox()).toStrictEqual([first, second, rival]);
+    });
+{% for model in decision_models %}
+{% set name = model.name | pascal %}
+{% set other = model.other %}
+{% if other %}
+
+    it({{ model.title | ts }}, async () => {
+      const { repository, {{ other.repository }}, outbox } = await open();
+      const key = {{ model.key }} as {{ name }}DecisionKey;
+      // Another aggregate's event under the key, saved through its own repository between the read and the save: the reading is stale.
+{% if other.started %}
+      const started = {{ other.started }} as {{ other.event }};
+{% endif %}
+      const landed = {{ other.landed }} as {{ other.event }};
+{% if other.started %}
+      expect(await {{ other.repository }}.save(actor, {{ other.started_state }}, 0, [started])).toBe("saved");
+{% endif %}
+      const reading = await repository.read{{ name }}DecisionModel(actor, key);
+      const condition = { decisionModel: {{ name | ts }}, key, version: reading.version } as const;
+      expect(await {{ other.repository }}.save(actor, {{ other.state }}, {{ other.version }}, [landed])).toBe("saved");
+      expect(await repository.save(actor, evolve(undefined, first), 0, [first], condition)).toBe("conflict");
+      expect(await repository.load(actor, firstId)).toBeUndefined();
+      expect(await outbox()).toStrictEqual([]);
+    });
+{% else %}
+
+    it({{ model.title | ts }}, async () => {
+      const { repository } = await open();
+      const key = {{ model.key }} as {{ name }}DecisionKey;
+      // Two instances' events under one key: the second save's reading is stale once the first is saved.
+      const held = {{ model.held }} as {{ root_type }}Event;
+      const contested = {{ model.contested }} as {{ root_type }}Event;
+      const reading = await repository.read{{ name }}DecisionModel(actor, key);
+      expect(reading).toStrictEqual({ events: [], version: 0 });
+      const condition = { decisionModel: {{ name | ts }}, key, version: reading.version } as const;
+      expect(await repository.save(actor, evolve(undefined, first), 0, [held], condition)).toBe("saved");
+      expect(await repository.save(actor, evolve(undefined, second), 0, [contested], condition)).toBe("conflict");
+      expect(await repository.read{{ name }}DecisionModel(actor, key)).toStrictEqual({ events: [held], version: 1 });
+      expect(await repository.load(actor, secondId)).toBeUndefined();
+    });
+{% endif %}
+{% endfor %}
+  });
+}
+
+/**
+ * Runs the failed-save cases, on a half whose store can be made to fail: a fake never fails a save,
+ * so its half does not. Each case stages one save that fails at its outbox append, and asserts what
+ * that save left: no new state, and no outbox row.
+ */
+export function {{ (root.name | camel) ~ "RepositoryFailedSaveContract" }}(open: () => Promise<Failing{{ root_type }}RepositoryUnderContract>): void {
+  /** Holds `rival` at version 2 with its outbox `[first]`, then fails a save at its outbox append. */
+  async function failedSave(): Promise<{{ root_type }}RepositoryUnderContract> {
+    const opened = await open();
+    const { repository, failOutboxAppends } = opened;
+    expect(await repository.save(actor, evolve(undefined, first), 0, [first])).toBe("saved");
+    await failOutboxAppends();
+    // A save that appends nothing still succeeds: the fault is reached only after the state is written.
+    expect(await repository.save(actor, evolve(undefined, rival), 1, [])).toBe("saved");
+    await expect(repository.save(actor, evolve(undefined, first), 2, [rival])).rejects.toThrow();
+    return opened;
+  }
+
+  describe({{ title | ts }}, () => {
+    it({{ cases.failed_save_state | ts }}, async () => {
+      const { repository } = await failedSave();
+      expect(await repository.load(actor, firstId)).toStrictEqual({ state: evolve(undefined, rival), version: 2 });
+    });
+
+    it({{ cases.failed_save_outbox | ts }}, async () => {
+      const { outbox } = await failedSave();
+      expect(await outbox()).toStrictEqual([first]);
+    });
+  });
+}

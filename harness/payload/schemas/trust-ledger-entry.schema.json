@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/trust-ledger-entry.schema.json",
+  "title": "A Slice's trust ledger entry: its Rules traced to tests and homes, its actors' checks, its files, and what stayed unresolved (ADR-0035)",
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slice", "rules", "actors", "fills", "generated", "translation", "unresolved"],
+      "properties": {
+        "slice": { "$ref": "#/$defs/name" },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+        "actors": {
+          "description": "Each actor the Slice allows, at the generated check that lets it in.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["actor", "file", "symbol"],
+            "properties": {
+              "actor": { "$ref": "#/$defs/name" },
+              "file": { "$ref": "#/$defs/path" },
+              "symbol": { "$ref": "#/$defs/name" }
+            }
+          }
+        },
+        "fills": {
+          "description": "Each region that serves the Slice, from the Region manifest, and its Fill file.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["region", "file"],
+            "properties": {
+              "region": { "$ref": "#/$defs/name" },
+              "file": { "$ref": "#/$defs/path" }
+            }
+          }
+        },
+        "generated": {
+          "description": "The generated files that belong to the Slice alone, sorted.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "conditional_save": {
+          "description": "Where the generated handler saves on the condition its Decision model read; only for a command with one.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/location" }
+        },
+        "translation": {
+          "description": "The Translation ledger, for the design behind every declaration the entry names.",
+          "$ref": "#/$defs/path"
+        },
+        "unresolved": {
+          "description": "Every link the derivation could not make; the ledger Gate fails while one is listed.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "category", "scenarios"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "category": {
+          "description": "The Rule's category as the Context model states it; the ledger never interprets it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "invariant": {
+          "description": "An invariant Rule's invariant, stated once on its aggregate.",
+          "$ref": "#/$defs/name"
+        },
+        "scenarios": { "type": "array", "items": { "$ref": "#/$defs/scenario" } },
+        "homes": {
+          "description": "Each statement the Rule holds at: one per site that builds an invariant Rule's rejection, or a validation Rule's Input-gate homes.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/home" }
+        },
+        "decides_over": {
+          "description": "The events of the Decision model the command decides the invariant over.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/name" }
+        },
+        "guarantor": { "$ref": "#/$defs/guarantor" }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "test"],
+      "properties": {
+        "title": { "$ref": "#/$defs/name" },
+        "test": {
+          "description": "The test titled Slice, Rule and Scenario, by file and full name; null when none is.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["file", "name"],
+              "properties": {
+                "file": { "$ref": "#/$defs/path" },
+                "name": { "$ref": "#/$defs/name" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "made", "file", "symbol"],
+      "properties": {
+        "kind": { "enum": ["decide", "validate", "value type", "actor check", "existence check"] },
+        "made": { "enum": ["generated", "filled"] },
+        "file": { "$ref": "#/$defs/path" },
+        "symbol": { "$ref": "#/$defs/name" },
+        "builds": {
+          "description": "What the statement builds: a rejection's generated name, or a validate Fill's violation.",
+          "type": "string",
+          "minLength": 1
+        },
+        "via": {
+          "description": "The same-file helpers followed from the export to the build, outermost first.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/name" }
+        }
+      }
+    },
+    "guarantor": {
+      "description": "What holds a Rule its Scenarios can only illustrate, resolved (ADR-0025).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "declared constraint",
+            "Code-model constraint",
+            "enforcement check",
+            "illustrated only"
+          ]
+        },
+        "declarations": {
+          "description": "Each Code-model declaration that holds the Rule, by file and key path.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/location" }
+        },
+        "checks": {
+          "description": "Each enforcement check that holds the Rule, by its judgement-set row id.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "location": {
+      "description": "A file and a symbol in it, never a line: a declaration of code, or a key path of a model file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "symbol"],
+      "properties": {
+        "file": { "$ref": "#/$defs/path" },
+        "symbol": { "$ref": "#/$defs/name" }
+      }
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "path": {
+      "description": "A path relative to the context's home, with forward slashes.",
+      "type": "string",
+      "pattern": "^[^/\\\\][^\\\\]*$"
+    }
+  }
+}

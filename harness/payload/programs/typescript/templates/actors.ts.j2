@@ -1,0 +1,11 @@
+{{ generated_note }}
+{% if id_types %}
+
+import type { {{ id_types | join(", ") }} } from "./value-types.js";
+{% endif %}
+{% for actor in actors %}
+
+export type {{ actor.name | pascal }} = { readonly actor: {{ actor.name | ts }}; {{ actor.fields | members }} };
+{% endfor %}
+
+export type Actor = {{ actors | map(attribute="name") | map("pascal") | join(" | ") or "never" }};

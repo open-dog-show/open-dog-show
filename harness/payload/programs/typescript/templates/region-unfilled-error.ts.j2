@@ -1,0 +1,12 @@
+{{ generated_note }}
+
+/** Thrown by a Fill file that is still the generator's scaffold. */
+export class RegionUnfilled extends Error {
+  readonly region: string;
+
+  constructor(region: string) {
+    super(`Region unfilled: ${region}`);
+    this.name = "RegionUnfilled";
+    this.region = region;
+  }
+}
