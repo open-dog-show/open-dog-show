@@ -1,0 +1,6 @@
+// Every region this Slice's Scenarios execute: they skip while any one is still its scaffold.
+const unfilled = anyUnfilled([
+{% for region in serving %}
+  { fill: new URL({{ region.fill | ts }}, import.meta.url), scaffoldHash: {{ region.scaffold_hash | ts }} },
+{% endfor %}
+]);

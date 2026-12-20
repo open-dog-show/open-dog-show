@@ -1,0 +1,29 @@
+{% set name = service.name | pascal %}
+{% set function = service.name | camel %}
+{{ generated_note }}
+
+import { describe, expect, it } from "vitest";
+import { {{ function }}, type {{ name }}Inputs } from "{{ imports.service }}";
+import { anyUnfilled } from "{{ imports.scaffold_check }}";
+
+{% include "serving-regions.ts.j2" %}
+
+describe({{ slice.name | ts }}, () => {
+{% for rule in rules %}
+{% if not loop.first %}
+
+{% endif %}
+  describe({{ rule.name | rule_title | ts }}, () => {
+{% for scenario in rule.scenarios %}
+{% if not loop.first %}
+
+{% endif %}
+    it.skipIf(unfilled)({{ scenario.title | ts }}, () => {
+      // The Given, as the Storm wrote it: the inputs, never built through a Fill.
+      const inputs = {{ scenario.inputs }} as {{ name }}Inputs;
+      expect({{ function }}(inputs)).toStrictEqual({{ scenario.expected }});
+    });
+{% endfor %}
+  });
+{% endfor %}
+});

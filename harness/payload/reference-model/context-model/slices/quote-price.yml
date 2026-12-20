@@ -1,0 +1,17 @@
+slice: Quote price
+stories:
+  - As a booker, I want to know what a room costs a day before I book it, so that I book one I can pay for.
+rules:
+  - name: A room is priced at ten a seat
+    category: happy path
+    statement: A room's price for a day is ten for each person it seats.
+    scenarios:
+      - title: The one where a room that seats twelve is quoted
+        given:
+          - the inputs are:
+              capacity: "12"
+        when:
+          service: Quote price
+        then:
+          result:
+            price: "120"

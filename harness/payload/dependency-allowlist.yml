@@ -1,0 +1,9 @@
+# Payload config: the third-party packages HAR-GATE-DEP lets each inner layer import.
+#
+# The domain and the application import no framework, database driver or other
+# concrete, volatile package; a package listed under a layer is one that layer may
+# import, by its name, its scope included (`@scope/name`), and any subpath of it.
+# Node's built-in modules are never listed: an inner layer reaches the platform
+# only through a port.
+domain: []
+application: []

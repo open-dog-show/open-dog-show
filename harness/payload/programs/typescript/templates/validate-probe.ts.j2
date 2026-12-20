@@ -1,0 +1,6 @@
+{% set name = region.element | pascal %}
+// The {{ region.name }} region's probe while the generator finds which Slices it serves.
+
+import type { Validate{{ name }} } from "{{ imports.owner }}";
+
+export const validate: Validate{{ name }} = () => undefined;

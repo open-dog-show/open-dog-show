@@ -1,0 +1,472 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/context-model.schema.json",
+  "title": "Context model (ADR-0026, as amended by ADR-0028, 0035, 0037, 0040, 0041, 0042 and 0053)",
+  "description": "One definition per document kind: `context` for context.yml and `slice` for each slices/<element>.yml. The standard keywords give the draft shape, which a model mid-storm must fit; `strictRequired`, `strictMinItems` and `strictMaxItems` add what the strict mode at the storm's close demands on top (ADR-0041). Cross-element constraints are the model check's, not the schema's.",
+  "$defs": {
+    "name": { "type": "string", "minLength": 1 },
+    "names": { "type": "array", "items": { "$ref": "#/$defs/name" }, "uniqueItems": true },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "fieldName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+    "fields": { "type": "array", "items": { "$ref": "#/$defs/fieldName" }, "uniqueItems": true },
+    "sentence": { "type": "string", "minLength": 1 },
+    "data": {
+      "description": "Example values by field name; a value is text, as the outside would write it, or a value with attributes, its attributes' values by name (ADR-0058).",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/fieldName" },
+      "additionalProperties": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/data" }] }
+    },
+    "boardMark": {
+      "description": "The clock's or the id generator's glyph carried onto a field (ADR-0026).",
+      "enum": ["clock", "id generator"]
+    },
+    "fromTheActor": {
+      "description": "A command field the Actor supplies: its identity or one of its acts-for names (ADR-0042).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from the Actor"],
+      "properties": { "from the Actor": { "$ref": "#/$defs/fieldName" } }
+    },
+    "boardMarks": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/fieldName" },
+      "additionalProperties": { "$ref": "#/$defs/boardMark" }
+    },
+    "commandMarks": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/fieldName" },
+      "additionalProperties": {
+        "oneOf": [{ "$ref": "#/$defs/boardMark" }, { "$ref": "#/$defs/fromTheActor" }]
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["identity", "acts_for"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "identity": { "$ref": "#/$defs/fieldName" },
+        "acts_for": { "$ref": "#/$defs/fields" }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["actors", "fields"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "actors": { "$ref": "#/$defs/names" },
+        "fields": { "$ref": "#/$defs/fields" },
+        "marks": { "$ref": "#/$defs/commandMarks" },
+        "calls": {
+          "description": "The domain services of its context its decide calls (ADR-0063); a command an external system fulfils has no decide, so it has no calls.",
+          "$ref": "#/$defs/names"
+        }
+      }
+    },
+    "fulfilledCommand": {
+      "description": "A command an external system fulfils: no actor, no Rules and no Slice file (ADR-0028).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["fields"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "fields": { "$ref": "#/$defs/fields" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["fields"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "fields": { "$ref": "#/$defs/fields" },
+        "marks": { "$ref": "#/$defs/boardMarks" }
+      }
+    },
+    "consumedEvent": {
+      "description": "An event of another context, with the field names this context sees.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["source", "fields"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "source": { "$ref": "#/$defs/name" },
+        "fields": { "$ref": "#/$defs/fields" }
+      }
+    },
+    "invariant": {
+      "description": "A truth about the aggregate, stated once; invariant Rules reference it by name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["statement"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "statement": { "$ref": "#/$defs/sentence" }
+      }
+    },
+    "lifecycle": {
+      "description": "The aggregate's stages, asked at the Design storm's step 5 (ADR-0053).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["states"],
+      "strictRequired": ["initial", "allowed_in", "moves_to"],
+      "properties": {
+        "states": { "$ref": "#/$defs/names", "strictMinItems": 1 },
+        "initial": { "$ref": "#/$defs/name" },
+        "allowed_in": {
+          "description": "Per command, the states it is allowed in.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/names" }
+        },
+        "moves_to": {
+          "description": "Per event, the state it moves the aggregate to.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/name" }
+        }
+      }
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["identity", "responsibilities", "invariants", "commands", "events"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "identity": { "$ref": "#/$defs/fieldName" },
+        "responsibilities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sentence" },
+          "strictMinItems": 1
+        },
+        "invariants": { "type": "array", "items": { "$ref": "#/$defs/invariant" } },
+        "commands": { "type": "array", "items": { "$ref": "#/$defs/command" } },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+        "lifecycle": { "$ref": "#/$defs/lifecycle" }
+      }
+    },
+    "readModel": {
+      "description": "The information a decision needs; readers make it exposed (ADR-0042).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["fields", "readers"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "fields": { "$ref": "#/$defs/fields" },
+        "marks": { "$ref": "#/$defs/boardMarks" },
+        "readers": { "$ref": "#/$defs/names" }
+      }
+    },
+    "policy": {
+      "description": "Whenever its trigger events, then its one command (ADR-0041), consulting a read model when the reaction needs data.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["triggers", "issues"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "triggers": { "$ref": "#/$defs/names", "strictMinItems": 1 },
+        "issues": { "$ref": "#/$defs/name" },
+        "consults": { "$ref": "#/$defs/name" }
+      }
+    },
+    "domainService": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["inputs", "result"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "inputs": { "$ref": "#/$defs/fields" },
+        "result": { "$ref": "#/$defs/fields" }
+      }
+    },
+    "externalSystem": {
+      "description": "The pink sticky in its three positions (ADR-0028).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["fulfils", "triggers", "issues"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "fulfils": { "type": "array", "items": { "$ref": "#/$defs/fulfilledCommand" } },
+        "triggers": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+        "issues": { "$ref": "#/$defs/names" }
+      }
+    },
+    "advisory": {
+      "description": "An advisory rule, unenforced, keyed by the Spec it belongs to (ADR-0035).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spec", "rule"],
+      "properties": {
+        "spec": { "$ref": "#/$defs/name" },
+        "rule": { "$ref": "#/$defs/sentence" }
+      }
+    },
+    "hotSpot": {
+      "description": "An open Hot spot in ADR-0041's one format, whoever raised it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name", "question", "kind", "about", "raised_by", "basis", "basis_detail",
+        "why", "answer_by", "boundary", "raised"
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/slug" },
+        "question": { "$ref": "#/$defs/sentence" },
+        "kind": { "enum": ["unsure", "disagreement", "risk", "branch", "assumption"] },
+        "about": {
+          "description": "The element, Rule or Slice names it concerns, or `context` for a structural question.",
+          "$ref": "#/$defs/names",
+          "minItems": 1
+        },
+        "raised_by": {
+          "type": "string",
+          "pattern": "^(facilitator|human|feature-ticket|translation|persona:.+|stop:.+)$"
+        },
+        "basis": { "enum": ["given", "belief", "suspicion"] },
+        "basis_detail": { "$ref": "#/$defs/sentence" },
+        "why": { "$ref": "#/$defs/sentence" },
+        "answer_by": { "$ref": "#/$defs/name" },
+        "boundary": { "type": "boolean" },
+        "raised": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["feature", "date"],
+          "properties": {
+            "feature": { "$ref": "#/$defs/name" },
+            "date": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          }
+        },
+        "ticket": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "ungrouped": {
+      "description": "Commands and events placed on the board before the Design storm's step 5 groups them under an aggregate or an external system; empty at the close.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commands": { "type": "array", "items": { "$ref": "#/$defs/command" }, "strictMaxItems": 0 },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" }, "strictMaxItems": 0 }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context"],
+      "properties": {
+        "context": { "$ref": "#/$defs/name" },
+        "actors": { "type": "array", "items": { "$ref": "#/$defs/actor" } },
+        "aggregates": { "type": "array", "items": { "$ref": "#/$defs/aggregate" } },
+        "read_models": { "type": "array", "items": { "$ref": "#/$defs/readModel" } },
+        "policies": { "type": "array", "items": { "$ref": "#/$defs/policy" } },
+        "domain_services": { "type": "array", "items": { "$ref": "#/$defs/domainService" } },
+        "external_systems": { "type": "array", "items": { "$ref": "#/$defs/externalSystem" } },
+        "consumed_events": { "type": "array", "items": { "$ref": "#/$defs/consumedEvent" } },
+        "time_triggered_events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+        "ungrouped": { "$ref": "#/$defs/ungrouped" },
+        "advisory": { "type": "array", "items": { "$ref": "#/$defs/advisory" } },
+        "hot_spots": { "type": "array", "items": { "$ref": "#/$defs/hotSpot" }, "strictMaxItems": 0 },
+        "journeys": {
+          "description": "The journeys of `journeys/` that cross this context.",
+          "$ref": "#/$defs/names"
+        }
+      }
+    },
+    "issuer": {
+      "description": "The Actor of a When or the reader of a read-model Scenario, with its identity and acts-for values.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "strictRequired": ["data"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "data": { "$ref": "#/$defs/data" }
+      }
+    },
+    "given": {
+      "description": "A past event with data, a fixed reading of the clock or the id generator, or a domain service's inputs.",
+      "type": "object",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "required": ["event"],
+          "strictRequired": ["data"],
+          "properties": { "event": { "$ref": "#/$defs/name" }, "data": { "$ref": "#/$defs/data" } }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["the next ids are"],
+          "properties": {
+            "the next ids are": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["the clock reads"],
+          "properties": { "the clock reads": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["the inputs are"],
+          "properties": { "the inputs are": { "$ref": "#/$defs/data" } }
+        }
+      ]
+    },
+    "when": {
+      "description": "A command issued, with its actor when it has one, or a domain service called.",
+      "type": "object",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "required": ["command"],
+          "strictRequired": ["data"],
+          "properties": {
+            "command": { "$ref": "#/$defs/name" },
+            "actor": { "$ref": "#/$defs/issuer" },
+            "data": { "$ref": "#/$defs/data" }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["service"],
+          "properties": { "service": { "$ref": "#/$defs/name" } }
+        }
+      ]
+    },
+    "eventOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event"],
+      "strictRequired": ["data"],
+      "properties": { "event": { "$ref": "#/$defs/name" }, "data": { "$ref": "#/$defs/data" } }
+    },
+    "then": {
+      "description": "Events recorded, a rejection with its reason, the command a policy issues or nothing, a read model's rows, or a domain service's result.",
+      "type": "object",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "required": ["events"],
+          "properties": {
+            "events": { "type": "array", "items": { "$ref": "#/$defs/eventOutcome" }, "minItems": 1 }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["rejected"],
+          "properties": {
+            "rejected": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["reason"],
+              "properties": {
+                "reason": { "$ref": "#/$defs/sentence" },
+                "data": { "$ref": "#/$defs/data" }
+              }
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["issued"],
+          "properties": {
+            "issued": {
+              "oneOf": [
+                { "const": "nothing" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["command"],
+                  "strictRequired": ["data"],
+                  "properties": {
+                    "command": { "$ref": "#/$defs/name" },
+                    "data": { "$ref": "#/$defs/data" }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["rows"],
+          "properties": { "rows": { "type": "array", "items": { "$ref": "#/$defs/data" } } }
+        },
+        {
+          "additionalProperties": false,
+          "required": ["result"],
+          "properties": { "result": { "$ref": "#/$defs/data" } }
+        }
+      ]
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "strictRequired": ["then"],
+      "properties": {
+        "title": { "type": "string", "pattern": "^The one where " },
+        "given": { "type": "array", "items": { "$ref": "#/$defs/given" } },
+        "when": { "$ref": "#/$defs/when" },
+        "reader": { "$ref": "#/$defs/issuer" },
+        "then": { "$ref": "#/$defs/then" }
+      }
+    },
+    "guarantor": {
+      "description": "What holds a Rule its Scenarios can only illustrate (ADR-0025).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": ["declared constraint", "Code-model constraint", "enforcement check", "illustrated only"]
+        },
+        "detail": { "$ref": "#/$defs/sentence" }
+      }
+    },
+    "rule": {
+      "description": "A named Rule of one category (ADR-0040); an invariant Rule names its aggregate's invariant instead of a statement of its own.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "category"],
+      "strictRequired": ["scenarios"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "category": {
+          "enum": ["happy path", "alternative path", "invariant", "validation", "policy"]
+        },
+        "statement": { "$ref": "#/$defs/sentence" },
+        "invariant": { "$ref": "#/$defs/name" },
+        "guarantor": { "$ref": "#/$defs/guarantor" },
+        "scenarios": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/scenario" },
+          "strictMinItems": 1
+        }
+      },
+      "if": { "properties": { "category": { "const": "invariant" } } },
+      "then": { "not": { "required": ["statement"] }, "strictRequired": ["invariant"] },
+      "else": { "not": { "required": ["invariant"] }, "strictRequired": ["statement"] }
+    },
+    "slice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slice"],
+      "strictRequired": ["stories", "rules"],
+      "properties": {
+        "slice": { "$ref": "#/$defs/name" },
+        "stories": { "type": "array", "items": { "$ref": "#/$defs/sentence" }, "strictMinItems": 1 },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" }, "strictMinItems": 1 }
+      }
+    }
+  }
+}

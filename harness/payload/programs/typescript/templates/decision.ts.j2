@@ -1,0 +1,6 @@
+{{ generated_note }}
+
+/** What a decide Fill returns: the events to record, or a rejection of its command. */
+export type Decision<E, R> =
+  | { readonly events: readonly E[] }
+  | { readonly rejection: R };

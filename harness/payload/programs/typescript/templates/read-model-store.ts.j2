@@ -1,0 +1,13 @@
+{% set name = read_model.name | pascal %}
+{{ generated_note }}
+
+import type { Actor } from "{{ imports.actors }}";
+import type { {{ value_types | join(", ") }} } from "{{ imports.value_types }}";
+
+/** One row of {{ read_model.name }}. */
+export type {{ name }}Row = { {{ read_model.fields | members }} };
+
+/** {{ read_model.name }} as its store holds it; a query receives the Actor opaquely. */
+export interface {{ name }}Store {
+  query(actor: Actor): Promise<readonly {{ name }}Row[]>;
+}

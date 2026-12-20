@@ -1,0 +1,27 @@
+{{ generated_note }}
+
+{% for aggregate in aggregates %}
+import type { {{ aggregate.event }} } from "{{ aggregate.path }}";
+{% endfor %}
+
+/** One event the context's log holds, and the aggregate whose repository saved it. */
+export type Logged = {% for aggregate in aggregates %}{{ " | " if not loop.first }}{ readonly aggregate: {{ aggregate.name | ts }}; readonly event: {{ aggregate.event }} }{% endfor %};
+
+/**
+ * The context's one event log, in memory: the outbox every repository fake of the context appends
+ * the events it saves to, oldest first, so a Decision model reads and saves on another
+ * aggregate's events as on its own (ADR-0081).
+ */
+export class InMemoryEventLog {
+  readonly #entries: Logged[] = [];
+
+  /** Every event appended, with the aggregate whose repository saved it, oldest first. */
+  get entries(): readonly Logged[] {
+    return [...this.#entries];
+  }
+
+  /** Appends one event, under the aggregate whose repository saved it. */
+  append(entry: Logged): void {
+    this.#entries.push(entry);
+  }
+}

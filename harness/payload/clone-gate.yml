@@ -1,0 +1,8 @@
+# Payload config: the clone Gate's threshold (CC-G05, ADR-0030).
+#
+# A run of at least `min_tokens` tokens of a TypeScript file, comments left
+# out, that occurs twice is a clone when its first place spans at least
+# `min_lines` lines. The numbers are unmeasured; they move only in a
+# self-improvement pull request, on the Scoreboard's evidence.
+min_tokens: 50
+min_lines: 5

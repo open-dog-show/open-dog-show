@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/stop-caps.schema.json",
+  "title": "The loop's two caps: failures on one Failure identity, and failing Claims on a ticket",
+  "$defs": {
+    "caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["failures_per_identity", "failing_claims"],
+      "properties": {
+        "failures_per_identity": { "type": "integer", "minimum": 1 },
+        "failing_claims": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

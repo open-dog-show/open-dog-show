@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/translation-ledger.schema.json",
+  "title": "The Translation ledger: every filled Hole of one context (ADR-0027)",
+  "description": "One document per context, code-model/translation.yml. Each entry is a Hole as the Draft raised it, keyed by its element and kind, with its options, candidate, evidence names and the mechanical input the candidate came from, and the choice made, its one-line reason and who made it: a model ID, the human, or a hand edit, and the Verifier's verdict when a model verified it. A choice's shape is fixed by its kind.",
+  "$defs": {
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "entries"],
+      "properties": {
+        "context": { "$ref": "#/$defs/name" },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+      }
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "names": { "type": "array", "items": { "$ref": "#/$defs/name" } },
+    "renames": { "type": "object", "additionalProperties": { "$ref": "#/$defs/name" } },
+    "typedField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "type"],
+      "properties": { "field": { "$ref": "#/$defs/name" }, "type": { "$ref": "#/$defs/name" } }
+    },
+    "evidence": {
+      "description": "One name a Hole's choice depends on, keyed by what it names.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "propertyNames": { "enum": ["slice", "rule", "scenario", "field", "event", "element"] },
+      "additionalProperties": { "$ref": "#/$defs/name" }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["element", "kind", "options", "candidate", "evidence", "choice", "reason", "by"],
+      "properties": {
+        "element": { "$ref": "#/$defs/name" },
+        "kind": {
+          "enum": [
+            "base primitive", "attributes", "constraints", "data boundary", "local identity",
+            "external event field", "decision key", "read model key", "policy form", "condition",
+            "pattern", "storage", "exposure", "guarantor", "consumed event"
+          ]
+        },
+        "options": { "$ref": "#/$defs/names" },
+        "candidate": {},
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "inputs": { "type": "array", "items": { "type": "string" } },
+        "choice": {},
+        "reason": { "$ref": "#/$defs/name" },
+        "by": { "$ref": "#/$defs/name" },
+        "verification": { "$ref": "#/$defs/verification" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "enum": ["base primitive", "local identity", "external event field", "policy form", "pattern", "storage", "exposure"] } } },
+          "then": { "properties": { "choice": { "$ref": "#/$defs/name" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "attributes" } } },
+          "then": { "properties": { "choice": { "$ref": "#/$defs/renames" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": ["constraints", "guarantor"] } } },
+          "then": { "properties": { "choice": { "$ref": "#/$defs/declared" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "data boundary" } } },
+          "then": { "properties": { "choice": { "$ref": "#/$defs/boundary" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "decision key" } } },
+          "then": { "properties": { "choice": { "$ref": "#/$defs/decisionKey" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "read model key" } } },
+          "then": { "properties": { "choice": { "$ref": "#/$defs/readModelKey" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "condition" } } },
+          "then": { "properties": { "choice": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/condition" }] } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "consumed event" } } },
+          "then": { "properties": { "choice": { "$ref": "#/$defs/consumedEvent" } } }
+        }
+      ]
+    },
+    "verification": {
+      "description": "The Verifier's verdict on the choice: the model that verified it, confirmed or flagged, and the proof it names or the definite problem it found.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "verdict", "reason"],
+      "properties": {
+        "by": { "$ref": "#/$defs/name" },
+        "verdict": { "enum": ["confirmed", "flagged"] },
+        "reason": { "$ref": "#/$defs/name" }
+      }
+    },
+    "declared": {
+      "description": "A single-primitive value type's declared constraints and the validation Rules its validate region holds.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min_length": { "type": "integer", "minimum": 0 },
+            "max_length": { "type": "integer", "minimum": 0 },
+            "pattern": { "type": "string" },
+            "minimum": { "type": "string" },
+            "maximum": { "type": "string" },
+            "one_of": { "$ref": "#/$defs/names" }
+          }
+        },
+        "validate": { "$ref": "#/$defs/names", "description": "The validation Rules the value type's validate region holds, by name: a check no declared constraint can state." }
+      }
+    },
+    "boundary": {
+      "description": "The projection pruned, the member entities an event adds to, and the fields only some states hold.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prune": { "$ref": "#/$defs/names", "description": "The state fields left out of the projection: fields no Rule of the aggregate reads." },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "field", "identity"],
+            "properties": {
+              "name": { "$ref": "#/$defs/name", "description": "The member entity's name." },
+              "field": { "$ref": "#/$defs/name", "description": "The state field that holds the members." },
+              "identity": { "$ref": "#/$defs/name", "description": "The field whose id tells one member from another." },
+              "attributes": { "$ref": "#/$defs/names", "description": "The member's other fields." }
+            }
+          }
+        },
+        "only_in": { "type": "object", "additionalProperties": { "$ref": "#/$defs/names" }, "description": "Per lifecycle state, the state fields only that state holds." }
+      }
+    },
+    "decisionKey": {
+      "description": "A spanning event's key, event field to command field, with the decision's state and its evolve; every spanning event has one, since HAR-GATE-DMCOV fails one no Decision model reads. Each sets at least one state field, since the decision sees a selected event only through the state its evolve sets.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "state", "evolve"],
+      "properties": {
+        "key": { "$ref": "#/$defs/renames", "minProperties": 1, "description": "Each field of the spanning event that selects it, to the command field it must equal." },
+        "state": { "type": "array", "items": { "$ref": "#/$defs/typedField" }, "minItems": 1, "description": "The fields the decision reads from the selected events, each typed by a type the Code model declares; at least one." },
+        "evolve": { "$ref": "#/$defs/renames", "minProperties": 1, "description": "Each state field, to the event field that sets it; at least one." }
+      }
+    },
+    "readModelKey": {
+      "description": "The read model's row key, and the Rules a Filled projection computes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key"],
+      "properties": {
+        "key": { "$ref": "#/$defs/names", "minItems": 1, "description": "The fields whose values tell the read model's rows apart." },
+        "project": { "$ref": "#/$defs/names", "description": "The Rules, by name, whose rows a Filled projection computes beyond copying event fields; left out when every field is a copy." }
+      }
+    },
+    "condition": {
+      "description": "The domain service whose boolean result decides whether the policy issues, each input from a trigger field (ADR-0062); null when the policy has no condition.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service", "inputs", "result"],
+      "properties": {
+        "service": { "$ref": "#/$defs/name", "description": "The domain service's name." },
+        "inputs": { "$ref": "#/$defs/renames", "description": "Each input of the service, to the trigger event's field it takes." },
+        "result": { "$ref": "#/$defs/name", "description": "The name of the service's one boolean result field." }
+      }
+    },
+    "consumedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "mapping"],
+      "properties": {
+        "event": { "$ref": "#/$defs/name" },
+        "mapping": { "$ref": "#/$defs/renames" }
+      }
+    }
+  }
+}

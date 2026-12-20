@@ -20,6 +20,9 @@ path = [
   ".github/.gitignore",
   ".prettierignore",
   "plop-templates/**/*.hbs",
+  # The harness config and the Legacy baseline the install wrote: this repository's own (#185).
+  "harness.yml",
+  "suppression-list.yml",
 ]
 SPDX-FileCopyrightText = "2026 the OpenDogShow contributors"
 SPDX-License-Identifier = "AGPL-3.0-only"

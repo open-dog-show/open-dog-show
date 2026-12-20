@@ -1,0 +1,47 @@
+# Fill one Hole
+
+You fill one Hole of the Translation of the bounded context {{ context }}: one design judgement its Context model bounds but does not decide. Your answer becomes an entry of its Translation ledger, which a Verifier on another model checks and the human approves.
+
+Read only what this prompt holds. Do not open files, run tools or read generated code: the Context model below is the source of truth.
+
+{% include "hole.md.j2" %}
+{% if previous %}
+
+## Its previous fill
+
+This Hole was filled before. Its evidence or its input has changed since, so it is open again. The earlier fill was:
+
+```json
+{{ previous | json }}
+```
+
+Keep that choice if the evidence still supports it; change it only where the change asks for it.
+{% endif %}
+
+## Your answer
+
+Choose the option the evidence supports. Keep the candidate unless the evidence shows it wrong: a departure from it needs a Rule, a Scenario or a statement that asks for it.
+
+Answer with one JSON object and nothing else:
+
+```json
+{"choice": <the choice, fitting the schema above>, "reason": "<one line: the evidence that decides it>"}
+```
+
+When no option fits, do not improvise: a choice that needs an event no Scenario shows, an evolve step that is neither an assignment nor an append, a read-model field with no source, or a key the Scenarios cannot fix is the Storm's to decide, not yours. Answer instead:
+
+```json
+{"no_option_fits": "<the question the Slice's Storm decides, in the domain's words>"}
+```
+{% if retry %}
+
+## Your earlier answer was rejected
+
+```
+{{ retry.answer | trim }}
+```
+
+It was rejected because: {{ retry.why }}
+
+Answer again, mending what the rejection names.
+{% endif %}

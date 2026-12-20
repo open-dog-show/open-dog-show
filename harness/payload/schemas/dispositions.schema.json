@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/dispositions.schema.json",
+  "title": "The dispositions file: every Finding and script-fed hit a Ticket review leaves at its tip, each with its Disposition or open, which the closure Gate reads (ADR-0030, ADR-0032)",
+  "$defs": {
+    "dispositions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "base", "tip", "entries"],
+      "properties": {
+        "kind": { "const": "dispositions" },
+        "base": { "$ref": "#/$defs/text" },
+        "tip": { "$ref": "#/$defs/text" },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "row", "file", "disposition", "judge"],
+      "properties": {
+        "subject": {
+          "description": "What is disposed: a Finding by its Failure identity, or a candidate by its number and hit.",
+          "$ref": "#/$defs/text"
+        },
+        "row": {
+          "description": "The judgement-set row it is on; empty for a Finding fixed since, which only its identity names.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The file it is on, from the context's home; empty for a Finding fixed since.",
+          "type": "string"
+        },
+        "disposition": {
+          "description": "`fixed`, `suppressed`, `stop`, or the named disposition that settles a script-fed hit; null while it is open.",
+          "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }]
+        },
+        "judge": {
+          "description": "Who disposed it: `human`, the pinned model id of the Verifier that proved its disposition, or the re-review; null while it is open.",
+          "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }]
+        }
+      }
+    },
+    "text": { "type": "string", "minLength": 1 }
+  }
+}

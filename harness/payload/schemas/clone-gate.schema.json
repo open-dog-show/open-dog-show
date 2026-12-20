@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/clone-gate.schema.json",
+  "title": "The clone Gate's threshold: the tokens a clone runs to, and the lines it spans",
+  "$defs": {
+    "threshold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_tokens", "min_lines"],
+      "properties": {
+        "min_tokens": { "type": "integer", "minimum": 1 },
+        "min_lines": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

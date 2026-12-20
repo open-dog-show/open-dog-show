@@ -10,6 +10,16 @@
                     }
                 ]
             }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "uv run --locked --no-dev --directory \"${HARNESS_PROJECT:-$CLAUDE_PROJECT_DIR/harness}\" python -m payload.programs.runner.stop_hook \"$CLAUDE_PROJECT_DIR/${HARNESS_HOME:-.}\""
+                    }
+                ]
+            }
         ]
     }
 }

@@ -1,0 +1,16 @@
+{{ generated_note }}
+
+import type { Actor } from "{{ imports.actors }}";
+import { {{ converters | join(", ") }} } from "{{ imports.value_types }}";
+
+export type ActorInput = {% for actor in actors %}{{ " | " if not loop.first }}{ readonly actor: {{ actor.name | ts }};{% for field in actor.fields %} readonly {{ field.field }}: string;{% endfor %} }{% else %}never{% endfor %};
+
+/** Converts the actor of an Input record into the Actor the domain sees. */
+export function toActor(input: ActorInput): Actor {
+  switch (input.actor) {
+{% for actor in actors %}
+    case {{ actor.name | ts }}:
+      return { actor: {{ actor.name | ts }}{% for field in actor.fields %}, {{ field.field }}: to{{ field.type }}(input.{{ field.field }}){% endfor %} };
+{% endfor %}
+  }
+}

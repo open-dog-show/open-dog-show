@@ -1,0 +1,67 @@
+# The Payload's Slice-ticket workflow (ADR-0038, ADR-0043), a locked file: a
+# target never edits it, and what it does differently goes in its config
+# (ADR-0049).
+#
+# Merging a Translation pull request opens the Slice tickets of every signed
+# Spec it translated: one per Slice, a sub-issue of its Feature ticket, blocked
+# by the tickets that fill the regions serving it, and labelled
+# `walking-skeleton` where the Walking skeleton's Journey test needs it. The
+# Translation branch, `translation/<context>`, names the context, and only a
+# Translation pull request merged into main opens tickets (ADR-0074).
+name: harness-slices
+
+on:
+  pull_request:
+    types: [closed]
+
+# One run at a time, never cancelled: each run reads the tickets the one
+# before it opened, so no Slice is ticketed twice.
+concurrency:
+  group: harness-slices
+  cancel-in-progress: false
+
+# The program opens, labels and links issues; its job alone writes the
+# scoreboard branch.
+permissions:
+  contents: read
+  issues: write
+
+# What a target does differently is set in its repository variables, never in
+# this file (ADR-0049, ADR-0071), as the push workflow reads them.
+env:
+  HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
+  HARNESS_PROJECT: ${{ vars.HARNESS_PROJECT || 'harness' }}
+
+jobs:
+  slice-tickets:
+    if: ${{ github.event.pull_request.merged && github.event.pull_request.base.ref == 'main' && startsWith(github.event.pull_request.head.ref, 'translation/') }}
+    runs-on: ubuntu-latest
+    # It writes the Translation's approval Touchpoints to the scoreboard branch,
+    # reading the merged pull request's stamps.
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: read
+    steps:
+      # The merge commit: the models, the Region manifest and the Fill files
+      # as the Translation left them on main.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      # The branch's name reaches the program through the environment, never
+      # spliced into the command, since a pull request's author chooses it.
+      - name: Slice tickets
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRANSLATION_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: uv run --locked --no-dev python -m payload.programs.slice_tickets.program "$GITHUB_WORKSPACE/$HARNESS_HOME" "$TRANSLATION_BRANCH"

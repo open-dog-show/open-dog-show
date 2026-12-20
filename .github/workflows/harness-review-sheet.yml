@@ -1,0 +1,70 @@
+# The Payload's Review sheet workflow (ADR-0044, ADR-0073), a locked file: a
+# target never edits it, and what it does differently goes in its config
+# (ADR-0049).
+#
+# A Spec's Feature review is due once its Findings issue exists and a deploy
+# containing its last Slice has succeeded. The harness's deploy is the
+# integration workflow's green run on main, which a target's own deployment
+# waits on. On that run the Review sheet program posts the sheet of every Spec
+# now due on its Findings issue. As a Findings issue or an Effort ticket is
+# edited or commented on, a debrief landing or an entry decided, it
+# regenerates each sheet in place.
+name: harness-review-sheet
+
+on:
+  workflow_run:
+    workflows: [harness-integration]
+    types: [completed]
+    branches: [main]
+  issues:
+    types: [edited]
+  issue_comment:
+    types: [created]
+
+# The program comments on and edits its own comments on Findings issues, and
+# reads the integration workflow's runs; it writes no branch.
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+# What a target does differently is set in its repository variables, never in
+# this file (ADR-0049, ADR-0071), as the push workflow reads them.
+env:
+  HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
+  HARNESS_PROJECT: ${{ vars.HARNESS_PROJECT || 'harness' }}
+
+jobs:
+  # One group, never cancelled: GitHub keeps one pending run and cancels the
+  # one before it, which drops nothing here, since every run regenerates every
+  # sheet that is due from the tracker as it then stands.
+  review-sheet:
+    if: >-
+      ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+      || contains(github.event.issue.labels.*.name, 'findings')
+      || contains(github.event.issue.labels.*.name, 'effort') }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: harness-review-sheet
+      cancel-in-progress: false
+    steps:
+      # Main with its history: the Rules and journeys are read there, and
+      # whether the integration run's commit descends from the one the review read.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      - name: Review sheet
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --locked --no-dev python -m payload.programs.feature_review.program sheet "$GITHUB_WORKSPACE/$HARNESS_HOME"

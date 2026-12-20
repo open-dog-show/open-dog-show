@@ -1,0 +1,5 @@
+# Payload config: the cap on the Payload's contribution to the Always-on layer
+# (ADR-0036), in tokens. What every session loads before its first prompt is paid
+# on every request; a cap hit forces a placement review of every line before the
+# cap moves, and the cap moves only in a self-improvement pull request.
+tokens: 1500

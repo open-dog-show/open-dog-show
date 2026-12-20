@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: MIT
+
+slice: Book room
+rules:
+  - name: A room is booked for the day given
+    category: happy path
+    scenarios:
+      - title: The one where the Garden Room is booked for the fifth
+        test:
+          file: tests/application/book-room/book-room.scenarios.test.ts
+          name: "Book room › Rule: A room is booked for the day given › The one where the Garden Room is booked for the fifth"
+      - title: The one where the Garden Room, booked for the fifth, is booked for the sixth
+        test:
+          file: tests/application/book-room/book-room.scenarios.test.ts
+          name: "Book room › Rule: A room is booked for the day given › The one where the Garden Room, booked for the fifth, is booked for the sixth"
+      - title: The one where a facilities manager books the Garden Room for the fifth
+        test:
+          file: tests/application/book-room/book-room.scenarios.test.ts
+          name: "Book room › Rule: A room is booked for the day given › The one where a facilities manager books the Garden Room for the fifth"
+      - title: The one where the Garden Room is booked for the twenty-ninth of February in a leap year
+        test:
+          file: tests/application/book-room/book-room.scenarios.test.ts
+          name: "Book room › Rule: A room is booked for the day given › The one where the Garden Room is booked for the twenty-ninth of February in a leap year"
+  - name: A room is not booked twice on one day
+    category: invariant
+    invariant: A room is booked once a day
+    scenarios:
+      - title: The one where the Garden Room, booked for the fifth, is booked for the fifth again
+        test:
+          file: tests/application/book-room/book-room.scenarios.test.ts
+          name: "Book room › Rule: A room is not booked twice on one day › The one where the Garden Room, booked for the fifth, is booked for the fifth again"
+    homes:
+      - kind: decide
+        made: filled
+        file: src/domain/model/booking/book-room.decide.ts
+        symbol: decide
+        builds: RoomAlreadyBooked
+    decides_over:
+      - Room booked
+  - name: A day is a date that exists
+    category: validation
+    scenarios:
+      - title: The one where the day is the thirteenth month
+        test:
+          file: tests/application/book-room/book-room.scenarios.test.ts
+          name: "Book room › Rule: A day is a date that exists › The one where the day is the thirteenth month"
+      - title: The one where the day is the thirtieth of February
+        test:
+          file: tests/application/book-room/book-room.scenarios.test.ts
+          name: "Book room › Rule: A day is a date that exists › The one where the day is the thirtieth of February"
+      - title: The one where the day is the twenty-ninth of February in a non-leap year
+        test:
+          file: tests/application/book-room/book-room.scenarios.test.ts
+          name: "Book room › Rule: A day is a date that exists › The one where the day is the twenty-ninth of February in a non-leap year"
+    homes:
+      - kind: value type
+        made: generated
+        file: src/domain/model/value-types.ts
+        symbol: toDay
+  - name: Only a registered room is booked
+    category: invariant
+    invariant: A booking holds a registered room
+    scenarios:
+      - title: The one where a room nobody registered is booked
+        test:
+          file: tests/application/book-room/book-room.scenarios.test.ts
+          name: "Book room › Rule: Only a registered room is booked › The one where a room nobody registered is booked"
+    homes:
+      - kind: existence check
+        made: generated
+        file: src/application/book-room/book-room.ts
+        symbol: handle
+        builds: NoSuchRoom
+actors:
+  - actor: Facilities manager
+    file: src/application/book-room/book-room.ts
+    symbol: handle
+  - actor: Booker
+    file: src/application/book-room/book-room.ts
+    symbol: handle
+fills:
+  - region: Book room decide
+    file: src/domain/model/booking/book-room.decide.ts
+generated:
+  - src/application/book-room/book-room.ts
+  - src/interfaces/http/controllers/book-room.ts
+  - tests/application/book-room/book-room.scenarios.test.ts
+conditional_save:
+  - file: src/application/book-room/book-room.ts
+    symbol: handle
+translation: code-model/translation.yml
+unresolved: []

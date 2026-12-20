@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/big-picture-board.schema.json",
+  "title": "The Big Picture board (ADR-0052): the scratch file a Big Picture storm commits batch by batch and deletes at its close",
+  "description": "One document, `board`. The scope holds the capabilities framing reads off the storm's ticket, which the distillate re-keys. The events are listed in timeline order, which the storm's step 2 sets; each later step adds to an event (a pivotal marker at step 4, a swimlane at step 5, the people and systems at step 6), so every part but the event's name may be missing mid-storm. Hot spots use the Context model's one format. Whether the board is complete is the close's board check, not the schema's.",
+  "$defs": {
+    "name": { "type": "string", "minLength": 1 },
+    "names": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/name" },
+      "uniqueItems": true
+    },
+    "event": {
+      "description": "An orange sticky on the timeline, with what the later steps placed on it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "pivotal": {
+          "description": "Marks a transition between business phases (step 4).",
+          "type": "boolean"
+        },
+        "swimlane": {
+          "description": "The swimlane the event runs in (step 5); the timeline's rows follow first use.",
+          "$ref": "#/$defs/name"
+        },
+        "actors": { "description": "The people on the event (step 6).", "$ref": "#/$defs/names" },
+        "systems": {
+          "description": "The external systems on the event (step 6).",
+          "$ref": "#/$defs/names"
+        }
+      }
+    },
+    "scopeLine": {
+      "description": "A capability in the storm's scope (step 0), keyed as it was before the storm and as the storm keys it (step 8).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability", "was", "contexts"],
+      "properties": {
+        "capability": { "$ref": "#/$defs/name" },
+        "was": {
+          "description": "The contexts the capability was keyed to when the storm began; empty for none. Never changed after framing.",
+          "$ref": "#/$defs/names"
+        },
+        "contexts": {
+          "description": "The contexts the capability is keyed to now; the distillate re-keys them.",
+          "$ref": "#/$defs/names"
+        },
+        "features": {
+          "description": "After the Feature cut: the Feature tickets cut from the capability, by number.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "uniqueItems": true
+        },
+        "spans": {
+          "description": "The human ruled that the capability legitimately spans its several contexts.",
+          "type": "boolean"
+        }
+      }
+    },
+    "proposedFeature": {
+      "description": "A capability beyond the storm's scope that the human accepted, posted on the Effort ticket as a proposed Feature entry at the close.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability", "impact", "context"],
+      "properties": {
+        "capability": { "$ref": "#/$defs/name" },
+        "impact": { "$ref": "#/$defs/name" },
+        "context": { "$ref": "#/$defs/name" }
+      }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storm", "events"],
+      "properties": {
+        "storm": {
+          "description": "The Big Picture storm's name, as its ticket and its Hot spots' `raised.feature` give it.",
+          "$ref": "#/$defs/name"
+        },
+        "scope": { "type": "array", "items": { "$ref": "#/$defs/scopeLine" } },
+        "proposed": { "type": "array", "items": { "$ref": "#/$defs/proposedFeature" } },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+        "hot_spots": {
+          "type": "array",
+          "items": { "$ref": "context-model.schema.json#/$defs/hotSpot" }
+        }
+      }
+    }
+  }
+}

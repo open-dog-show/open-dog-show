@@ -1,0 +1,59 @@
+# Verify one Copilot thread
+
+You are the Verifier of the Ticket review of a change to the bounded context {{ context }}. The change merged with its review green, and a Copilot review thread on its pull request, opened after the review closed, says something is wrong. Hold it to the review's own bar: it stands only as a definite defect, an input or interleaving that gives the wrong result, or as a break of a rule quoted below. A remark of taste, style or preference does not stand. Try first to disprove it. Only when you cannot, name the row it breaks and the proof.
+
+Read only what this prompt holds. You have no tools: do not ask for a file.
+
+## The thread
+
+On `{{ thread.path }}`{% if thread.line %}, line {{ thread.line }}{% endif %}{% if thread.outdated %}; its lines changed before the merge{% endif %}:
+
+```text
+{{ thread.body | trim }}
+```
+
+## The lines it is on
+
+{% if lines %}
+In `{{ thread.path }}`, each line with its number, as the thread saw the file:
+
+```text
+{% for line in lines %}
+{{ line }}
+{% endfor %}
+```
+{% else %}
+The file could not be read at the commit the thread was made on.
+{% endif %}
+
+## The rules the review offered
+
+{% for rule in rules %}
+- {{ rule.row }}: {{ rule.text }}
+{% else %}
+No rule's paths matched the change.
+{% endfor %}
+
+A definite defect names the row of the definite-defect rule above it breaks; a rule break names the row of the rule it breaks.
+
+{% include "intent.md.j2" %}
+
+## Your answer
+
+Answer with one JSON object and nothing else. When it stands:
+
+```json
+{"verdict": "proved", "row": "<the row id it breaks>", "proof": "<one line: the line and the input, interleaving or rule's words it breaks>"}
+```
+
+When you can disprove it, a taste remark or a claim the lines do not bear out:
+
+```json
+{"verdict": "disproved", "row": "none", "proof": "<one line: why it does not stand>"}
+```
+
+When this prompt holds neither a proof nor a disproof:
+
+```json
+{"verdict": "unproven", "row": "none", "proof": "<one line: what is missing>"}
+```

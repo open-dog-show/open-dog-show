@@ -1,0 +1,149 @@
+{% set name = command.name | pascal %}
+{% set root_type = root.name | pascal %}
+{% set repository = (root.name | camel) ~ "Repository" %}
+{% set id = root.identity %}
+{{ generated_note }}
+
+import { toActor, type ActorInput } from "{{ imports.actor_input }}";
+import { decide{{ name }}, evolve, {{ "evolve" ~ name ~ "DecisionModel, type " ~ name ~ "DecisionKey, type " ~ name ~ "DecisionModel, " if key else "" }}type {{ name }}, type {{ name }}Rejection, type {{ root_type }}Event, type {{ root_type }}State{% for checked in checked_rejections %}, type {{ checked }}{% endfor %}{{ ", type " ~ guard_rejection if guard_rejection else "" }} } from "{{ imports.aggregate }}";
+import type { {{ root_type }}Repository } from "{{ imports.repository_port }}";
+{% for other in referenced %}
+import type { {{ other.type }} } from "{{ other.path }}";
+{% endfor %}
+import { {{ converters | join(", ") }} } from "{{ imports.value_types }}";
+import { assertionFailed, escaped, guarded } from "{{ imports.crash }}";
+import { RegionUnfilled } from "{{ imports.region_unfilled }}";
+{% for port in ports %}
+import type { {{ port.name | pascal }} } from "{{ port.path }}";
+{% endfor %}
+{% for service in services %}
+import { {{ service.function }} } from "{{ service.path }}";
+{% endfor %}
+
+/** The unvalidated {{ command.name }} as it crosses the incoming port. */
+export type {{ name }}Input = { readonly actor: ActorInput; {% for field in input %}readonly {{ field.field }}: {{ field.raw }}; {% endfor %}};
+
+/** The Input gate's rejection of an issuer the command does not allow. */
+export type NotAuthorised = { readonly rejection: "NotAuthorised"; readonly actor: string };
+{% if validating %}
+
+/** The Input gate's one validation rejection: every field's violations, by field. */
+export type {{ name }}Invalid = { readonly rejection: "InvalidInput"; {% for field in validating %}readonly {{ field.field }}?: string; {% endfor %}};
+{% endif %}
+
+export type {{ name }}Outcome =
+{% if command.creates %}
+  | { readonly outcome: "accepted"; readonly {{ id.field }}: string; readonly events: readonly {{ root_type }}Event[] }
+{% else %}
+  | { readonly outcome: "accepted"; readonly events: readonly {{ root_type }}Event[] }
+{% endif %}
+  | { readonly outcome: "rejected"; readonly rejection: {{ rejections | join(" | ") }} }
+  | { readonly outcome: "conflict" }
+{% if command.creates %}
+  | { readonly outcome: "not implemented"; readonly region: string };
+{% else %}
+  | { readonly outcome: "not found"; readonly {{ id.field }}: string }
+  | { readonly outcome: "not implemented"; readonly region: string };
+{% endif %}
+
+export type {{ name }}Ports = { readonly {{ repository }}: {{ root_type }}Repository; {% for other in referenced %}readonly {{ other.name }}: {{ other.type }}; {% endfor %}{% for port in ports %}readonly {{ port.name | camel }}: {{ port.name | pascal }}; {% endfor %}};
+
+/** Handles {{ command.name }}; a Fill file at its scaffold is the not-implemented outcome. */
+export function {{ command.name | camel }}Handler(
+  ports: {{ name }}Ports,
+): (input: {{ name }}Input) => Promise<{{ name }}Outcome> {
+  return async (input) => {
+    try {
+      return await handle(ports, input);
+    } catch (error) {
+      if (error instanceof RegionUnfilled) {
+        return { outcome: "not implemented", region: error.region };
+      }
+      // Any other exception leaving the handler is a crash; a lost race is returned as the conflict.
+      throw escaped({{ command.name | ts }}, error);
+    }
+  };
+}
+
+/** The Input gate, {{ "" if command.creates else "the load, " }}{{ "the Existence checks, " if existence_checks else "" }}the decision through the Fill file, evolve and the save. */
+async function handle(ports: {{ name }}Ports, input: {{ name }}Input): Promise<{{ name }}Outcome> {
+{% for field in validating %}
+  const {{ field.field }}Checked = to{{ field.type }}(input.{{ field.field }});
+{% endfor %}
+{% if validating %}
+  if ({% for field in validating %}{{ " || " if not loop.first }}"violation" in {{ field.field }}Checked{% endfor %}) {
+    return {
+      outcome: "rejected",
+      rejection: {
+        rejection: "InvalidInput",
+{% if validating | length == 1 %}
+{% set field = validating[0].field %}
+        {{ field }}: {{ field }}Checked.violation,
+{% else %}
+{% for field in validating %}
+        ...("violation" in {{ field.field }}Checked ? { {{ field.field }}: {{ field.field }}Checked.violation } : {}),
+{% endfor %}
+{% endif %}
+      },
+    };
+  }
+{% endif %}
+  const actor = toActor(input.actor);
+  if ({{ not_allowed }}) {
+    // From the Input record: when every actor is allowed, `actor` is never here.
+    return { outcome: "rejected", rejection: { rejection: "NotAuthorised", actor: input.actor.actor } };
+  }
+  const command: {{ name }} = { {% for field in typed_command %}{{ field.field }}: {{ field.source }}, {% endfor %}};
+{% if not command.creates %}
+  const loaded = await ports.{{ repository }}.load(actor, command.{{ id.field }});
+  if (loaded === undefined) {
+    return { outcome: "not found", {{ id.field }}: input.{{ id.field }} };
+  }
+{% endif %}
+{% for check in existence_checks %}
+  // The Existence check (ADR-0078): with no {{ check.aggregate }} of this {{ check.field }}, decide is never called.
+  if ((await ports.{{ check.repository }}.load(actor, command.{{ check.field }})) === undefined) {
+    return { outcome: "rejected", rejection: {{ check.rejection }} };
+  }
+{% endfor %}
+{% if key %}
+  const key: {{ name }}DecisionKey = {{ key }};
+  const reading = await ports.{{ repository }}.read{{ name }}DecisionModel(actor, key);
+  const model = reading.events.reduce<{{ name }}DecisionModel>(evolve{{ name }}DecisionModel, {});
+{% endif %}
+  const decision = guarded({{ region | ts }}, () => decide{{ name }}({{ decided }}));
+  if ("rejection" in decision) {
+{% if owned %}
+    // Read as any rejection, so a Fill's rejection outside the declared ones stays visible here.
+    const returned: string = decision.rejection.rejection;
+    if ({{ not_owned }}) {
+      return assertionFailed(
+        {{ region | ts }},
+        `returned the rejection ${returned}, which no Rule of {{ command.name }} owns`,
+      );
+    }
+    return { outcome: "rejected", rejection: decision.rejection };
+{% else %}
+    return assertionFailed({{ region | ts }}, {{ ("returned a rejection, but no Rule of " ~ command.name ~ " declares one") | ts }});
+{% endif %}
+  }
+{% if command.creates %}
+  const state = decision.events.reduce<{{ root_type }}State | undefined>(evolve, undefined);
+  if (state === undefined) {
+    return assertionFailed({{ region | ts }}, {{ ("decided no event, so no " ~ root.name ~ " exists") | ts }});
+  }
+{% set version = "0" %}
+{% else %}
+  const state = decision.events.reduce<{{ root_type }}State>(evolve, loaded.state);
+{% set version = "loaded.version" %}
+{% endif %}
+  const saved = await ports.{{ repository }}.save(actor, state, {{ version }}, decision.events{{ ", { decisionModel: " ~ (command.name | pascal | ts) ~ ", key, version: reading.version }" if key else "" }});
+  if (saved === "conflict") {
+    return { outcome: "conflict" };
+  }
+{% if command.creates %}
+  return { outcome: "accepted", {{ id.field }}: command.{{ id.field }}, events: decision.events };
+{% else %}
+  return { outcome: "accepted", events: decision.events };
+{% endif %}
+}

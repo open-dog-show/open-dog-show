@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/target-config.schema.json",
+  "title": "The target's harness.yml, minimal: the stack key, the file header, the model overrides, the install command and the instance's entry point",
+  "$defs": {
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stack"],
+      "properties": {
+        "stack": { "enum": ["typescript"] },
+        "header": { "type": "array", "items": { "type": "string" } },
+        "install": {
+          "description": "The command that installs the target's own dependencies at its home, run before the Payload's pinned tools check its code (ADR-0086).",
+          "type": "string",
+          "minLength": 1
+        },
+        "instance": {
+          "description": "The source file of the target's runnable entry point, from its root: the integration workflow builds it and starts one instance per Journey test (ADR-0022).",
+          "type": "string",
+          "minLength": 1
+        },
+        "models": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z.-]*[a-z]$" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

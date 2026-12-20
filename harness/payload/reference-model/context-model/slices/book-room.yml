@@ -1,0 +1,221 @@
+slice: Book room
+stories:
+  - As a booker, I want to book a room for a day, so that it is mine to use that day.
+  - As a facilities manager, I want to book a room for a day too, so that I can hold it for a meeting of my own.
+rules:
+  - name: A room is booked for the day given
+    category: happy path
+    statement: Booking a room records a new booking of that room on the day given, by the staff member who books it, a booker or a facilities manager.
+    scenarios:
+      - title: The one where the Garden Room is booked for the fifth
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+          - the next ids are: [booking-1]
+        when:
+          command: Book room
+          actor:
+            name: Booker
+            data:
+              staffMemberId: booker-1
+          data:
+            roomId: room-1
+            day: "2026-10-05"
+        then:
+          events:
+            - event: Room booked
+              data:
+                bookingId: booking-1
+                roomId: room-1
+                day: "2026-10-05"
+                bookedBy: booker-1
+      - title: The one where the Garden Room, booked for the fifth, is booked for the sixth
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+          - event: Room booked
+            data:
+              bookingId: booking-1
+              roomId: room-1
+              day: "2026-10-05"
+              bookedBy: booker-1
+          - the next ids are: [booking-2]
+        when:
+          command: Book room
+          actor:
+            name: Booker
+            data:
+              staffMemberId: booker-1
+          data:
+            roomId: room-1
+            day: "2026-10-06"
+        then:
+          events:
+            - event: Room booked
+              data:
+                bookingId: booking-2
+                roomId: room-1
+                day: "2026-10-06"
+                bookedBy: booker-1
+      - title: The one where a facilities manager books the Garden Room for the fifth
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+          - the next ids are: [booking-1]
+        when:
+          command: Book room
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            roomId: room-1
+            day: "2026-10-05"
+        then:
+          events:
+            - event: Room booked
+              data:
+                bookingId: booking-1
+                roomId: room-1
+                day: "2026-10-05"
+                bookedBy: manager-1
+      - title: The one where the Garden Room is booked for the twenty-ninth of February in a leap year
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+          - the next ids are: [booking-1]
+        when:
+          command: Book room
+          actor:
+            name: Booker
+            data:
+              staffMemberId: booker-1
+          data:
+            roomId: room-1
+            day: "2024-02-29"
+        then:
+          events:
+            - event: Room booked
+              data:
+                bookingId: booking-1
+                roomId: room-1
+                day: "2024-02-29"
+                bookedBy: booker-1
+  - name: A room is not booked twice on one day
+    category: invariant
+    invariant: A room is booked once a day
+    scenarios:
+      - title: The one where the Garden Room, booked for the fifth, is booked for the fifth again
+        given:
+          - event: Room registered
+            data:
+              roomId: room-1
+              buildingId: building-1
+              name: Garden Room
+              capacity: "12"
+          - event: Room booked
+            data:
+              bookingId: booking-1
+              roomId: room-1
+              day: "2026-10-05"
+              bookedBy: booker-1
+          - the next ids are: [booking-2]
+        when:
+          command: Book room
+          actor:
+            name: Booker
+            data:
+              staffMemberId: booker-1
+          data:
+            roomId: room-1
+            day: "2026-10-05"
+        then:
+          rejected:
+            reason: Room already booked
+            data:
+              bookingId: booking-1
+  - name: A day is a date that exists
+    category: validation
+    statement: A room is booked only for a day whose year, month and number of the month form a date the calendar has.
+    scenarios:
+      - title: The one where the day is the thirteenth month
+        when:
+          command: Book room
+          actor:
+            name: Booker
+            data:
+              staffMemberId: booker-1
+          data:
+            roomId: room-1
+            day: "2026-13-45"
+        then:
+          rejected:
+            reason: Invalid input
+            data:
+              day: must be a date that exists
+      - title: The one where the day is the thirtieth of February
+        when:
+          command: Book room
+          actor:
+            name: Booker
+            data:
+              staffMemberId: booker-1
+          data:
+            roomId: room-1
+            day: "2026-02-30"
+        then:
+          rejected:
+            reason: Invalid input
+            data:
+              day: must be a date that exists
+      - title: The one where the day is the twenty-ninth of February in a non-leap year
+        when:
+          command: Book room
+          actor:
+            name: Booker
+            data:
+              staffMemberId: booker-1
+          data:
+            roomId: room-1
+            day: "2026-02-29"
+        then:
+          rejected:
+            reason: Invalid input
+            data:
+              day: must be a date that exists
+  - name: Only a registered room is booked
+    category: invariant
+    invariant: A booking holds a registered room
+    scenarios:
+      - title: The one where a room nobody registered is booked
+        when:
+          command: Book room
+          actor:
+            name: Booker
+            data:
+              staffMemberId: booker-1
+          data:
+            roomId: room-9
+            day: "2026-10-05"
+        then:
+          rejected:
+            reason: No such room
+            data:
+              roomId: room-9

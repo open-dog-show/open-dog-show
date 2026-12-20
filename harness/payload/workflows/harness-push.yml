@@ -1,0 +1,309 @@
+# The Payload's push workflow (ADR-0032, ADR-0033, ADR-0050), a locked file: a
+# target never edits it, and what it does differently goes in its config
+# (ADR-0049). It runs on one trigger, the push, so one commit is one report; a
+# workflow on both push and pull_request would run twice on the same commit.
+#
+# Its jobs run in a fixed order, each only once the one before it is green:
+#
+#   gate -> mutation -> review -> closure -> integration
+#
+# Each job's `needs:` names the job before it. Done is closure green.
+#
+# No job names the base its Diff runs from: each program reads the base of
+# the branch's open pull request, the branch it merges into, main for a Slice
+# PR and the Translation branch for a re-fill; with none open, the branch the
+# commit was cut from. So a re-fill is judged on its own Fill files, not on
+# the whole Translation, and one opened into main is judged against main
+# (ADR-0061, ADR-0074).
+#
+# main is reached only by merging: the integration job here calls the
+# integration workflow on a ticket branch, and the deploy, Journey set and
+# crash script on a merge to main are that workflow's own trigger. scoreboard
+# holds the records CI writes. An install/ branch holds the installer's install
+# pull request, which its own Install check workflow judges, never the gate job
+# (ADR-0029 as ADR-0032 amends it).
+# None is a ticket branch.
+name: harness-push
+
+on:
+  push:
+    branches-ignore: [main, scoreboard, "install/**"]
+
+# The gate job posts the Evidence report on the pull request and reads the
+# ticket's labels and Handovers. A job that writes to a branch adds
+# `contents: write` for itself alone.
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+# One run per branch at a time, never cancelled: the counter replays CI's
+# earlier comments, so a Claim must see the comment of the one before it.
+concurrency:
+  group: harness-push-${{ github.ref }}
+  cancel-in-progress: false
+
+# What a target does differently is set in its repository variables, never in
+# this file (ADR-0049, ADR-0071): HARNESS_HOME, the context's home from the
+# repository's root, the root itself unless set; HARNESS_PROJECT, the folder
+# holding the Payload's uv project, its programs under payload/. The review
+# job's model calls read the repository secret ANTHROPIC_API_KEY.
+env:
+  HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
+  HARNESS_PROJECT: ${{ vars.HARNESS_PROJECT || 'harness' }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    # It writes the Claim's Ticket and Deviation records to the scoreboard branch.
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      # The whole history of every branch, so the Diff runs from the merge base
+      # with the branch the commit merges into, a Translation branch among them.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      # Node runs the TypeScript Stack profile's pinned tools.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      # The Payload's pinned tools into its project, then the install command the
+      # home's harness.yml names, at the home (ADR-0086); corepack puts the
+      # target's pnpm or yarn on the runner.
+      - name: Install the pinned tools and the target's dependencies
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+        run: |
+          corepack enable
+          uv run --locked --no-dev python -m payload.programs.installs "$GITHUB_WORKSPACE/$HARNESS_HOME"
+
+      # The comment-replay counter trusts only Claim records github-actions[bot]
+      # posts, so the runner posts with the workflow's own token, never an App's
+      # or a person's, under which the counter would count nothing.
+      - name: Gate runner
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --locked --no-dev python -m payload.programs.runner.ci "$GITHUB_WORKSPACE/$HARNESS_HOME"
+
+      # The Evidence report is also the run's check summary, red or green; a
+      # runner that crashed before writing one leaves the summary empty.
+      - name: Evidence report
+        if: ${{ !cancelled() }}
+        working-directory: ${{ env.HARNESS_HOME }}
+        run: |
+          if [ -f .gate-runner/evidence-report.md ]; then
+            cat .gate-runner/evidence-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The Self-drift check over the target's own instruction lines the pull
+      # request touches, AGENTS.md and the skills and rule files the Payload
+      # lock does not list (ADR-0050): written into CI's comment on the commit
+      # and the summary, never red.
+      - name: Self-drift check
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --locked --no-dev python -m payload.programs.self_drift.program "$GITHUB_WORKSPACE" --ci >> "$GITHUB_STEP_SUMMARY"
+
+  # The Mutation signal over the Fill files (ADR-0023), once the gate job is
+  # green. Its program reruns the Coverage gate first and plants no mutant
+  # while it is red. Survivors await a disposition and never turn the job red;
+  # they are uploaded for the disposition class, which the review job reads.
+  mutation:
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      # The whole history of every branch, so the Suppression list is read at the
+      # merge base with the branch the commit merges into.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      # Node runs the TypeScript Stack profile's pinned tools, StrykerJS among them.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      # The Payload's pinned tools into its project, then the install command the
+      # home's harness.yml names, at the home (ADR-0086); corepack puts the
+      # target's pnpm or yarn on the runner.
+      - name: Install the pinned tools and the target's dependencies
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+        run: |
+          corepack enable
+          uv run --locked --no-dev python -m payload.programs.installs "$GITHUB_WORKSPACE/$HARNESS_HOME"
+
+      # The token reads the open pull request's base, which the Diff runs from.
+      - name: Mutation signal
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --locked --no-dev python -m payload.programs.runner.mutation "$GITHUB_WORKSPACE/$HARNESS_HOME"
+
+      # The mutation report is the job's check summary, red or green.
+      - name: Mutation report
+        if: ${{ !cancelled() }}
+        working-directory: ${{ env.HARNESS_HOME }}
+        run: |
+          if [ -f .gate-runner/mutation-report.md ]; then
+            cat .gate-runner/mutation-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The Survivors as hits, for the disposition class; written only once the signal ran.
+      - name: Survivors
+        uses: actions/upload-artifact@v4
+        with:
+          name: survivors
+          path: ${{ env.HARNESS_HOME }}/.gate-runner/survivors.json
+          if-no-files-found: error
+
+  # The Ticket review (ADR-0030, ADR-0032), once the gate and mutation jobs are
+  # green: its program reviews only a commit whose Gate-set Claim CI recorded
+  # is green, and only once, on the Survivors the mutation job uploaded. Its
+  # run is a Claim, posted as its own comment for the counter. A red review
+  # never turns the job red; the closure job is red on what it left open. Its
+  # model calls are headless, on the Claude Code its recordings were made on.
+  review:
+    needs: mutation
+    runs-on: ubuntu-latest
+    # It writes the review's Finding records to the scoreboard branch.
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      # The whole history of every branch, so the Diff and the Suppression list are
+      # read at the merge base with the branch the commit merges into.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      # Node runs Claude Code.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.292
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      # Outside the checkout, which the review holds clean.
+      - name: Survivors
+        uses: actions/download-artifact@v4
+        with:
+          name: survivors
+          path: ${{ runner.temp }}/survivors
+
+      - name: Ticket review
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: uv run --locked --no-dev python -m payload.programs.review.ci "$GITHUB_WORKSPACE/$HARNESS_HOME" --survivors "$RUNNER_TEMP/survivors/survivors.json"
+
+      # The review report is the job's check summary, written once the review ran.
+      - name: Review report
+        if: ${{ !cancelled() }}
+        working-directory: ${{ env.HARNESS_HOME }}
+        run: |
+          if [ -f .gate-runner/review-report.md ]; then
+            cat .gate-runner/review-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Every Finding and script-fed hit the review left, for the closure job.
+      - name: Dispositions
+        uses: actions/upload-artifact@v4
+        with:
+          name: dispositions
+          path: ${{ env.HARNESS_HOME }}/.gate-runner/dispositions.json
+          if-no-files-found: error
+
+  # The review's closure (HAR-GATE-CLOSURE): red until every Finding and every
+  # script-fed hit the review left has a Disposition. It writes the
+  # Dispositions, each against the Rules the trust ledger homes in its file or
+  # the Slices its Fill serves, into the commit's comment above the folded
+  # Evidence report.
+  closure:
+    needs: review
+    runs-on: ubuntu-latest
+    steps:
+      # The whole history of every branch, so the Suppression list is read at the
+      # merge base with the branch the commit merges into.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      - name: Dispositions
+        uses: actions/download-artifact@v4
+        with:
+          name: dispositions
+          path: ${{ env.HARNESS_HOME }}/.gate-runner
+
+      - name: Review closure
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --locked --no-dev python -m payload.programs.runner.closure "$GITHUB_WORKSPACE/$HARNESS_HOME"
+
+      # The closure report is the job's check summary, red or green.
+      - name: Closure report
+        if: ${{ !cancelled() }}
+        working-directory: ${{ env.HARNESS_HOME }}
+        run: |
+          if [ -f .gate-runner/closure-report.md ]; then
+            cat .gate-runner/closure-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # The integration workflow's Slice pull request trigger (ADR-0022, ADR-0073):
+  # the real adapters' Contract halves, once the review is closed. A called
+  # workflow holds no more than its call grants, and its Scoreboard job, which
+  # runs on main alone, asks to write the scoreboard branch.
+  integration:
+    needs: closure
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: read
+    uses: ./.github/workflows/harness-integration.yml

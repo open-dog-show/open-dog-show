@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/wire-mapping.schema.json",
+  "title": "The Wire mapping: what the HTTP inbound adapter adds to what the Code model exposes (ADR-0024, ADR-0033, ADR-0064)",
+  "description": "One hand-written file per inbound adapter, `wire-mapping/http.yml` at the context's home, written or edited only in the Translation PR. It adds only the verb, the path and a status code per rejection; every body, constraint, rejection and event shape comes from the Code model. The generator emits the Fetch-standard handlers and the OpenAPI declaration from the two. Its entries are keyed by element name, the models' only identity; that each names an exposed element is HAR-GATE-MODEL's, and that each exposed element has one, with a status for every rejection it may return, the generator's. A message inbound adapter's channels join with the first event a context publishes or consumes.",
+  "$defs": {
+    "http": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statuses", "commands", "read_models"],
+      "properties": {
+        "statuses": { "$ref": "#/$defs/statuses" },
+        "commands": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/command" }
+        },
+        "read_models": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/readModel" }
+        }
+      }
+    },
+    "statuses": {
+      "description": "The status of each outcome every exposed element shares: the Input gate's validation rejection, its not-authorised rejection, and a save that lost a race (ADR-0064).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invalid input", "not authorised", "conflict"],
+      "properties": {
+        "invalid input": { "$ref": "#/$defs/status" },
+        "not authorised": { "$ref": "#/$defs/status" },
+        "conflict": { "$ref": "#/$defs/status" }
+      }
+    },
+    "command": {
+      "description": "An exposed command's route; `rejections` gives the status of each rejection it may return, its lifecycle guard's included.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verb", "path"],
+      "properties": {
+        "verb": { "enum": ["POST", "PUT", "PATCH", "DELETE"] },
+        "path": { "$ref": "#/$defs/path" },
+        "rejections": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/status" }
+        }
+      }
+    },
+    "readModel": {
+      "description": "An exposed read model's route, always a GET.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" }
+      }
+    },
+    "path": {
+      "description": "The route's path template: literal kebab-case segments and `{field}` parameters, each naming a field of the element's Input record.",
+      "type": "string",
+      "pattern": "^(/([a-z0-9]+(-[a-z0-9]+)*|\\{[a-z][A-Za-z0-9]*\\}))+$"
+    },
+    "status": {
+      "description": "A refusal is the caller's to correct, so its status is a client error.",
+      "type": "integer",
+      "minimum": 400,
+      "maximum": 499
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pslits/ddd-clean-architecture-harness/harness/payload/schemas/review-answers.schema.json",
+  "title": "The Ticket review's model answers: each Review class's Findings and the Verifier's verdict (ADR-0030)",
+  "description": "What a reviewer or a Verifier answers, each one JSON object. A Finding is then held to the prompt's inputs: its line to the Diff, its row to the rows offered, a quote to the rule's own words, a disposition to its hit's named ones.",
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "path": { "type": "string", "minLength": 1 },
+    "line": { "type": "integer", "minimum": 1 },
+    "compliance": {
+      "description": "Each line of the Diff that breaks a quoted rule; none is a valid answer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["findings"],
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["row", "file", "line", "quote", "claim"],
+            "properties": {
+              "row": { "$ref": "#/$defs/text" },
+              "file": { "$ref": "#/$defs/path" },
+              "line": { "$ref": "#/$defs/line" },
+              "quote": { "$ref": "#/$defs/text" },
+              "claim": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    },
+    "defect": {
+      "description": "Each definite defect, with the input or interleaving from the Diff that shows it; none is a valid answer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["findings"],
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["row", "file", "line", "claim", "proof"],
+            "properties": {
+              "row": { "$ref": "#/$defs/text" },
+              "file": { "$ref": "#/$defs/path" },
+              "line": { "$ref": "#/$defs/line" },
+              "claim": { "$ref": "#/$defs/text" },
+              "proof": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    },
+    "disposition": {
+      "description": "One named disposition per candidate, by its number, with the evidence for it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dispositions"],
+      "properties": {
+        "dispositions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["candidate", "disposition", "reason"],
+            "properties": {
+              "candidate": { "type": "integer", "minimum": 1 },
+              "disposition": { "$ref": "#/$defs/text" },
+              "reason": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    },
+    "verdict": {
+      "description": "Proved or disproved, naming the proof; unproven when neither can be shown from what the prompt holds.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "proof"],
+      "properties": {
+        "verdict": { "enum": ["proved", "disproved", "unproven"] },
+        "proof": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

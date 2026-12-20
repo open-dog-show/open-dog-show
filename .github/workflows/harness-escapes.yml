@@ -1,0 +1,106 @@
+# The Payload's Escape workflow (ADR-0034), a locked file: a target never
+# edits it, and what it does differently goes in its config (ADR-0049).
+#
+# Three of the five Escape sources run here, each when GitHub sees what it
+# reads (HAR-SELF-01). A merged pull request that repairs a red Journey on
+# main is an Escape of each ticket merged in the thirty days before it whose
+# Fill files it touches. Each Copilot thread opened on a merged pull request
+# after its Ticket review closed, and within thirty days of the merge, goes
+# to the Verifier as a Candidate, and the one it proves is an Escape
+# (HAR-SELF-02). An issue labelled `escape` is an Escape of each ticket of
+# the merged pull request it names. The Spec review's and the Feature
+# review's sources run in the issue-closed workflow.
+name: harness-escapes
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  pull_request_review:
+    types: [submitted]
+  issues:
+    types: [labeled]
+
+# The programs read the tracker and write Escape records to the scoreboard
+# branch, the only branch they write.
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+# What a target does differently is set in its repository variables, never in
+# this file (ADR-0049, ADR-0071), as the push workflow reads them.
+env:
+  HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
+  HARNESS_PROJECT: ${{ vars.HARNESS_PROJECT || 'harness' }}
+
+jobs:
+  # A merged pull request's repair and its Copilot threads.
+  merged:
+    if: ${{ github.event_name != 'issues' && github.event.pull_request.merged_at }}
+    runs-on: ubuntu-latest
+    steps:
+      # Main with its history: each merge's diff is read against main's line
+      # before it.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      # Node runs Claude Code, the Verifier's runtime.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.292
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      # The pull request's number reaches the program through the environment,
+      # never spliced into the command.
+      - name: Repair
+        if: ${{ github.event_name == 'pull_request' }}
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: uv run --locked --no-dev python -m payload.programs.escapes.program repaired "$GITHUB_WORKSPACE/$HARNESS_HOME" "$PULL"
+
+      - name: Copilot threads
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: uv run --locked --no-dev python -m payload.programs.escapes.program threads "$GITHUB_WORKSPACE/$HARNESS_HOME" "$PULL"
+
+  labelled:
+    if: ${{ github.event_name == 'issues' && github.event.label.name == 'escape' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: '0.12.21'
+
+      - name: Install the Payload's pinned Python
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        run: uv sync --locked --no-dev
+
+      - name: Escape label
+        working-directory: ${{ env.HARNESS_PROJECT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: uv run --locked --no-dev python -m payload.programs.escapes.program labelled "$GITHUB_WORKSPACE/$HARNESS_HOME" "$ISSUE"

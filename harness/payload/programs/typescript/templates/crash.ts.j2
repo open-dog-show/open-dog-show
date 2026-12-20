@@ -1,0 +1,49 @@
+{{ generated_note }}
+
+import { RegionUnfilled } from "./region-unfilled.js";
+
+/** The harness's crash marker: the crash script finds every crash by it (ADR-0022). */
+export const CRASH_MARKER = {{ marker | ts }};
+
+/** A crash whose marker line is already logged: a wrapper around it rethrows it as it is. */
+export class Crash extends Error {
+  readonly where: string;
+
+  constructor(where: string, cause: unknown) {
+    super(`${where}: ${described(cause)}`, { cause });
+    this.name = "Crash";
+    this.where = where;
+  }
+}
+
+/** Runs a Filled region or a generated guard; an escaping exception logs the marker once. */
+export function guarded<T>(where: string, run: () => T): T {
+  try {
+    return run();
+  } catch (error) {
+    throw escaped(where, error);
+  }
+}
+
+/** What to rethrow for an exception escaping `where`: logged once as a crash, unless it is none. */
+export function escaped(where: string, error: unknown): unknown {
+  // A Fill still at its scaffold is not implemented, never a crash.
+  if (error instanceof RegionUnfilled || error instanceof Crash) {
+    return error;
+  }
+  return crashed(where, error);
+}
+
+/** A generated assertion failed: the model or a Fill file is wrong, never the user. */
+export function assertionFailed(where: string, message: string): never {
+  throw crashed(where, new Error(message));
+}
+
+function crashed(where: string, cause: unknown): Crash {
+  console.error(`${CRASH_MARKER} ${JSON.stringify({ where, error: described(cause) })}`);
+  return new Crash(where, cause);
+}
+
+function described(cause: unknown): string {
+  return cause instanceof Error ? cause.message : String(cause);
+}

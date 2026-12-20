@@ -1,0 +1,11 @@
+{{ generated_note }}
+
+/** The primitives a value type brands; a branded primitive is already immutable. */
+type Primitive = string | number | boolean | bigint | symbol | null | undefined;
+
+/** A value no Fill can change: every member readonly, all the way down (ADR-0046). */
+export type DeepReadonly<T> = T extends Primitive
+  ? T
+  : T extends readonly (infer E)[]
+    ? readonly DeepReadonly<E>[]
+    : { readonly [K in keyof T]: DeepReadonly<T[K]> };

@@ -1,0 +1,66 @@
+slice: Register room
+stories:
+  - As a facilities manager, I want to register a room of my building by its name and the people it seats, so that it can be booked.
+rules:
+  - name: A room is registered under the name given
+    category: happy path
+    statement: Registering a room records a new room in the facilities manager's building, with the name and the capacity given.
+    scenarios:
+      - title: The one where the Garden Room is registered
+        given:
+          - the next ids are: [room-1]
+        when:
+          command: Register room
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            name: Garden Room
+            capacity: "12"
+        then:
+          events:
+            - event: Room registered
+              data:
+                roomId: room-1
+                buildingId: building-1
+                name: Garden Room
+                capacity: "12"
+  - name: A room's name is not blank
+    category: validation
+    statement: A room is registered only under a name with more in it than spaces.
+    scenarios:
+      - title: The one where the name is only spaces
+        when:
+          command: Register room
+          actor:
+            name: Facilities manager
+            data:
+              staffMemberId: manager-1
+              buildingId: building-1
+          data:
+            name: "   "
+            capacity: "12"
+        then:
+          rejected:
+            reason: Invalid input
+            data:
+              name: must not be blank
+  - name: Only a facilities manager registers a room
+    category: validation
+    statement: A room is registered only by a facilities manager.
+    scenarios:
+      - title: The one where a booker registers the Garden Room
+        when:
+          command: Register room
+          actor:
+            name: Booker
+            data:
+              staffMemberId: booker-1
+          data:
+            name: Garden Room
+            capacity: "12"
+        then:
+          rejected:
+            reason: Not authorised

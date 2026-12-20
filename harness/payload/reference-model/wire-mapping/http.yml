@@ -1,0 +1,34 @@
+statuses:
+  invalid input: 422
+  not authorised: 403
+  conflict: 409
+commands:
+  Add seat:
+    verb: POST
+    path: /rooms/{roomId}/seats
+    rejections:
+      Position taken: 409
+      Room not bookable: 409
+  Book room:
+    verb: POST
+    path: /bookings
+    rejections:
+      No such room: 404
+      Room already booked: 409
+  Change capacity:
+    verb: PUT
+    path: /rooms/{roomId}/capacity
+    rejections:
+      Capacity unchanged: 409
+      Room not bookable: 409
+  Register room:
+    verb: POST
+    path: /rooms
+  Withdraw room:
+    verb: POST
+    path: /rooms/{roomId}/withdrawal
+    rejections:
+      Room not bookable: 409
+read_models:
+  Room bookings:
+    path: /room-bookings

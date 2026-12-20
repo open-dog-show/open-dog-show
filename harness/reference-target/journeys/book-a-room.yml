@@ -1,0 +1,42 @@
+# The reference target's one journey (ADR-0022, ADR-0026), written as the Journeys
+# ticket accepts one: a facilities manager registers a room, a booker books it
+# for a day, and the manager finds the booking among the room bookings. Its
+# Journey test, tests/journeys/book-a-room.journey.test.ts, is hand-written
+# against it until the generator emits Journey tests.
+journey: Book a room
+contexts: [Room booking]
+features: [Room booking]
+steps:
+  - when:
+      context: Room booking
+      command: Register room
+      actor:
+        name: Facilities manager
+        data: {staffMemberId: manager-1, buildingId: building-1}
+      data: {name: Garden Room, capacity: "12"}
+    then:
+      event: Room registered
+      data: {buildingId: building-1, name: Garden Room, capacity: "12"}
+    captures:
+      room: roomId
+  - when:
+      context: Room booking
+      command: Book room
+      actor:
+        name: Booker
+        data: {staffMemberId: booker-1}
+      data: {roomId: "${room}", day: "2026-10-05"}
+    then:
+      event: Room booked
+      data: {roomId: "${room}", day: "2026-10-05", bookedBy: booker-1}
+    captures:
+      booking: bookingId
+  - when:
+      context: Room booking
+      read_model: Room bookings
+      actor:
+        name: Facilities manager
+        data: {staffMemberId: manager-1, buildingId: building-1}
+    then:
+      rows:
+        - {bookingId: "${booking}", roomId: "${room}", day: "2026-10-05"}
