@@ -1,7 +1,11 @@
 {
   "attempts": [
     {
-      "failures": 6,
+      "failures": 1,
+      "identity": "HAR-GATE-EVFIELDS field-malformed .gate-runner/evidence-fields.md"
+    },
+    {
+      "failures": 5,
       "identity": "HAR-GATE-EVFIELDS field-missing .gate-runner/evidence-fields.md"
     }
   ],
@@ -31,7 +35,9 @@
   "pull_request": 245,
   "scenario_tests": "unknown",
   "slices": [],
-  "stops": {},
+  "stops": {
+    "cap-reached": 1
+  },
   "ticket": 239,
   "tip": "c28489fcaaac2f4d8398c073a0239209591ba7cd",
   "trust_ledger": []

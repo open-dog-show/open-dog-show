@@ -1,7 +1,11 @@
 {
   "attempts": [
     {
-      "failures": 6,
+      "failures": 1,
+      "identity": "HAR-GATE-EVFIELDS field-malformed .gate-runner/evidence-fields.md"
+    },
+    {
+      "failures": 5,
       "identity": "HAR-GATE-EVFIELDS field-missing .gate-runner/evidence-fields.md"
     }
   ],
