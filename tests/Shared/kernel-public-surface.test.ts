@@ -82,7 +82,7 @@ describe('kernel public surface — envelope-event retirement (issue #176)', () 
 /**
  * Contract test for the T2 kernel reshape (ADR-0026/0027, issue #186).
  *
- * `ShowId`/`DogId` were plop-generator scaffolding that never belonged in the
+ * `ShowId`/`DogId` were context-generator scaffolding that never belonged in the
  * kernel; the `OutboxWriter` interface is retired in favour of a single
  * `PgOutboxWriter` implementation; the in-memory fakes leave the barrel so
  * tests import them by deep path instead. `OutboxAppender` — the port

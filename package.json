@@ -9,9 +9,6 @@
     "scripts": {
         "lint": "eslint . && prettier --check .",
         "format": "prettier --write .",
-        "new:context": "plop context",
-        "new:aggregate": "plop aggregate",
-        "regen:sample": "node --experimental-strip-types scripts/regen-sample.ts",
         "notice-check": "node --experimental-strip-types scripts/check-notice.ts",
         "test": "vitest run",
         "test:integration": "vitest run --config vitest.integration.config.ts",
@@ -34,7 +31,6 @@
         "husky": "^9.1.7",
         "lint-staged": "^17.4.1",
         "pg": "^8.22.0",
-        "plop": "^4.0.5",
         "prettier": "^3.4.2",
         "testcontainers": "^10.27.0",
         "typescript": "^5.7.3",

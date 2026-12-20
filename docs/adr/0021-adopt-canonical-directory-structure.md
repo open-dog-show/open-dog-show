@@ -27,6 +27,10 @@ status: accepted
 >   context map: any layer may import Rulesets, and only `infrastructure/` may import Identity & Access. See
 >   [ADR-0028](0028-cross-context-imports-via-index-along-context-map.md).
 
+> **Amended 2026-12-20 (#239):** the Plop generator named in the consequences and migration
+> below is retired. [ADR-0025](0025-reference-sample-context-is-generator-output.md) is superseded
+> by the harness v2 generator.
+
 ## Decision
 
 Full adoption of the context-first, four-layer layout from the canonical

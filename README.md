@@ -28,7 +28,7 @@ Domain-model spec complete. Foundation build phase complete.
 | T4  | `withTransaction`, RLS scaffold, and sample bounded context (`entry`/`show`) | ✅ merged |
 | T5  | Transactional outbox and polling dispatcher (`@ods/kernel`)                  | ✅ merged |
 | T6  | Boundary-lint enforcement — ESLint layer and context-zone rules              | ✅ merged |
-| T7  | Context generator — `pnpm new:context <name>` (Plop)                         | ✅ merged |
+| T7  | Context generator (retired by #239: the harness v2 generator replaces it)    | ✅ merged |
 
 ### Rulesets context (issue #14)
 

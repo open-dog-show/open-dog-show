@@ -17,8 +17,9 @@
  * cross-context ban prevents importing them from IAM directly.
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { ESLint } from 'eslint';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,14 +49,18 @@ const infraPath = 'src/sample/infrastructure/check.ts';
 const applicationPath = 'src/sample/application/check.ts';
 const interfacesPath = 'src/sample/interfaces/check.ts';
 
+// A "must be blocked" probe needs a real import target, or the resolver finds
+// no file and the rule has nothing to classify. Rulesets has a real
+// infrastructure file, so the blocked layer probes start in rulesets.
+const rulesetsDomainPath = 'src/rulesets/domain/check.ts';
+const rulesetsInterfacesPath = 'src/rulesets/interfaces/check.ts';
+const rulesetsInfrastructureImport = `import { BundledRulesetLayerEditionRepository } from '../infrastructure/persistence/bundled/index.js';\n`;
+
 // ── Cross-layer violations ─────────────────────────────────────────────────
 
 describe('cross-layer boundary enforcement', () => {
     it('blocks domain layer from importing infrastructure', async () => {
-        const violations = await lint(
-            `import { entriesTable } from '../infrastructure/persistence/postgres/schema.js';\n`,
-            domainPath,
-        );
+        const violations = await lint(rulesetsInfrastructureImport, rulesetsDomainPath);
         expect(violations.length, 'expected a boundaries/dependencies error').toBeGreaterThan(0);
     });
 
@@ -226,9 +231,23 @@ describe('ADR-0028: iam barrel — blocked for interfaces', () => {
 });
 
 describe('ADR-0028: cross-context index import (not rulesets/iam)', () => {
+    // Every context in src/ today is rulesets or iam, both published along the
+    // context map. The probe writes a throwaway third context's index so the
+    // import resolves to a real file, and removes it afterwards.
+    const probeDir = resolve(rootDir, 'src/boundary-probe');
+
+    beforeAll(() => {
+        mkdirSync(probeDir, { recursive: true });
+        writeFileSync(resolve(probeDir, 'index.ts'), 'export type ProbeId = string;\n');
+    });
+
+    afterAll(() => {
+        rmSync(probeDir, { recursive: true, force: true });
+    });
+
     it("blocks any context from importing another context's index", async () => {
         const violations = await lint(
-            `import type { RulesetId } from '../../sample/index.js';\n`,
+            `import type { ProbeId } from '../../boundary-probe/index.js';\n`,
             'src/rulesets/domain/check.ts',
         );
         expect(
@@ -242,10 +261,7 @@ describe('ADR-0028: cross-context index import (not rulesets/iam)', () => {
 
 describe('interfaces layer boundary enforcement', () => {
     it('blocks interfaces from importing infrastructure', async () => {
-        const violations = await lint(
-            `import { entriesTable } from '../infrastructure/persistence/postgres/schema.js';\n`,
-            interfacesPath,
-        );
+        const violations = await lint(rulesetsInfrastructureImport, rulesetsInterfacesPath);
         expect(
             violations.length,
             'interfaces → infrastructure must be blocked (ADR-0021: interfaces never imports infrastructure)',
