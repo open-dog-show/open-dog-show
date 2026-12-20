@@ -20,7 +20,7 @@ status: accepted
 > **Amended by [ADR-0022](0022-adopt-implementation-patterns-harness-as-leading-standard.md):**
 > the event-envelope code examples below (generic `DomainEvent<TPayload>` + `createDomainEvent`
 > factory) are superseded by the harness's class-per-event-type domain-event shape — see
-> [implementation-patterns/typescript.md](../../.github/skills/implementation-patterns/typescript.md).
+> v1's `implementation-patterns/typescript.md` (retired at the harness v2 cut-over; see the [implementation-patterns skill](../../.claude/skills/implementation-patterns/SKILL.md)).
 > The `UnitOfWork` _port_ decision itself is architecture (ADR-led) and stands.
 >
 > **Amended 2026-09-11 (#184):** the port stands, but the examples below are further superseded.

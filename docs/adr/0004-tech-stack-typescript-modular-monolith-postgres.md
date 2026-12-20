@@ -20,7 +20,7 @@ status: accepted
 
 > **Amended 2026-09-07 by [ADR-0021](0021-adopt-canonical-directory-structure.md):**
 > the source layout is now the canonical four-layer directory structure
-> (`.github/skills/placement/STRUCTURE.md`): per-context `interfaces/` delivery
+> ([`.claude/skills/placement/SKILL.md`](../../.claude/skills/placement/SKILL.md)): per-context `interfaces/` delivery
 > replaces the single composition-root model of decision 1; `apps/` is the
 > entry-point root.
 

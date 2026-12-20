@@ -82,5 +82,5 @@ Drizzle behind repository ports.
 
 ## Sources
 
-- `.github/skills/placement/STRUCTURE.md` (the harness — the canonical layout).
+- [`.claude/skills/placement/SKILL.md`](../../.claude/skills/placement/SKILL.md) (the harness — where the canonical layout is written down).
 - ADR-0004 / ADR-0006 / ADR-0019 / ADR-0020 / ADR-0014 (the reversed/refined decisions).

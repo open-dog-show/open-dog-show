@@ -11,7 +11,7 @@ status: accepted
 > discriminated-union aggregate. The first instance is `RoleGrant` (ticket
 > [#173](https://github.com/pslits/open-dog-show/issues/173)); the shape is
 > generalised in
-> [implementation-patterns/typescript.md](../../.github/skills/implementation-patterns/typescript.md)
+> v1's `implementation-patterns/typescript.md` (retired at the harness v2 cut-over; see the [implementation-patterns skill](../../.claude/skills/implementation-patterns/SKILL.md))
 > ("Correlated-field invariant" under the Aggregate root section).
 
 > **Amended 2026-09-11 (#184):** two changes.
@@ -134,5 +134,5 @@ for runtime validation").
   (`EventScope`/`TransactionScope` stay variant-VO unions; `RoleScope` is now a
   single VO with multiple factories per the ADR-0023 amendment; only the
   _aggregate_ changes).
-- [implementation-patterns/typescript.md](../../.github/skills/implementation-patterns/typescript.md)
+- v1's `implementation-patterns/typescript.md` (retired at the harness v2 cut-over; see the [implementation-patterns skill](../../.claude/skills/implementation-patterns/SKILL.md))
   (Aggregate root — "Correlated-field invariant" snippet).
