@@ -1,10 +1,6 @@
 {
   "attempts": [
     {
-      "failures": 1,
-      "identity": "HAR-GATE-EVCLAIMS untouched-changed AGENTS.md"
-    },
-    {
       "failures": 5,
       "identity": "HAR-GATE-EVFIELDS field-missing .gate-runner/evidence-fields.md"
     }
@@ -13,13 +9,8 @@
   "branch": "244-harness-v2-follow-ups",
   "claims": 6,
   "context": null,
-  "failing_claims": 6,
+  "failing_claims": 5,
   "gate_hits": [
-    {
-      "carrier": "HAR-GATE-EVCLAIMS",
-      "failures": 1,
-      "row": "HAR-GATE-EVCLAIMS"
-    },
     {
       "carrier": "HAR-GATE-EVFIELDS",
       "failures": 5,
