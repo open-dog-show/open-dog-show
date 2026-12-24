@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-24T10:26:07Z",
+  "attested": true,
+  "kind": "touchpoint",
+  "payload_version": "6db28674b8a9cfe3eaf39748810753aac54cd7ba",
+  "subject": "comment 8029701029",
+  "tickets": [
+    224,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243
+  ],
+  "touchpoint": "comment",
+  "waiting_since": null
+}
