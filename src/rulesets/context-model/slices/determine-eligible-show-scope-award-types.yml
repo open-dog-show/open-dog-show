@@ -1,0 +1,3 @@
+slice: Determine eligible show-scope Award Types
+stories:
+    - As a Judge in the main ring, once the breed and group judging has fed the show-scope Candidate Streams, I want to know which show-scope Award Types I may propose, so that I propose only an Award a qualifying Dog is present for.
