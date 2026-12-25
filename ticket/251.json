@@ -7,6 +7,8 @@
   "failing_claims": 0,
   "gate_hits": [],
   "kind": "ticket",
+  "merge_commit": "39331b177cbcf568121bb05ab0bb3ddbb9c06cff",
+  "merged_at": "2026-12-25T12:38:23Z",
   "models": {
     "implement": "claude-opus-5-5",
     "review.compliance.reviewer": "claude-sonnet-5",
