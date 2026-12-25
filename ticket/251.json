@@ -1,0 +1,27 @@
+{
+  "attempts": [],
+  "attested": true,
+  "branch": "decide/minimal-show-setup",
+  "claims": 1,
+  "context": null,
+  "failing_claims": 0,
+  "gate_hits": [],
+  "kind": "ticket",
+  "models": {
+    "implement": "claude-opus-5-5",
+    "review.compliance.reviewer": "claude-sonnet-5",
+    "review.compliance.verifier": "claude-fable-5-1",
+    "review.defect.reviewer": "claude-fable-5-1",
+    "review.defect.verifier": "claude-sonnet-5",
+    "review.disposition.reviewer": "claude-sonnet-5",
+    "review.disposition.verifier": "claude-fable-5-1"
+  },
+  "payload_version": "6aa7da0b75d36b46d0b0f8aad5b8923026ea3b8f",
+  "pull_request": 257,
+  "scenario_tests": "unknown",
+  "slices": [],
+  "stops": {},
+  "ticket": 251,
+  "tip": "36391ced9ce79943352718cbfb764cfca91c6eff",
+  "trust_ledger": []
+}
