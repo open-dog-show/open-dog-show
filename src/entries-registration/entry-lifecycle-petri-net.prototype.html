@@ -211,6 +211,19 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
             <h2>Policies the starting position leaves open</h2>
             <div class="card" id="policies"></div>
 
+            <h2>The net under the start-time rule</h2>
+            <div class="card">
+                <p class="mute">
+                    Places are circles, transitions are bars, a dot is a token. A solid arc moves a
+                    token; a dashed arc is a test arc: the token must be there and stays. Hollow
+                    bars are timed (the clock fires them); the filled bar <em>lapse</em> is immediate.
+                    <em>No attempt out</em> holds one token: <em>pay</em> takes it, handling the
+                    provider's decline gives it back, and <em>pick up</em> and <em>lapse</em> need it.
+                </p>
+                <div id="net-svg"></div>
+                <p id="net-note" style="margin-top: 6px"></p>
+            </div>
+
             <h2>Current marking</h2>
             <div class="places" id="places"></div>
             <p id="verdict" style="margin-top: 8px"></p>
@@ -266,6 +279,10 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
                     },
                     judgeByCollection: {
                         label: 'A payment counts from the moment the provider collected it, not from when Entries & Registration handles EntryPaid (the clock cannot act on an Entry already paid)',
+                        def: false,
+                    },
+                    judgeByStart: {
+                        label: 'A payment started inside its Payment Window confirms the Entry whenever it succeeds; while it is unanswered there is no pick-up, and the Entry lapses only once the provider has declined it',
                         def: false,
                     },
                     attemptExpiresWithWindow: {
@@ -425,7 +442,8 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
                                 (s.entry === 'pending' &&
                                     s.window === 'open' &&
                                     s.windowNo === w) ||
-                                (p.judgeByCollection && /:in$/.test(m));
+                                (p.judgeByCollection && /:in$/.test(m)) ||
+                                p.judgeByStart;
                             if (s.entry === 'pending') {
                                 if (timely || p.lateSuccess) {
                                     n.entry = 'confirmed';
@@ -458,12 +476,25 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
                                     .map(num),
                             );
                         },
-                        fire: function (s, w) {
+                        fire: function (s, w, p) {
                             var m = 'failed:' + w;
                             if (s.onItsWay.indexOf(m) < 0) return null;
                             var n = clone(s);
                             n.onItsWay = without(n.onItsWay, m);
-                            return { state: n, notes: [] };
+                            var notes = [];
+                            if (
+                                p.judgeByStart &&
+                                n.entry === 'pending' &&
+                                n.window === 'expired' &&
+                                n.show === 'closed' &&
+                                n.atProvider.length === 0 &&
+                                n.onItsWay.length === 0
+                            ) {
+                                n.entry = 'lapsed';
+                                n.window = 'none';
+                                notes.push('lapsed-on-decline-after-close');
+                            }
+                            return { state: n, notes: notes };
                         },
                     },
                     {
@@ -496,6 +527,9 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
                             }
                             if (s.show === 'open') {
                                 n.window = 'expired';
+                            } else if (p.judgeByStart && (s.atProvider.length > 0 || s.onItsWay.length > 0)) {
+                                n.window = 'expired';
+                                notes.push('lapse-waits-for-attempt');
                             } else {
                                 n.entry = 'lapsed';
                                 n.window = 'none';
@@ -520,6 +554,7 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
                             )
                                 return null;
                             if (s.windowNo >= MAX_WINDOWS) return null;
+                            if (p.judgeByStart && (s.atProvider.length > 0 || s.onItsWay.length > 0)) return null;
                             if (
                                 p.oneAttemptAtATime &&
                                 (s.atProvider.length > 0 || s.onItsWay.length > 0)
@@ -541,12 +576,19 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
                         args: function () {
                             return [null];
                         },
-                        fire: function (s) {
+                        fire: function (s, _a, p) {
                             if (s.show !== 'open') return null;
                             var n = clone(s);
                             n.show = 'closed';
                             var notes = [];
-                            if (s.entry === 'pending' && s.window === 'expired') {
+                            if (
+                                s.entry === 'pending' &&
+                                s.window === 'expired' &&
+                                p.judgeByStart &&
+                                (s.atProvider.length > 0 || s.onItsWay.length > 0)
+                            ) {
+                                notes.push('lapse-waits-for-attempt');
+                            } else if (s.entry === 'pending' && s.window === 'expired') {
                                 n.entry = 'lapsed';
                                 n.window = 'none';
                                 notes.push('lapsed-at-close');
@@ -611,6 +653,10 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
                         'A payment was collected for an Entry that had already lapsed.',
                     'expired-mid-payment':
                         'The window ended while its payment was still at the provider.',
+                    'lapse-waits-for-attempt':
+                        'The Entry would lapse, but an attempt started in its window is still unanswered; the lapse waits for the provider.',
+                    'lapsed-on-decline-after-close':
+                        'After close, the last outstanding attempt came back declined; the Entry lapsed.',
                     'attempt-voided':
                         'The window ended with a payment still at the provider; the attempt expired with it and comes back declined.',
                     'pickup-with-attempt-out':
@@ -1039,6 +1085,7 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
 
             function render() {
                 document.getElementById('places').innerHTML = places();
+                renderNet();
                 var en = EntryNet.enabled(state, policies);
                 var v = '';
                 if (en.length === 0)
@@ -1252,6 +1299,150 @@ Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256)
                 document.getElementById('analysis').innerHTML = h;
             }
 
+            // ---- The net in Petri-net notation (drawn for the start-time rule). ----------
+            var NET_P = {
+                open: { x: 150, y: 60, l: 'Entries open' },
+                closed: { x: 450, y: 60, l: 'Entries closed' },
+                notEntered: { x: 60, y: 240, l: 'Not entered' },
+                running: { x: 290, y: 240, l: 'Window running' },
+                waiting: { x: 560, y: 240, l: 'Waiting' },
+                lapsed: { x: 900, y: 240, l: 'Lapsed' },
+                idle: { x: 450, y: 390, l: 'No attempt out', side: 'right' },
+                atProvider: { x: 290, y: 520, l: 'Attempt at provider', side: 'left' },
+                paidOnWay: { x: 620, y: 520, l: 'EntryPaid on its way' },
+                failedOnWay: { x: 120, y: 640, l: 'PaymentFailed on its way' },
+                money: { x: 620, y: 650, l: 'Money collected' },
+                confirmed: { x: 900, y: 430, l: 'Confirmed' },
+            };
+            var NET_T = {
+                close: { x: 300, y: 60, kind: 'timed', l: 'closing moment' },
+                submit: { x: 170, y: 240, l: 'submit' },
+                pickUp: { x: 425, y: 170, l: 'pick up' },
+                windowEnds: { x: 425, y: 310, kind: 'timed', l: 'window ends', below: true },
+                lapse: { x: 730, y: 240, kind: 'imm', l: 'lapse' },
+                pay: { x: 290, y: 390, l: 'pay' },
+                collect: { x: 450, y: 520, l: 'provider collects' },
+                decline: { x: 290, y: 640, l: 'provider declines', below: true },
+                handleFail: { x: 120, y: 500, l: 'handle PaymentFailed' },
+                confirmRun: { x: 780, y: 520, l: 'confirm' },
+                confirmWait: { x: 780, y: 330, l: 'confirm' },
+            };
+            // [from, to, kind]; kind 'test' = test arc (token must be there and stays).
+            var NET_A = [
+                ['open', 'submit', 'test'], ['notEntered', 'submit'], ['submit', 'running'],
+                ['open', 'close'], ['close', 'closed'],
+                ['running', 'windowEnds'], ['windowEnds', 'waiting'],
+                ['waiting', 'pickUp'], ['pickUp', 'running'], ['idle', 'pickUp', 'test'], ['open', 'pickUp', 'test'],
+                ['waiting', 'lapse'], ['idle', 'lapse'], ['closed', 'lapse', 'test'], ['lapse', 'lapsed'],
+                ['running', 'pay', 'test'], ['idle', 'pay'], ['pay', 'atProvider'],
+                ['atProvider', 'collect'], ['collect', 'paidOnWay'], ['collect', 'money'],
+                ['atProvider', 'decline'], ['decline', 'failedOnWay'],
+                ['failedOnWay', 'handleFail'], ['handleFail', 'idle'],
+                ['paidOnWay', 'confirmRun'], ['running', 'confirmRun'], ['confirmRun', 'confirmed'],
+                ['paidOnWay', 'confirmWait'], ['waiting', 'confirmWait'], ['confirmWait', 'confirmed'],
+            ];
+
+            function netMarking(s) {
+                var out = s.atProvider.length + s.onItsWay.length;
+                var live = s.entry === 'none' || s.entry === 'pending';
+                return {
+                    open: s.show === 'open' ? 1 : 0,
+                    closed: s.show === 'closed' ? 1 : 0,
+                    notEntered: s.entry === 'none' ? 1 : 0,
+                    running: s.entry === 'pending' && s.window === 'open' ? 1 : 0,
+                    waiting: s.entry === 'pending' && s.window === 'expired' ? 1 : 0,
+                    lapsed: s.entry === 'lapsed' ? 1 : 0,
+                    confirmed: s.entry === 'confirmed' ? 1 : 0,
+                    idle: live && out === 0 ? 1 : 0,
+                    atProvider: s.atProvider.length,
+                    paidOnWay: s.onItsWay.filter(function (m) { return m.indexOf('paid:') === 0; }).length,
+                    failedOnWay: s.onItsWay.filter(function (m) { return m.indexOf('failed:') === 0; }).length,
+                    money: s.collected,
+                };
+            }
+
+            // Which drawn transition each enabled move of the module is.
+            function netTransitionOf(e, s) {
+                var map = { submit: 'submit', pay: 'pay', providerOk: 'collect', providerFail: 'decline',
+                    handleFailed: 'handleFail', expire: 'windowEnds', pickUp: 'pickUp', close: 'close' };
+                if (e.id === 'handlePaid') return s.window === 'open' ? 'confirmRun' : 'confirmWait';
+                return map[e.id];
+            }
+
+            function netNode(name) {
+                return NET_P[name]
+                    ? { x: NET_P[name].x, y: NET_P[name].y, place: true }
+                    : { x: NET_T[name].x, y: NET_T[name].y, place: false, kind: NET_T[name].kind };
+            }
+            function clip(n, dx, dy) {
+                var len = Math.sqrt(dx * dx + dy * dy) || 1;
+                if (n.place) return { x: n.x + (dx / len) * 24, y: n.y + (dy / len) * 24 };
+                var hw = n.kind === 'timed' ? 9 : 5;
+                var hh = 22;
+                var t = Math.min(hw / Math.abs(dx || 1e-9), hh / Math.abs(dy || 1e-9));
+                return { x: n.x + dx * t, y: n.y + dy * t };
+            }
+
+            function renderNet() {
+                var el = document.getElementById('net-svg');
+                if (!el) return;
+                var m = netMarking(state);
+                var live = {};
+                EntryNet.enabled(state, policies).forEach(function (e) {
+                    var t = netTransitionOf(e, state);
+                    if (t && !live[t]) live[t] = e;
+                });
+                var h = '<svg viewBox="0 0 1000 700" width="100%" role="img" aria-label="Entry lifecycle Petri net" style="max-width:1000px;font-family:inherit">';
+                h += '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2330"/></marker></defs>';
+                NET_A.forEach(function (a) {
+                    var f = netNode(a[0]);
+                    var t = netNode(a[1]);
+                    var p1 = clip(f, t.x - f.x, t.y - f.y);
+                    var p2 = clip(t, f.x - t.x, f.y - t.y);
+                    var test = a[2] === 'test';
+                    h += '<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + p2.x + '" y2="' + p2.y + '" stroke="' + (test ? '#8a93a6' : '#1d2330') + '" stroke-width="1.4"' + (test ? ' stroke-dasharray="5 4"' : ' marker-end="url(#arr)"') + '/>';
+                });
+                Object.keys(NET_P).forEach(function (k) {
+                    var p = NET_P[k];
+                    var n = m[k] || 0;
+                    h += '<circle cx="' + p.x + '" cy="' + p.y + '" r="24" fill="#fff" stroke="' + (n ? '#2f5bd3' : '#1d2330') + '" stroke-width="' + (n ? 2.5 : 1.4) + '"/>';
+                    if (n === 1) h += '<circle cx="' + p.x + '" cy="' + p.y + '" r="6" fill="#1d2330"/>';
+                    else if (n > 1) h += '<text x="' + p.x + '" y="' + (p.y + 6) + '" text-anchor="middle" font-size="17" font-weight="700">' + n + '</text>';
+                    if (p.side === 'left') h += '<text x="' + (p.x - 32) + '" y="' + (p.y + 5) + '" text-anchor="end" font-size="13" fill="#1d2330">' + p.l + '</text>';
+                    else if (p.side === 'right') h += '<text x="' + (p.x + 32) + '" y="' + (p.y + 5) + '" text-anchor="start" font-size="13" fill="#1d2330">' + p.l + '</text>';
+                    else h += '<text x="' + p.x + '" y="' + (p.y + 42) + '" text-anchor="middle" font-size="13" fill="#1d2330">' + p.l + '</text>';
+                });
+                Object.keys(NET_T).forEach(function (k) {
+                    var t = NET_T[k];
+                    var on = !!live[k];
+                    var w = t.kind === 'timed' ? 18 : 10;
+                    var fill = t.kind === 'timed' ? '#fff' : on ? '#2f5bd3' : '#1d2330';
+                    var click = on ? ' style="cursor:pointer" onclick="netFire(&quot;' + k + '&quot;)"' : '';
+                    h += '<g' + click + '>';
+                    if (on) h += '<rect x="' + (t.x - 30) + '" y="' + (t.y - 30) + '" width="60" height="60" fill="transparent"/>';
+                    h += '<rect x="' + (t.x - w / 2) + '" y="' + (t.y - 22) + '" width="' + w + '" height="44" fill="' + fill + '" stroke="' + (on ? '#2f5bd3' : '#1d2330') + '" stroke-width="' + (on ? 3 : 1.4) + '"/>';
+                    h += '<text x="' + t.x + '" y="' + (t.below ? t.y + 40 : t.y - 28) + '" text-anchor="middle" font-size="12" fill="' + (on ? '#2f5bd3' : '#5d6678') + '" font-style="italic">' + t.l + '</text></g>';
+                });
+                h += '</svg>';
+                el.innerHTML = h;
+                document.getElementById('net-note').innerHTML = policies.judgeByStart
+                    ? 'Blue bars are enabled: click one to fire it. <em>Lapse</em> is immediate and fires inside <em>window ends</em>, <em>closing moment</em> or <em>handle PaymentFailed</em> as soon as it can.'
+                    : '<span class="flag">The drawing is the net under the start-time rule, but that switch is off: free play follows other guards.</span> <button onclick="useStartRule()">Use the start-time rule</button>';
+            }
+            function netFire(k) {
+                var e = EntryNet.enabled(state, policies).filter(function (x) {
+                    return netTransitionOf(x, state) === k;
+                })[0];
+                if (e) doFire(e.id, e.arg);
+            }
+            function useStartRule() {
+                policies = EntryNet.defaultPolicies();
+                policies.judgeByStart = true;
+                renderPolicies();
+                reset();
+            }
+
+            policies.judgeByStart = true;
             renderPolicies();
             renderTabs();
             render();
