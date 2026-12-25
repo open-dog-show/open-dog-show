@@ -21,9 +21,9 @@ The domain of the open-source conformation dog-show platform, split into bounded
 Integration is via **domain events + reference-by-ID** — contexts never share mutable entities; they emit facts and reference each other by id (see ADR-0002).
 
 - **Rulesets → (all)**: **Published Language / Conformist.** Rulesets publishes the `Effective Ruleset` shapes and policy-port interfaces; every consumer conforms. It never depends on any consumer.
-- **Show Organisation → Entries & Registration**: upstream/downstream. A Show (with its resolved `Effective Ruleset`, classes, rings) must exist before entries open. Emits `ShowOpened`, `EntriesClosed`.
+- **Show Organisation → Entries & Registration**: upstream/downstream. A Show (with its pinned `Effective Ruleset` and classes) must exist before entries open; rings are needed before judging. Emits `ShowOpened`, and `EntriesClosed` when its closing moment passes — Show Organisation is its only emitter.
 - **Entries & Registration → Payments**: `Entry` requests fee collection; Payments (ACL to provider) emits `EntryPaid` / `PaymentFailed`.
-- **Entries & Registration → Judging & Results**: closed entries become the judging schedule. Emits `EntriesClosed`; Judging consumes it.
+- **Entries & Registration → Judging & Results**: on `EntriesClosed`, the closed Entries become the judging schedule, handed on as a fact of its own (named in its Design storm); Judging consumes it.
 - **Judging & Results → Catalogue & Publishing**: ring results drive results publication. Emits `ClassJudged`, `AwardGranted`; Catalogue publishes live or post-show.
 - **Entries & Registration → Catalogue & Publishing**: closed entries drive catalogue generation (ruleset-timed publication).
 - **Titles are not a context** — a `Title` is owner-asserted data on the Dog (Entries & Registration); the platform never computes or confirms Titles (authoritative confirmation is external, NCO/FCI).
