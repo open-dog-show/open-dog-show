@@ -1,0 +1,1260 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 the OpenDogShow contributors
+SPDX-License-Identifier: AGPL-3.0-only
+
+PROTOTYPE, throwaway. Lives only on branch prototype/entry-lifecycle-petri-net, never merged.
+Answers: Model the Entry submission lifecycle as a Petri net (open-dog-show#256).
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Entry Lifecycle Net</title>
+        <style>
+            :root {
+                --ink: #1d2330;
+                --mute: #5d6678;
+                --line: #d9dde6;
+                --bg: #f7f8fb;
+                --card: #fff;
+                --accent: #2f5bd3;
+                --warn: #b4401f;
+                --ok: #1f7a4a;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font:
+                    15px/1.5 system-ui,
+                    -apple-system,
+                    'Segoe UI',
+                    sans-serif;
+            }
+            main {
+                max-width: 1080px;
+                margin: 0 auto;
+                padding: 24px 16px 64px;
+            }
+            h1 {
+                font-size: 24px;
+                margin: 0 0 4px;
+            }
+            h2 {
+                font-size: 17px;
+                margin: 28px 0 10px;
+            }
+            p {
+                margin: 6px 0;
+            }
+            .mute {
+                color: var(--mute);
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 14px 16px;
+            }
+            .question {
+                border-left: 4px solid var(--accent);
+            }
+            .places {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+                gap: 10px;
+            }
+            .place {
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 10px;
+                background: #fff;
+            }
+            .place .name {
+                font-size: 13px;
+                color: var(--mute);
+            }
+            .place .tok {
+                font-size: 20px;
+                letter-spacing: 3px;
+                min-height: 28px;
+            }
+            .place.on {
+                border-color: var(--accent);
+            }
+            .place.changed {
+                box-shadow: 0 0 0 3px #f3c94d;
+            }
+            .place.bad {
+                border-color: var(--warn);
+            }
+            button {
+                font: inherit;
+                border: 1px solid var(--line);
+                background: #fff;
+                border-radius: 8px;
+                padding: 7px 11px;
+                cursor: pointer;
+                margin: 3px 4px 3px 0;
+            }
+            button:hover:not(:disabled) {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+            button:disabled {
+                opacity: 0.4;
+                cursor: default;
+            }
+            button.primary {
+                background: var(--accent);
+                color: #fff;
+                border-color: var(--accent);
+            }
+            button.primary:hover {
+                color: #fff;
+            }
+            button.done {
+                background: #eef2fb;
+            }
+            .tabs {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px;
+                margin-bottom: 10px;
+            }
+            .tabs button.active {
+                background: var(--accent);
+                color: #fff;
+                border-color: var(--accent);
+            }
+            .log {
+                font-size: 13px;
+                max-height: 220px;
+                overflow: auto;
+            }
+            .log li.note {
+                color: var(--warn);
+            }
+            label {
+                display: block;
+                margin: 4px 0;
+            }
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 14px;
+            }
+            th,
+            td {
+                text-align: left;
+                border-bottom: 1px solid var(--line);
+                padding: 6px 8px;
+                vertical-align: top;
+            }
+            .yes {
+                color: var(--ok);
+                font-weight: 600;
+            }
+            .no {
+                color: var(--mute);
+            }
+            .flag {
+                color: var(--warn);
+                font-weight: 600;
+            }
+            .grid2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+            }
+            @media (max-width: 760px) {
+                .grid2 {
+                    grid-template-columns: 1fr;
+                }
+            }
+            code {
+                font-size: 13px;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Entry lifecycle as a Petri net</h1>
+            <p class="mute">
+                Prototype, throwaway. One Entry, one Show, one provider. Tokens move between places
+                when a transition fires.
+            </p>
+
+            <div class="card question">
+                <p>
+                    <strong>Question.</strong> With the starting position from
+                    <em>Decide the Entry-fee model</em> — submission opens a Payment Window; an
+                    expired window leaves the Entry waiting, still <code>Pending</code>; picking up
+                    payment re-quotes the Fee Due and opens a fresh window of the same length; at
+                    the closing moment waiting Entries lapse, an open window runs on past close, no
+                    pick-up after close — can an Entry get stuck in <code>Pending</code>, is any
+                    state unreachable, and what happens when a provider confirmation lands just
+                    after expiry, or a pick-up meets expiry or close?
+                </p>
+                <p class="mute">
+                    The provider answers asynchronously: a payment attempt sits "at the provider"
+                    until it succeeds or fails, and its answer sits "on its way" until Entries &amp;
+                    Registration handles it. Time-driven transitions (window expiry, closing moment)
+                    can fire whenever they are enabled, in any order against the rest.
+                </p>
+            </div>
+
+            <h2>Policies the starting position leaves open</h2>
+            <div class="card" id="policies"></div>
+
+            <h2>Current marking</h2>
+            <div class="places" id="places"></div>
+            <p id="verdict" style="margin-top: 8px"></p>
+
+            <div class="grid2">
+                <div>
+                    <h2>Free play</h2>
+                    <div class="card">
+                        <div id="buttons"></div>
+                        <button onclick="reset()">Reset</button>
+                    </div>
+                </div>
+                <div>
+                    <h2>What happened</h2>
+                    <div class="card"><ol class="log" id="log"></ol></div>
+                </div>
+            </div>
+
+            <h2>Guided walkthroughs</h2>
+            <div class="card">
+                <div class="tabs" id="tabs"></div>
+                <div id="scenario"></div>
+            </div>
+
+            <h2>Every reachable marking, checked</h2>
+            <div class="card">
+                <p class="mute">
+                    Explores every interleaving under the policies above (up to three Payment
+                    Windows per Entry) and reports what is reachable and what goes wrong.
+                </p>
+                <button class="primary" onclick="renderAnalysis()">Check all interleavings</button>
+                <div id="analysis"></div>
+            </div>
+        </main>
+
+        <script id="net">
+            // ---- Pure module: the net. No DOM. ------------------------------------------
+            var EntryNet = (function () {
+                var MAX_WINDOWS = 3;
+
+                var POLICIES = {
+                    lateSuccess: {
+                        label: 'A provider success that lands after its window has ended still confirms a Pending Entry',
+                        def: true,
+                    },
+                    oneAttemptAtATime: {
+                        label: 'No new payment attempt or pick-up while an earlier attempt is at the provider or its answer is not yet handled',
+                        def: false,
+                    },
+                    holdExpiryInFlight: {
+                        label: 'A Payment Window cannot expire while its attempt is still at the provider',
+                        def: false,
+                    },
+                    judgeByCollection: {
+                        label: 'A payment counts from the moment the provider collected it, not from when Entries & Registration handles EntryPaid (the clock cannot act on an Entry already paid)',
+                        def: false,
+                    },
+                    attemptExpiresWithWindow: {
+                        label: "A payment attempt expires with its Payment Window (Payments hands the window's end to the provider; an attempt still out when it ends is declined)",
+                        def: false,
+                    },
+                };
+
+                function defaultPolicies() {
+                    var p = {};
+                    for (var k in POLICIES) p[k] = POLICIES[k].def;
+                    return p;
+                }
+
+                function initial() {
+                    return {
+                        show: 'open',
+                        entry: 'none',
+                        window: 'none',
+                        windowNo: 0,
+                        atProvider: [],
+                        onItsWay: [],
+                        collected: 0,
+                    };
+                }
+
+                function clone(s) {
+                    return {
+                        show: s.show,
+                        entry: s.entry,
+                        window: s.window,
+                        windowNo: s.windowNo,
+                        atProvider: s.atProvider.slice(),
+                        onItsWay: s.onItsWay.slice(),
+                        collected: s.collected,
+                    };
+                }
+                function without(arr, x) {
+                    var i = arr.indexOf(x);
+                    var a = arr.slice();
+                    a.splice(i, 1);
+                    return a;
+                }
+                function sorted(a) {
+                    return a.slice().sort();
+                }
+
+                // Each transition: id, provider (true for the provider's own moves), label(arg), args(state) -> list of args, fire(state,arg,p) -> {state, notes} or null when disabled.
+                var TRANSITIONS = [
+                    {
+                        id: 'submit',
+                        label: function () {
+                            return 'Exhibitor submits the Entry';
+                        },
+                        args: function () {
+                            return [null];
+                        },
+                        fire: function (s) {
+                            if (s.show !== 'open' || s.entry !== 'none') return null;
+                            var n = clone(s);
+                            n.entry = 'pending';
+                            n.window = 'open';
+                            n.windowNo = 1;
+                            return { state: n, notes: [] };
+                        },
+                    },
+                    {
+                        id: 'pay',
+                        label: function () {
+                            return 'Exhibitor starts a payment';
+                        },
+                        args: function () {
+                            return [null];
+                        },
+                        fire: function (s, _a, p) {
+                            if (s.entry !== 'pending' || s.window !== 'open') return null;
+                            if (s.atProvider.indexOf(s.windowNo) >= 0) return null;
+                            if (
+                                s.onItsWay.some(function (m) {
+                                    return num(m) === s.windowNo;
+                                })
+                            )
+                                return null; // retry only once the last answer is handled
+                            if (
+                                p.oneAttemptAtATime &&
+                                (s.atProvider.length > 0 || s.onItsWay.length > 0)
+                            )
+                                return null;
+                            var n = clone(s);
+                            n.atProvider = sorted(n.atProvider.concat([s.windowNo]));
+                            return { state: n, notes: [] };
+                        },
+                    },
+                    {
+                        id: 'providerOk',
+                        provider: true,
+                        label: function (w) {
+                            return 'Provider collects the payment (window ' + w + ')';
+                        },
+                        args: function (s) {
+                            return uniq(s.atProvider);
+                        },
+                        fire: function (s, w, p) {
+                            if (s.atProvider.indexOf(w) < 0) return null;
+                            var inWindow =
+                                s.entry === 'pending' && s.window === 'open' && s.windowNo === w;
+                            if (p.attemptExpiresWithWindow && !inWindow) return null;
+                            var n = clone(s);
+                            n.atProvider = without(n.atProvider, w);
+                            n.onItsWay = sorted(
+                                n.onItsWay.concat(['paid:' + w + (inWindow ? ':in' : ':late')]),
+                            );
+                            n.collected += 1;
+                            return { state: n, notes: [] };
+                        },
+                    },
+                    {
+                        id: 'providerFail',
+                        provider: true,
+                        label: function (w) {
+                            return 'Provider declines the payment (window ' + w + ')';
+                        },
+                        args: function (s) {
+                            return uniq(s.atProvider);
+                        },
+                        fire: function (s, w) {
+                            if (s.atProvider.indexOf(w) < 0) return null;
+                            var n = clone(s);
+                            n.atProvider = without(n.atProvider, w);
+                            n.onItsWay = sorted(n.onItsWay.concat(['failed:' + w]));
+                            return { state: n, notes: [] };
+                        },
+                    },
+                    {
+                        id: 'handlePaid',
+                        label: function (w) {
+                            return 'Entries & Registration handles EntryPaid (window ' + w + ')';
+                        },
+                        args: function (s) {
+                            return uniq(
+                                s.onItsWay
+                                    .filter(function (m) {
+                                        return m.indexOf('paid:') === 0;
+                                    })
+                                    .map(num),
+                            );
+                        },
+                        fire: function (s, w, p) {
+                            var m = s.onItsWay.filter(function (x) {
+                                return x.indexOf('paid:' + w + ':') === 0;
+                            })[0];
+                            if (!m) return null;
+                            var n = clone(s);
+                            n.onItsWay = without(n.onItsWay, m);
+                            var notes = [];
+                            var timely =
+                                (s.entry === 'pending' &&
+                                    s.window === 'open' &&
+                                    s.windowNo === w) ||
+                                (p.judgeByCollection && /:in$/.test(m));
+                            if (s.entry === 'pending') {
+                                if (timely || p.lateSuccess) {
+                                    n.entry = 'confirmed';
+                                    n.window = 'none';
+                                    if (!timely) notes.push('late-success-confirms');
+                                } else {
+                                    notes.push('late-success-ignored');
+                                }
+                            } else if (s.entry === 'confirmed') {
+                                notes.push('paid-twice');
+                            } else if (s.entry === 'lapsed') {
+                                notes.push('paid-after-lapse');
+                            }
+                            return { state: n, notes: notes };
+                        },
+                    },
+                    {
+                        id: 'handleFailed',
+                        label: function (w) {
+                            return (
+                                'Entries & Registration handles PaymentFailed (window ' + w + ')'
+                            );
+                        },
+                        args: function (s) {
+                            return uniq(
+                                s.onItsWay
+                                    .filter(function (m) {
+                                        return m.indexOf('failed:') === 0;
+                                    })
+                                    .map(num),
+                            );
+                        },
+                        fire: function (s, w) {
+                            var m = 'failed:' + w;
+                            if (s.onItsWay.indexOf(m) < 0) return null;
+                            var n = clone(s);
+                            n.onItsWay = without(n.onItsWay, m);
+                            return { state: n, notes: [] };
+                        },
+                    },
+                    {
+                        id: 'expire',
+                        label: function () {
+                            return 'The Payment Window ends';
+                        },
+                        args: function () {
+                            return [null];
+                        },
+                        fire: function (s, _a, p) {
+                            if (s.entry !== 'pending' || s.window !== 'open') return null;
+                            if (p.holdExpiryInFlight && s.atProvider.indexOf(s.windowNo) >= 0)
+                                return null;
+                            var n = clone(s);
+                            var notes = [];
+                            if (
+                                p.judgeByCollection &&
+                                s.onItsWay.indexOf('paid:' + s.windowNo + ':in') >= 0
+                            )
+                                return null; // already paid in event time
+                            if (s.atProvider.indexOf(s.windowNo) >= 0) {
+                                if (p.attemptExpiresWithWindow) {
+                                    n.atProvider = without(n.atProvider, s.windowNo);
+                                    n.onItsWay = sorted(
+                                        n.onItsWay.concat(['failed:' + s.windowNo]),
+                                    );
+                                    notes.push('attempt-voided');
+                                } else notes.push('expired-mid-payment');
+                            }
+                            if (s.show === 'open') {
+                                n.window = 'expired';
+                            } else {
+                                n.entry = 'lapsed';
+                                n.window = 'none';
+                                notes.push('lapsed-after-close');
+                            }
+                            return { state: n, notes: notes };
+                        },
+                    },
+                    {
+                        id: 'pickUp',
+                        label: function () {
+                            return 'Exhibitor picks up payment again (re-quotes the Fee Due)';
+                        },
+                        args: function () {
+                            return [null];
+                        },
+                        fire: function (s, _a, p) {
+                            if (
+                                s.entry !== 'pending' ||
+                                s.window !== 'expired' ||
+                                s.show !== 'open'
+                            )
+                                return null;
+                            if (s.windowNo >= MAX_WINDOWS) return null;
+                            if (
+                                p.oneAttemptAtATime &&
+                                (s.atProvider.length > 0 || s.onItsWay.length > 0)
+                            )
+                                return null;
+                            var n = clone(s);
+                            n.window = 'open';
+                            n.windowNo += 1;
+                            var notes = [];
+                            if (s.atProvider.length > 0) notes.push('pickup-with-attempt-out');
+                            return { state: n, notes: notes };
+                        },
+                    },
+                    {
+                        id: 'close',
+                        label: function () {
+                            return 'The closing moment passes';
+                        },
+                        args: function () {
+                            return [null];
+                        },
+                        fire: function (s) {
+                            if (s.show !== 'open') return null;
+                            var n = clone(s);
+                            n.show = 'closed';
+                            var notes = [];
+                            if (s.entry === 'pending' && s.window === 'expired') {
+                                n.entry = 'lapsed';
+                                n.window = 'none';
+                                notes.push('lapsed-at-close');
+                            }
+                            if (s.entry === 'pending' && s.window === 'open')
+                                notes.push('window-runs-past-close');
+                            return { state: n, notes: notes };
+                        },
+                    },
+                ];
+
+                function uniq(a) {
+                    return a.filter(function (x, i) {
+                        return a.indexOf(x) === i;
+                    });
+                }
+                function num(m) {
+                    return Number(m.split(':')[1]);
+                }
+
+                function enabled(s, p) {
+                    var out = [];
+                    TRANSITIONS.forEach(function (t) {
+                        t.args(s).forEach(function (a) {
+                            var r = t.fire(s, a, p);
+                            if (r)
+                                out.push({
+                                    id: t.id,
+                                    arg: a,
+                                    label: t.label(a),
+                                    provider: !!t.provider,
+                                    result: r,
+                                });
+                        });
+                    });
+                    return out;
+                }
+
+                function fire(s, id, arg, p) {
+                    var t = TRANSITIONS.filter(function (x) {
+                        return x.id === id;
+                    })[0];
+                    return t.fire(s, arg, p);
+                }
+
+                function key(s) {
+                    return JSON.stringify(s);
+                }
+
+                // Money taken that the Entry does not keep: owed back to the Exhibitor.
+                function owed(s) {
+                    return s.collected - (s.entry === 'confirmed' ? 1 : 0);
+                }
+
+                var NOTE_TEXT = {
+                    'late-success-confirms':
+                        'A provider success landed after its window ended; the Entry was confirmed anyway.',
+                    'late-success-ignored':
+                        'A provider success landed after its window ended; the money is collected but the Entry stays Pending.',
+                    'paid-twice': 'A second payment was collected for an Entry already Confirmed.',
+                    'paid-after-lapse':
+                        'A payment was collected for an Entry that had already lapsed.',
+                    'expired-mid-payment':
+                        'The window ended while its payment was still at the provider.',
+                    'attempt-voided':
+                        'The window ended with a payment still at the provider; the attempt expired with it and comes back declined.',
+                    'pickup-with-attempt-out':
+                        'Payment was picked up while an earlier attempt was still at the provider.',
+                    'lapsed-at-close': 'The Entry was waiting at the closing moment and lapsed.',
+                    'lapsed-after-close':
+                        'A window that ran past close ended unpaid; the Entry lapsed.',
+                    'window-runs-past-close':
+                        'The window was open at the closing moment and runs on past close.',
+                };
+
+                // Exhaustive state-space exploration.
+                function explore(p) {
+                    var start = initial();
+                    var seen = {};
+                    var parent = {};
+                    var queue = [start];
+                    seen[key(start)] = start;
+                    parent[key(start)] = null;
+                    var edges = [];
+                    var noteWitness = {};
+                    while (queue.length) {
+                        var s = queue.shift();
+                        var ks = key(s);
+                        enabled(s, p).forEach(function (e) {
+                            var n = e.result.state;
+                            var kn = key(n);
+                            edges.push({
+                                from: ks,
+                                to: kn,
+                                id: e.id,
+                                provider: e.provider,
+                                notes: e.result.notes,
+                            });
+                            if (!(kn in seen)) {
+                                seen[kn] = n;
+                                parent[kn] = { from: ks, label: e.label };
+                                queue.push(n);
+                            }
+                            e.result.notes.forEach(function (note) {
+                                if (!noteWitness[note])
+                                    noteWitness[note] = trace(parent, ks).concat([e.label]);
+                            });
+                        });
+                    }
+                    var keys = Object.keys(seen);
+                    var out = {};
+                    keys.forEach(function (k) {
+                        out[k] = [];
+                    });
+                    edges.forEach(function (e) {
+                        out[e.from].push(e);
+                    });
+
+                    var terminal = keys.filter(function (k) {
+                        return out[k].length === 0;
+                    });
+                    var stuckTerminal = terminal.filter(function (k) {
+                        return seen[k].entry === 'pending';
+                    });
+                    var owedTerminal = terminal.filter(function (k) {
+                        return owed(seen[k]) > 0;
+                    });
+
+                    // Provider goes silent: can Pending still end with only our own and the clock's moves?
+                    var canLeavePending = {};
+                    keys.forEach(function (k) {
+                        if (seen[k].entry !== 'pending') canLeavePending[k] = true;
+                    });
+                    var changed = true;
+                    while (changed) {
+                        changed = false;
+                        keys.forEach(function (k) {
+                            if (canLeavePending[k]) return;
+                            if (
+                                out[k].some(function (e) {
+                                    return !e.provider && canLeavePending[e.to];
+                                })
+                            ) {
+                                canLeavePending[k] = true;
+                                changed = true;
+                            }
+                        });
+                    }
+                    var stuckIfSilent = keys.filter(function (k) {
+                        return seen[k].entry === 'pending' && !canLeavePending[k];
+                    });
+
+                    var shapes = [
+                        {
+                            name: 'Pending, window running, entries open',
+                            test: function (s) {
+                                return (
+                                    s.entry === 'pending' &&
+                                    s.window === 'open' &&
+                                    s.show === 'open'
+                                );
+                            },
+                        },
+                        {
+                            name: 'Pending, waiting (window expired), entries open',
+                            test: function (s) {
+                                return (
+                                    s.entry === 'pending' &&
+                                    s.window === 'expired' &&
+                                    s.show === 'open'
+                                );
+                            },
+                        },
+                        {
+                            name: 'Pending, window running past close',
+                            test: function (s) {
+                                return (
+                                    s.entry === 'pending' &&
+                                    s.window === 'open' &&
+                                    s.show === 'closed'
+                                );
+                            },
+                        },
+                        {
+                            name: 'Pending, waiting, after close',
+                            expectUnreachable: true,
+                            test: function (s) {
+                                return (
+                                    s.entry === 'pending' &&
+                                    s.window === 'expired' &&
+                                    s.show === 'closed'
+                                );
+                            },
+                        },
+                        {
+                            name: 'Confirmed before close',
+                            test: function (s) {
+                                return s.entry === 'confirmed' && s.show === 'open';
+                            },
+                        },
+                        {
+                            name: 'Confirmed after close',
+                            test: function (s) {
+                                return s.entry === 'confirmed' && s.show === 'closed';
+                            },
+                        },
+                        {
+                            name: 'Lapsed while entries are open',
+                            expectUnreachable: true,
+                            test: function (s) {
+                                return s.entry === 'lapsed' && s.show === 'open';
+                            },
+                        },
+                        {
+                            name: 'Lapsed after close',
+                            test: function (s) {
+                                return s.entry === 'lapsed' && s.show === 'closed';
+                            },
+                        },
+                        {
+                            name: 'Pending with money collected (not yet handled or ignored)',
+                            test: function (s) {
+                                return s.entry === 'pending' && s.collected > 0;
+                            },
+                        },
+                        {
+                            name: 'Two payments collected',
+                            test: function (s) {
+                                return s.collected >= 2;
+                            },
+                        },
+                    ].map(function (sh) {
+                        var hit = keys.filter(function (k) {
+                            return sh.test(seen[k]);
+                        });
+                        return {
+                            name: sh.name,
+                            reachable: hit.length > 0,
+                            expectUnreachable: !!sh.expectUnreachable,
+                            witness: hit.length ? trace(parent, shortest(hit, parent)) : null,
+                        };
+                    });
+
+                    return {
+                        markings: keys.length,
+                        edges: edges.length,
+                        shapes: shapes,
+                        stuckTerminal: stuckTerminal.map(function (k) {
+                            return { state: seen[k], trace: trace(parent, k) };
+                        }),
+                        owedTerminal: owedTerminal.map(function (k) {
+                            return { state: seen[k], trace: trace(parent, k) };
+                        }),
+                        stuckIfSilent: stuckIfSilent.map(function (k) {
+                            return { state: seen[k], trace: trace(parent, k) };
+                        }),
+                        notes: Object.keys(NOTE_TEXT).map(function (n) {
+                            return { note: n, text: NOTE_TEXT[n], witness: noteWitness[n] || null };
+                        }),
+                    };
+                }
+
+                function trace(parent, k) {
+                    var t = [];
+                    while (parent[k]) {
+                        t.unshift(parent[k].label);
+                        k = parent[k].from;
+                    }
+                    return t;
+                }
+                function shortest(ks, parent) {
+                    return ks.slice().sort(function (a, b) {
+                        return trace(parent, a).length - trace(parent, b).length;
+                    })[0];
+                }
+
+                return {
+                    POLICIES: POLICIES,
+                    defaultPolicies: defaultPolicies,
+                    initial: initial,
+                    enabled: enabled,
+                    fire: fire,
+                    explore: explore,
+                    owed: owed,
+                    NOTE_TEXT: NOTE_TEXT,
+                    MAX_WINDOWS: MAX_WINDOWS,
+                };
+            })();
+            if (typeof module !== 'undefined') module.exports = EntryNet;
+        </script>
+
+        <script>
+            // ---- Throwaway page shell. ---------------------------------------------------
+            var policies = EntryNet.defaultPolicies();
+            var state = EntryNet.initial();
+            var prev = null;
+            var log = [];
+
+            var SCENARIOS = [
+                {
+                    name: 'Happy path',
+                    text: 'Submit, pay inside the window, the provider collects, the Entry is Confirmed. Watch the window token disappear when the Entry confirms.',
+                    steps: [['submit'], ['pay'], ['providerOk', 1], ['handlePaid', 1]],
+                },
+                {
+                    name: 'Declined, then retry',
+                    text: 'The first attempt is declined; the window is still running, so the Exhibitor retries inside it and succeeds.',
+                    steps: [
+                        ['submit'],
+                        ['pay'],
+                        ['providerFail', 1],
+                        ['handleFailed', 1],
+                        ['pay'],
+                        ['providerOk', 1],
+                        ['handlePaid', 1],
+                    ],
+                },
+                {
+                    name: 'Expiry and pick-up',
+                    text: 'The window ends unpaid; the Entry waits, still Pending. The Exhibitor picks up payment: the Fee Due is re-quoted and window 2 opens.',
+                    steps: [
+                        ['submit'],
+                        ['expire'],
+                        ['pickUp'],
+                        ['pay'],
+                        ['providerOk', 2],
+                        ['handlePaid', 2],
+                    ],
+                },
+                {
+                    name: 'Success lands after expiry',
+                    text: 'The Exhibitor pays at the last second; the window ends while the payment is at the provider; then the provider collects. Toggle the first policy and replay: either the Entry confirms late, or the money is taken and the Entry stays Pending.',
+                    steps: [['submit'], ['pay'], ['expire'], ['providerOk', 1], ['handlePaid', 1]],
+                },
+                {
+                    name: 'Paid after lapse',
+                    text: 'Same last-second payment, but the closing moment passes while it is still at the provider. The waiting Entry lapses at close, and then the money arrives.',
+                    steps: [
+                        ['submit'],
+                        ['pay'],
+                        ['expire'],
+                        ['close'],
+                        ['providerOk', 1],
+                        ['handlePaid', 1],
+                    ],
+                },
+                {
+                    name: 'Pick-up with an attempt out',
+                    text: 'The window ends mid-payment, the Exhibitor picks up and pays again in window 2; both attempts succeed. Two payments, one Entry. Turn on the second policy to block it.',
+                    steps: [
+                        ['submit'],
+                        ['pay'],
+                        ['expire'],
+                        ['pickUp'],
+                        ['pay'],
+                        ['providerOk', 1],
+                        ['providerOk', 2],
+                        ['handlePaid', 1],
+                        ['handlePaid', 2],
+                    ],
+                },
+                {
+                    name: 'Pick-up just before close',
+                    text: 'Pick-up and close compete for the waiting Entry: whichever fires first wins. Pick-up first gives a full window past close, so the Catalogue waits up to close plus one window.',
+                    steps: [
+                        ['submit'],
+                        ['expire'],
+                        ['pickUp'],
+                        ['close'],
+                        ['pay'],
+                        ['providerOk', 2],
+                        ['handlePaid', 2],
+                    ],
+                },
+                {
+                    name: 'Both fixes on',
+                    text: 'Turn on the fourth and fifth policies, then replay the races. A payment collected inside its window holds the clock off until EntryPaid is handled; an attempt still out when the window ends comes back declined, so nothing is collected late.',
+                    steps: [['submit'], ['pay'], ['providerOk', 1], ['close'], ['handlePaid', 1]],
+                },
+                {
+                    name: 'Provider goes silent',
+                    text: 'Turn on the third policy (window holds while a payment is out), then let the provider never answer. Nothing but the provider can end this Entry: it is Pending forever, even after close.',
+                    steps: [['submit'], ['pay'], ['close']],
+                },
+            ];
+
+            function reset() {
+                state = EntryNet.initial();
+                prev = null;
+                log = [];
+                render();
+            }
+
+            function doFire(id, arg) {
+                var r = EntryNet.fire(state, id, arg === undefined ? null : arg, policies);
+                if (!r) return false;
+                var label = EntryNet.enabled(state, policies).filter(function (e) {
+                    return e.id === id && e.arg === (arg === undefined ? null : arg);
+                })[0].label;
+                prev = state;
+                state = r.state;
+                log.push({ text: label });
+                r.notes.forEach(function (n) {
+                    log.push({ text: EntryNet.NOTE_TEXT[n], note: true });
+                });
+                render();
+                return true;
+            }
+
+            function places() {
+                var s = state,
+                    p = prev;
+                function dots(n) {
+                    return n > 0 ? new Array(n + 1).join('●') : '';
+                }
+                function list(a) {
+                    return a.length ? a.join(', ') : '';
+                }
+                return [
+                    ['Entries open', s.show === 'open' ? 1 : 0, p && p.show !== s.show],
+                    ['Entries closed', s.show === 'closed' ? 1 : 0, p && p.show !== s.show],
+                    ['Entry Pending', s.entry === 'pending' ? 1 : 0, p && p.entry !== s.entry],
+                    ['Entry Confirmed', s.entry === 'confirmed' ? 1 : 0, p && p.entry !== s.entry],
+                    ['Entry Lapsed', s.entry === 'lapsed' ? 1 : 0, p && p.entry !== s.entry],
+                    [
+                        'Payment Window running' +
+                            (s.window === 'open' ? ' (window ' + s.windowNo + ')' : ''),
+                        s.window === 'open' ? 1 : 0,
+                        p && (p.window !== s.window || p.windowNo !== s.windowNo),
+                    ],
+                    [
+                        'Waiting (window expired)',
+                        s.window === 'expired' ? 1 : 0,
+                        p && p.window !== s.window,
+                    ],
+                    [
+                        'Attempt at the provider',
+                        s.atProvider.length,
+                        p && key2(p.atProvider) !== key2(s.atProvider),
+                        list(
+                            s.atProvider.map(function (w) {
+                                return 'window ' + w;
+                            }),
+                        ),
+                    ],
+                    [
+                        'Provider answer on its way',
+                        s.onItsWay.length,
+                        p && key2(p.onItsWay) !== key2(s.onItsWay),
+                        list(
+                            s.onItsWay.map(function (m) {
+                                var x = m.split(':');
+                                return (
+                                    (x[0] === 'paid' ? 'EntryPaid' : 'PaymentFailed') + ' w' + x[1]
+                                );
+                            }),
+                        ),
+                    ],
+                    ['Money collected', s.collected, p && p.collected !== s.collected],
+                    [
+                        'Money owed back',
+                        EntryNet.owed(s),
+                        p && EntryNet.owed(p) !== EntryNet.owed(s),
+                        '',
+                        EntryNet.owed(s) > 0,
+                    ],
+                ]
+                    .map(function (x) {
+                        return (
+                            '<div class="place' +
+                            (x[1] ? ' on' : '') +
+                            (x[2] ? ' changed' : '') +
+                            (x[4] ? ' bad' : '') +
+                            '"><div class="name">' +
+                            x[0] +
+                            '</div><div class="tok">' +
+                            dots(x[1]) +
+                            '</div>' +
+                            (x[3]
+                                ? '<div class="mute" style="font-size:12px">' + x[3] + '</div>'
+                                : '') +
+                            '</div>'
+                        );
+                    })
+                    .join('');
+            }
+            function key2(a) {
+                return a.join('|');
+            }
+
+            function render() {
+                document.getElementById('places').innerHTML = places();
+                var en = EntryNet.enabled(state, policies);
+                var v = '';
+                if (en.length === 0)
+                    v =
+                        state.entry === 'pending'
+                            ? '<span class="flag">Dead end with the Entry still Pending.</span>'
+                            : '<span class="yes">Nothing more can happen: the Entry has ended ' +
+                              state.entry +
+                              '.</span>';
+                else if (
+                    en.every(function (e) {
+                        return e.provider;
+                    }) &&
+                    state.entry === 'pending'
+                )
+                    v =
+                        '<span class="flag">Only the provider can move this Entry on. If it stays silent, the Entry is Pending forever.</span>';
+                document.getElementById('verdict').innerHTML = v;
+                document.getElementById('buttons').innerHTML =
+                    en
+                        .map(function (e) {
+                            return (
+                                "<button onclick='doFire(" +
+                                JSON.stringify(e.id) +
+                                ',' +
+                                JSON.stringify(e.arg) +
+                                ")'>" +
+                                e.label +
+                                '</button>'
+                            );
+                        })
+                        .join('') || '<p class="mute">No transition is enabled.</p>';
+                document.getElementById('log').innerHTML = log
+                    .map(function (l) {
+                        return '<li class="' + (l.note ? 'note' : '') + '">' + l.text + '</li>';
+                    })
+                    .join('');
+                renderScenario();
+            }
+
+            function renderPolicies() {
+                document.getElementById('policies').innerHTML =
+                    Object.keys(EntryNet.POLICIES)
+                        .map(function (k) {
+                            return (
+                                '<label><input type="checkbox" ' +
+                                (policies[k] ? 'checked' : '') +
+                                ' onchange="policies.' +
+                                k +
+                                "=this.checked;render();document.getElementById('analysis').innerHTML=''\"> " +
+                                EntryNet.POLICIES[k].label +
+                                '</label>'
+                            );
+                        })
+                        .join('') +
+                    '<p class="mute">Defaults: the plainest reading of the starting position.</p>';
+            }
+
+            var active = 0,
+                stepAt = 0;
+            function renderTabs() {
+                document.getElementById('tabs').innerHTML = SCENARIOS.map(function (s, i) {
+                    return (
+                        '<button class="' +
+                        (i === active ? 'active' : '') +
+                        '" onclick="startScenario(' +
+                        i +
+                        ')">' +
+                        s.name +
+                        '</button>'
+                    );
+                }).join('');
+            }
+            function startScenario(i) {
+                active = i;
+                stepAt = 0;
+                reset();
+                renderTabs();
+            }
+            function renderScenario() {
+                var sc = SCENARIOS[active];
+                var html =
+                    '<p>' +
+                    sc.text +
+                    '</p><p class="mute">Starts from a fresh Show. Press the steps in order.</p>';
+                html += sc.steps
+                    .map(function (st, i) {
+                        var en = EntryNet.enabled(state, policies).filter(function (e) {
+                            return e.id === st[0] && e.arg === (st[1] === undefined ? null : st[1]);
+                        })[0];
+                        var label = en
+                            ? en.label
+                            : st[0] + (st[1] ? ' (window ' + st[1] + ')' : '');
+                        var cls = i < stepAt ? 'done' : i === stepAt ? 'primary' : '';
+                        var dis = i !== stepAt || !en;
+                        return (
+                            '<button class="' +
+                            cls +
+                            '" ' +
+                            (dis ? 'disabled' : '') +
+                            ' onclick="stepAt++;doFire(' +
+                            JSON.stringify(st[0]) +
+                            ',' +
+                            JSON.stringify(st[1] === undefined ? null : st[1]) +
+                            ')">' +
+                            (i + 1) +
+                            '. ' +
+                            label +
+                            '</button>'
+                        );
+                    })
+                    .join('<br>');
+                if (stepAt < sc.steps.length) {
+                    var st = sc.steps[stepAt];
+                    var ok = EntryNet.enabled(state, policies).some(function (e) {
+                        return e.id === st[0] && e.arg === (st[1] === undefined ? null : st[1]);
+                    });
+                    if (!ok)
+                        html +=
+                            '<p class="flag">The next step is not possible under the current policies.</p>';
+                } else html += '<p class="yes">Walkthrough finished.</p>';
+                document.getElementById('scenario').innerHTML = html;
+            }
+
+            function renderAnalysis() {
+                var r = EntryNet.explore(policies);
+                function tr(t) {
+                    return t
+                        ? '<ol class="mute" style="margin:4px 0 0 18px;font-size:13px">' +
+                              t
+                                  .map(function (x) {
+                                      return '<li>' + x + '</li>';
+                                  })
+                                  .join('') +
+                              '</ol>'
+                        : '';
+                }
+                var h =
+                    '<p>' +
+                    r.markings +
+                    ' reachable markings, ' +
+                    r.edges +
+                    ' transition firings.</p>';
+                h +=
+                    '<table><tr><th>State</th><th>Reachable?</th><th>Shortest way there</th></tr>' +
+                    r.shapes
+                        .map(function (s) {
+                            var cls = s.reachable ? (s.expectUnreachable ? 'flag' : 'yes') : 'no';
+                            return (
+                                '<tr><td>' +
+                                s.name +
+                                (s.expectUnreachable
+                                    ? ' <span class="mute">(should be impossible)</span>'
+                                    : '') +
+                                '</td><td class="' +
+                                cls +
+                                '">' +
+                                (s.reachable ? 'yes' : 'no') +
+                                '</td><td>' +
+                                tr(s.witness) +
+                                '</td></tr>'
+                            );
+                        })
+                        .join('') +
+                    '</table>';
+                h += '<h2>Stuck in Pending</h2>';
+                h +=
+                    '<p>Dead ends with the Entry Pending: <span class="' +
+                    (r.stuckTerminal.length ? 'flag' : 'yes') +
+                    '">' +
+                    r.stuckTerminal.length +
+                    '</span>. ';
+                h +=
+                    'Pending that only the provider can end (stuck if it goes silent): <span class="' +
+                    (r.stuckIfSilent.length ? 'flag' : 'yes') +
+                    '">' +
+                    r.stuckIfSilent.length +
+                    '</span>.</p>';
+                if (r.stuckIfSilent.length)
+                    h +=
+                        '<p class="mute">Shortest example:</p>' +
+                        tr(
+                            r.stuckIfSilent.sort(function (a, b) {
+                                return a.trace.length - b.trace.length;
+                            })[0].trace,
+                        );
+                h +=
+                    '<h2>Ends with money owed back</h2><p>Final markings where more was collected than the Entry keeps: <span class="' +
+                    (r.owedTerminal.length ? 'flag' : 'yes') +
+                    '">' +
+                    r.owedTerminal.length +
+                    '</span>.</p>';
+                h +=
+                    '<h2>Races and edge events</h2><table><tr><th>Event</th><th>Possible?</th><th>Shortest way there</th></tr>' +
+                    r.notes
+                        .map(function (n) {
+                            return (
+                                '<tr><td>' +
+                                n.text +
+                                '</td><td class="' +
+                                (n.witness ? 'flag' : 'no') +
+                                '">' +
+                                (n.witness ? 'yes' : 'no') +
+                                '</td><td>' +
+                                tr(n.witness) +
+                                '</td></tr>'
+                            );
+                        })
+                        .join('') +
+                    '</table>';
+                document.getElementById('analysis').innerHTML = h;
+            }
+
+            renderPolicies();
+            renderTabs();
+            render();
+        </script>
+    </body>
+</html>
