@@ -122,6 +122,10 @@ _Avoid_: Kennel Club (the NCO/FCI rule/sanctioning authority, not the show organ
 The Club officer who administers a Show — configures its classes and rings, manages entries, generates the Catalogue, and records results.
 _Avoid_: Show Organiser (acceptable synonym), Secretary (unqualified)
 
+**Fee Table**:
+A Show's Entry Fees, one amount per Class (and, once timing tiers exist, per tier), in a single currency, together with the length of the Show's Payment Window. Set by the Show Secretary and frozen once entries open.
+_Avoid_: Price list, Tariff
+
 **Ring**:
 A physical judging space at a Show where a Judge officiates, with an assigned running order.
 _Avoid_: Arena
@@ -182,6 +186,14 @@ _Not to be confused with_: the `exhibitor` data-ownership scope (ADR-0005) — a
 **Entry**:
 The record of entering one Dog into one Show in exactly one compulsory Class, optionally with paid extras (e.g. catalogue, parking). Belongs to exactly one Ownership.
 _Avoid_: Registration, Booking
+
+**Fee Due**:
+The amount an Entry owes, read from the Show's Fee Table for the Entry's Class and the tier in force at submission, and read again whenever the Exhibitor picks up payment after a Payment Window has expired. The Fee Due in force when the Payment succeeds is the one collected.
+_Avoid_: Price, Balance
+
+**Payment Window**:
+The time after submission, or after picking up payment again, within which the Fee Due must be paid; its length is set per Show. An Entry whose window expires unpaid waits, still Pending, until the Exhibitor picks up payment again or the closing moment lapses it. A window may run past the closing moment.
+_Avoid_: Grace period, Payment deadline
 
 **Collective Competition**:
 An optional competition judged on a _group_ of related dogs rather than a single dog. Types: **Brace/Couple** (one dog + one bitch, same breed & variety, same owner), **Breeders' Group** (3–5 dogs of the same breed/variety bred under the same kennel name), **Progeny Group** (a sire or dam with 3–5 first-generation offspring). Each participating Dog must also be individually entered in a compulsory Class at the same Show. Won as a unit — all participants are co-winners; there is no internal ranking within the group. Structural validity is governed by the **Collective Award Policy** (Rulesets).
