@@ -6,6 +6,9 @@ domain_services:
     - name: Validate show-scope Award proposals
       inputs: [awardTypes, candidateStreams, gradeScales, proposals]
       result: [verdict]
+advisory:
+    - spec: Show-scope award feeding
+      rule: A class-feeder Candidate Stream carries only the Class's 1st-placed Dog; Judging & Results builds it so, and Rulesets checks only the Feeder key and the Grade.
 hot_spots:
     - name: collections-in-service-inputs
       question: How does the Context model express the Award Policy's collection-valued inputs, the show-scope Award Types with their Feeders, the Candidate Streams with their candidates and the Grade Scales with their Grades?
