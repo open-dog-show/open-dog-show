@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by harness ADR-0033
 ---
 
 # The reference sample context is generator output (two generators, one aggregate per ownership scope)
@@ -12,6 +12,12 @@ status: accepted
 > [ADR-0027](0027-roots-record-events-unit-of-work-stamps-envelope.md),
 > [ADR-0028](0028-cross-context-imports-via-index-along-context-map.md) and the
 > implementation-patterns harness.
+
+> **Superseded 2026-12-20 (#239):** the harness v2 generator takes this ADR's place.
+> It commits every file it generates and proves the tree with its regenerate-and-compare
+> Gate ([harness ADR-0033](https://github.com/pslits/ddd-clean-architecture-harness/blob/main/docs/adr/0033-fill-files-generated-shell-committed-regenerate-and-compare.md)). Plop, the
+> `new:context`/`new:aggregate` scripts, the "Sample regeneration" and "Generator smoke"
+> CI jobs, `src/sample` and `tests/sample` are removed. Read this ADR for the history only.
 
 ## Context
 

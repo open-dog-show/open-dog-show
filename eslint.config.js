@@ -41,17 +41,19 @@ export default tseslint.config(
         // instance (via `eslint.lintText`) to probe `boundaries/dependencies`
         // — without it the project service can't find a tsconfig for a path
         // that doesn't exist and fails the parse, silently zeroing out every
-        // violation the test expects.
+        // violation the test expects. The default project takes at most eight
+        // such paths before every further parse fails, so the list stays short.
         languageOptions: {
             parserOptions: {
                 projectService: {
                     allowDefaultProject: [
-                        'src/sample/domain/check.ts',
-                        'src/sample/application/check.ts',
-                        'src/sample/infrastructure/check.ts',
-                        'src/sample/interfaces/check.ts',
-                        'src/rulesets/domain/check.ts',
+                        'src/boundary-probe/domain/check.ts',
+                        'src/boundary-probe/application/check.ts',
+                        'src/boundary-probe/infrastructure/check.ts',
+                        'src/boundary-probe/interfaces/check.ts',
                         'src/iam/domain/check.ts',
+                        'src/iam/infrastructure/check.ts',
+                        'src/iam/interfaces/check.ts',
                     ],
                 },
             },
@@ -91,15 +93,6 @@ export default tseslint.config(
         files: ['tests/**'],
         rules: {
             'max-lines-per-function': 'off',
-        },
-    },
-    // plopfile.js is a plain Node script (not a .ts file, so it doesn't get
-    // typescript-eslint's no-undef exemption for ambient Node globals) — its
-    // custom migration-sequencing action reads the filesystem via `process.cwd()`.
-    {
-        files: ['plopfile.js'],
-        languageOptions: {
-            globals: { process: 'readonly' },
         },
     },
     // Tooling files outside tsconfig's `include` (root config files and plain

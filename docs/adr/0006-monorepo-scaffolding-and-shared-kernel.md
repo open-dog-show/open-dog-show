@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted (superseded in part by harness ADR-0033)
 ---
 
 # Monorepo scaffolding and shared-kernel foundation
@@ -54,6 +54,16 @@ status: accepted
 >   sample is its regenerated output. See [ADR-0025](0025-reference-sample-context-is-generator-output.md).
 > - **Cross-context imports.** They are allowed only through a context's `index.ts`, along the context map's arrows.
 >   See [ADR-0028](0028-cross-context-imports-via-index-along-context-map.md).
+
+> **Superseded in part 2026-12-20 by the harness v2 generator (#239):** the **context
+> generator** below (`plop`, `pnpm new:context`, and the `new:aggregate` split the #184
+> amendment records) is retired, with its templates and the checked-in sample. New contexts
+> and aggregates come from the harness v2 generator, which commits every file it generates
+> and proves the tree with its regenerate-and-compare Gate
+> ([harness ADR-0033](https://github.com/pslits/ddd-clean-architecture-harness/blob/main/docs/adr/0033-fill-files-generated-shell-committed-regenerate-and-compare.md));
+> [ADR-0025](0025-reference-sample-context-is-generator-output.md) is superseded the same way.
+> The shared kernel, the transactional outbox and the boundary enforcement this ADR records
+> stand.
 
 ## Context
 

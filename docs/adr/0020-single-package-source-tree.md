@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted (superseded in part by harness ADR-0033)
 ---
 
 # Single-package source tree (supersedes ADR-0006 per-context packages)
@@ -15,6 +15,14 @@ status: accepted
 > _package wrapper_ around each context is removed.
 
 > **Amended 2026-09-11 by [ADR-0028](0028-cross-context-imports-via-index-along-context-map.md) (#184):** "contexts never import each other" now has two explicit exceptions, both through a published `index.ts` along the context map: any layer may import Rulesets, and only `infrastructure/` may import Identity & Access.
+
+> **Superseded in part 2026-12-20 by the harness v2 generator (#239):** the `plop` context
+> generator this ADR re-targets to `src/<name>/` is retired, with `plopfile.js`, its templates
+> and the checked-in sample. New contexts come from the harness v2 generator, which commits
+> every file it generates and proves the tree with its regenerate-and-compare Gate
+> ([harness ADR-0033](https://github.com/pslits/ddd-clean-architecture-harness/blob/main/docs/adr/0033-fill-files-generated-shell-committed-regenerate-and-compare.md));
+> [ADR-0025](0025-reference-sample-context-is-generator-output.md) is superseded the same way.
+> The single-package source tree stands.
 
 ## Context
 

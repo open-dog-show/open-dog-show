@@ -11,7 +11,7 @@ status: accepted
 > implementation-patterns harness's value-object shapes, per
 > [ADR-0022](0022-adopt-implementation-patterns-harness-as-leading-standard.md).
 > The harness promotes the variant value object to a first-class object in
-> [implementation-patterns/typescript.md](../../.github/skills/implementation-patterns/typescript.md).
+> [implementation-patterns/typescript.md](../../.claude/skills/implementation-patterns/SKILL.md).
 > Per the ADR-0024 amendment below, `TransactionScope` migrates from a structural
 > discriminated union to a class-based **variant value object** (a discriminated
 > union of value-object classes, each with a private constructor plus a validating
@@ -61,6 +61,16 @@ status: accepted
 > `asEventScope(kind, clubId, principalId)` rehydrates the variant and **validates** the combination: `club`
 > needs `clubId` only, `exhibitor` needs `principalId` only, and `platform` needs neither. Any other combination
 > throws at the boundary.
+
+> **Amended 2026-12-20 (#224):** v1's `implementation-patterns/typescript.md`, which the
+> summary above and the Consequences below cite, is gone with the harness v2 cut-over, and the
+> skill mirror its links pointed into is deleted. Both links keep v1's file name as their text
+> and now point at the installed
+> [`implementation-patterns`](../../.claude/skills/implementation-patterns/SKILL.md) skill,
+> the leading standard per the
+> [ADR-0022](0022-adopt-implementation-patterns-harness-as-leading-standard.md) amendment.
+> The "Variant value object" and "Same shape, multiple factories" sections they name are v1's;
+> v2 does not carry them under those headings. The decision stands.
 
 ## Decision
 
@@ -141,6 +151,6 @@ class-aggregate decision); this ADR covers only the scope value objects
 - `pnpm typecheck` / `lint` / `test` green. No database migration — the wire
   `scope` values are unchanged.
 - The harness records the conformance in
-  [implementation-patterns/typescript.md](../../.github/skills/implementation-patterns/typescript.md)
+  [implementation-patterns/typescript.md](../../.claude/skills/implementation-patterns/SKILL.md)
   (the "Variant value object" and "Same shape, multiple factories" sections), so
   the shape is discoverable from the leading standard.

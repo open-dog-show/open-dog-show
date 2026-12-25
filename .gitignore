@@ -8,11 +8,20 @@ coverage/
 .DS_Store
 Thumbs.db
 .vscode/tasks.json
-# Generated context used only by the CI smoke test
-src/smoke-test/
 .cline
 .scratch
 # Claude Code's per-machine files; the rest of .claude/ is tracked for the harness install
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
 .claude/worktrees/
+# The respond-pr-review skill, cloned per developer by scripts/install-respond-pr-review.py
+.claude/skills/respond-pr-review/
+
+# Per-developer skills installed locally, not by the harness Payload: listed by exact name,
+# so a skill the harness installs later is never ignored by accident.
+.claude/skills/code-review/
+.claude/skills/implement/
+.claude/skills/implement-spec/
+.claude/skills/tdd/
+.claude/skills/to-spec/
+.claude/skills/to-tickets/
