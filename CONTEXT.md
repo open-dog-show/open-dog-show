@@ -188,11 +188,11 @@ The record of entering one Dog into one Show in exactly one compulsory Class, op
 _Avoid_: Registration, Booking
 
 **Fee Due**:
-The amount an Entry owes, read from the Show's Fee Table for the Entry's Class and the tier in force at submission, and read again whenever the Exhibitor picks up payment after a Payment Window has expired. The Fee Due in force when the Payment succeeds is the one collected.
+The amount an Entry owes, read from the Show's Fee Table for the Entry's Class and the tier in force at submission, and read again whenever the Exhibitor picks up payment after a Payment Window has expired. The Fee Due quoted when the Exhibitor starts paying is the one collected, even when the Payment succeeds after its Payment Window has ended.
 _Avoid_: Price, Balance
 
 **Payment Window**:
-The time after submission, or after picking up payment again, within which the Fee Due must be paid; its length is set per Show. An Entry whose window expires unpaid waits, still Pending, until the Exhibitor picks up payment again or the closing moment lapses it. A window may run past the closing moment.
+The time after submission, or after picking up payment again, within which the Exhibitor must start paying the Fee Due; its length is set per Show. A Payment started inside the window confirms the Entry whenever it succeeds, and no other Payment can start while it is under way. An Entry whose window expires with no Payment under way waits, still Pending, until the Exhibitor picks up payment again or the closing moment lapses it; while a Payment is under way it lapses only once that Payment has failed. A window may run past the closing moment.
 _Avoid_: Grace period, Payment deadline
 
 **Collective Competition**:
