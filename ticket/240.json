@@ -7,7 +7,7 @@
   ],
   "attested": true,
   "branch": "244-harness-v2-follow-ups",
-  "claims": 7,
+  "claims": 8,
   "context": null,
   "failing_claims": 5,
   "gate_hits": [
@@ -27,12 +27,12 @@
     "review.disposition.reviewer": "claude-sonnet-5",
     "review.disposition.verifier": "claude-fable-5-1"
   },
-  "payload_version": "6db28674b8a9cfe3eaf39748810753aac54cd7ba",
+  "payload_version": "6aa7da0b75d36b46d0b0f8aad5b8923026ea3b8f",
   "pull_request": 245,
   "scenario_tests": "unknown",
   "slices": [],
   "stops": {},
   "ticket": 240,
-  "tip": "67345b86d22315fbb03b575c092f4a48f4933c0f",
+  "tip": "44022813e17a9fa31e00ec17ab5930d96ec1f9eb",
   "trust_ledger": []
 }
