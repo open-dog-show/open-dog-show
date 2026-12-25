@@ -20,16 +20,27 @@ The domain of the open-source conformation dog-show platform, split into bounded
 
 Integration is via **domain events + reference-by-ID** — contexts never share mutable entities; they emit facts and reference each other by id (see ADR-0002).
 
-- **Rulesets → (all)**: **Published Language / Conformist.** Rulesets publishes the `Effective Ruleset` shapes and policy-port interfaces; every consumer conforms. It never depends on any consumer.
-- **Show Organisation → Entries & Registration**: upstream/downstream. A Show (with its pinned `Effective Ruleset` and classes) must exist before entries open; rings are needed before judging. Emits `ShowOpened`, and `EntriesClosed` when its closing moment passes — Show Organisation is its only emitter.
+- **Rulesets → Show Organisation**: **Published Language / Conformist.** Show Organisation conforms to the `Effective Ruleset` shapes and policy-port interfaces Rulesets publishes; Rulesets never depends on it.
+- **Rulesets → Entries & Registration**: **Published Language / Conformist.** Entries & Registration conforms to the `Effective Ruleset` shapes and policy-port interfaces Rulesets publishes; Rulesets never depends on it.
+- **Rulesets → Judging & Results**: **Published Language / Conformist.** Judging & Results conforms to the `Effective Ruleset` shapes and policy-port interfaces Rulesets publishes; Rulesets never depends on it.
+- **Rulesets → Catalogue & Publishing**: **Published Language / Conformist.** Catalogue & Publishing conforms to the `Effective Ruleset` shapes and policy-port interfaces Rulesets publishes; Rulesets never depends on it.
+- **Show Organisation → Entries & Registration**: upstream/downstream. A Show (with its pinned `Effective Ruleset` and classes) must exist before entries open. Emits `ShowOpened`, and `EntriesClosed` when its closing moment passes — Show Organisation is its only emitter.
+- **Show Organisation → Judging & Results**: rings and the Show's schedule are needed before judging.
+- **Show Organisation → Catalogue & Publishing**: the Catalogue and the results are published per Show.
 - **Entries & Registration → Payments**: `Entry` requests fee collection; Payments (ACL to provider) emits `EntryPaid` / `PaymentFailed`.
 - **Entries & Registration → Judging & Results**: on `EntriesClosed`, the closed Entries become the judging schedule, handed on as a fact of its own (named in its Design storm); Judging consumes it.
 - **Judging & Results → Catalogue & Publishing**: ring results drive results publication. Emits `ClassJudged`, `AwardGranted`; Catalogue publishes live or post-show.
 - **Entries & Registration → Catalogue & Publishing**: closed entries drive catalogue generation (ruleset-timed publication).
-- **Titles are not a context** — a `Title` is owner-asserted data on the Dog (Entries & Registration); the platform never computes or confirms Titles (authoritative confirmation is external, NCO/FCI).
-- **Identity & Access → (Show Organisation, Entries, Judging, Platform Administration)**: **ACL.** Provides authenticated `User`s and `Role Grant`s; each downstream context's ACL adapter translates them into a context-specific identity type (e.g. `AuthenticatedShowSecretary`). Exhibitor is the default capability of any Active User and requires no Role Grant.
+- **Identity & Access → Show Organisation**: **ACL.** Provides authenticated `User`s and `Role Grant`s; Show Organisation's ACL adapter translates them into its own identity type (e.g. `AuthenticatedShowSecretary`).
+- **Identity & Access → Entries & Registration**: **ACL.** Provides authenticated `User`s and `Role Grant`s; Entries & Registration's ACL adapter translates them into its own identity type.
+- **Identity & Access → Judging & Results**: **ACL.** Provides authenticated `User`s and `Role Grant`s; Judging & Results's ACL adapter translates them into its own identity type.
+- **Identity & Access → Platform Administration**: **ACL.** Provides authenticated `User`s and `Role Grant`s; Platform Administration's ACL adapter translates them into its own identity type.
 - **Platform Administration → Show Organisation**: onboards/provisions Clubs. Emits `ClubOnboarded`.
 - **Platform Administration → Rulesets**: curates the `Ruleset Catalog` (which rulesets and Ruleset Layer Editions are available); Rulesets draws on it when resolving a Show's `Effective Ruleset`.
+
+Exhibitor is the default capability of any Active User and requires no Role Grant.
+
+**Titles are not a context** — a `Title` is owner-asserted data on the Dog (Entries & Registration); the platform never computes or confirms Titles (authoritative confirmation is external, NCO/FCI).
 
 ```mermaid
 flowchart TD
