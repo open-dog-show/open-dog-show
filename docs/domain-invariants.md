@@ -7,7 +7,7 @@ The rules that must always hold, per bounded context. Grounded in the FCI Regula
 ## Show Organisation
 
 - A Show has exactly one **Effective Ruleset**: an immutable snapshot resolved from the **Ruleset Layer Editions** in force on the Show's date, pinned at setup, and re-pinnable **only until entries open**.
-- A Show belongs to exactly one **Club**; its classes and rings are defined before entries open.
+- A Show belongs to exactly one **Club**; its classes are defined before entries open; its rings before judging.
 
 ## Entries & Registration
 
