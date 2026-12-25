@@ -1,6 +1,6 @@
 # The Payload lock (ADR-0049), written by the installer and never edited: the installed
 # version, and a hash per locked file and marked block, its line endings read as LF.
-version: 6db28674b8a9cfe3eaf39748810753aac54cd7ba
+version: 6aa7da0b75d36b46d0b0f8aad5b8923026ea3b8f
 files:
   .claude/rules/adapters.md: 6ef73c0a6f1140571221e512ea249b0b8371c9debf00e3837bbf2b94c096e0d7
   .claude/rules/application.md: 30109bf17797d922356d31c59a27a9d24dc7da733d663812f0f33ce7a9c363ce
@@ -57,10 +57,10 @@ files:
   .claude/skills/wayfinder/SKILL.md: 655fc8279e5c0eea458aad922496d5a2e3854c355e3232967cbdec2985083e33
   .claude/skills/wayfinder/TRACKER.md: 3a391aefdbc5721ff95396e2819cb42e8971745118fa38bfa7daba5a3d288f14
   .github/workflows/harness-done.yml: 2b444953da95d77f2043715bdd3176512ea30ff01c556d713f9b0e4aaee797cb
-  .github/workflows/harness-escapes.yml: 773d6cf606192cb60cdb6fae288aba22ac5e39a0382799a4be4d99bd3dbcb158
+  .github/workflows/harness-escapes.yml: 06f4071b662243ce063299315941c8dfdc6c776edb7ea55aae0a6d79de616a89
   .github/workflows/harness-install-check.yml: 4310af34b883a918c2f263db29abfab6f798854232796d0980e40a2fc87f82b2
   .github/workflows/harness-integration.yml: e288f035260c01c810c5cb9f113955b127c9fe831e70460b3e9cb46805124511
-  .github/workflows/harness-push.yml: f7580fdf0fc67adc6a362fa4dbef08258beb822e9da0d13b7fd5b2da82c08d61
+  .github/workflows/harness-push.yml: f5f220b3815a22a424e556b053182040e80e5eba8d07e202ac0cefb10acb4226
   .github/workflows/harness-review-sheet.yml: e265469bdbd7db65aea24f1a160345bbfa0e7c28246797be15e5ebb5e7c17b52
   .github/workflows/harness-scoreboard.yml: 9db1ee0c41310e1d616e7345582e39512797f054e803f0aa2ea021696e4fb323
   .github/workflows/harness-slices.yml: 079c99a7142e7da7e7f29757c5aa9ab753304d14762f090e56440be9a45398a5
@@ -710,10 +710,10 @@ files:
   harness/payload/stop-caps.yml: e1bc146f213e2228da7bdebafab1f1968f99753b57d4d1ca0d01d08414d79627
   harness/payload/target-conventions.yml: c3f747edacdabcf4abb928587ac5d4beb840de9052d09f62163f5ac6e969a767
   harness/payload/workflows/harness-done.yml: 2b444953da95d77f2043715bdd3176512ea30ff01c556d713f9b0e4aaee797cb
-  harness/payload/workflows/harness-escapes.yml: 773d6cf606192cb60cdb6fae288aba22ac5e39a0382799a4be4d99bd3dbcb158
+  harness/payload/workflows/harness-escapes.yml: 06f4071b662243ce063299315941c8dfdc6c776edb7ea55aae0a6d79de616a89
   harness/payload/workflows/harness-install-check.yml: 4310af34b883a918c2f263db29abfab6f798854232796d0980e40a2fc87f82b2
   harness/payload/workflows/harness-integration.yml: e288f035260c01c810c5cb9f113955b127c9fe831e70460b3e9cb46805124511
-  harness/payload/workflows/harness-push.yml: f7580fdf0fc67adc6a362fa4dbef08258beb822e9da0d13b7fd5b2da82c08d61
+  harness/payload/workflows/harness-push.yml: f5f220b3815a22a424e556b053182040e80e5eba8d07e202ac0cefb10acb4226
   harness/payload/workflows/harness-review-sheet.yml: e265469bdbd7db65aea24f1a160345bbfa0e7c28246797be15e5ebb5e7c17b52
   harness/payload/workflows/harness-scoreboard.yml: 9db1ee0c41310e1d616e7345582e39512797f054e803f0aa2ea021696e4fb323
   harness/payload/workflows/harness-slices.yml: 079c99a7142e7da7e7f29757c5aa9ab753304d14762f090e56440be9a45398a5
