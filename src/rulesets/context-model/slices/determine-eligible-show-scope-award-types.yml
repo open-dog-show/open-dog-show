@@ -1,3 +1,13 @@
 slice: Determine eligible show-scope Award Types
 stories:
     - As a Judge in the main ring, once the breed and group judging has fed the show-scope Candidate Streams, I want to know which show-scope Award Types I may propose, so that I propose only an Award a qualifying Dog is present for.
+rules:
+    - name: An Award with a qualifying candidate is eligible
+      category: happy path
+      statement: A show-scope Award Type is eligible when a Candidate Stream whose Feeder is one of the Award's Feeders holds a candidate whose Grade is on the Award's minimum Grade's scale and at least as good.
+    - name: An Award whose Feeders match no stream is not eligible
+      category: alternative path
+      statement: A show-scope Award Type none of whose Feeders keys a Candidate Stream given is not eligible, whatever the Show Type.
+    - name: An Award whose candidates all fall short is not eligible
+      category: alternative path
+      statement: A show-scope Award Type whose matched streams hold no candidate with a Grade on its minimum Grade's scale and at least as good is not eligible, a Grade on another scale counting as falling short.
