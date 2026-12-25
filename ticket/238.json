@@ -18,6 +18,8 @@
     }
   ],
   "kind": "ticket",
+  "merge_commit": "6d514dbe96ba16b57bca8a40937d8f5cf2849bb6",
+  "merged_at": "2026-12-25T09:30:14Z",
   "models": {
     "implement": "claude-opus-5-5",
     "review.compliance.reviewer": "claude-sonnet-5",
