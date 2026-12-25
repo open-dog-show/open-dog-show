@@ -1,3 +1,19 @@
 slice: Validate show-scope Award proposals
 stories:
     - As a Judge in the main ring, when I have chosen a Dog for each show-scope Award I give, I want my proposals checked against the Effective Ruleset, so that every Award goes to a Dog its Feeders qualify and no mandatory Award is left ungiven.
+rules:
+    - name: A valid set of proposals is accepted
+      category: happy path
+      statement: A set of show-scope proposals gets the verdict valid when each proposed Dog is a candidate in one of its Award's feeder streams with a Grade on the Award's minimum Grade's scale and at least as good, and every non-discretionary Award that is eligible is proposed.
+    - name: A Dog outside the Award's feeder streams is refused
+      category: alternative path
+      statement: A proposal whose Dog is in no Candidate Stream keyed by one of the Award's Feeders gets the refusal as its verdict, naming the Dog and the Award.
+    - name: A Dog below the Award's minimum Grade is refused
+      category: alternative path
+      statement: A proposal whose Dog's Grade is below the Award's minimum Grade, or on another scale, gets the refusal as its verdict, naming the Grade received and the Grade required.
+    - name: An unproposed non-discretionary Award refuses the set
+      category: alternative path
+      statement: A set that leaves out a non-discretionary Award Type with a qualifying candidate in its feeder streams gets the refusal as its verdict, naming the Award.
+    - name: A foreign Award Type is refused
+      category: alternative path
+      statement: A proposal naming an Award Type the ruleset lacks, a collective one, or one of another scope such as Best in Group gets the refusal as its verdict, naming which.
