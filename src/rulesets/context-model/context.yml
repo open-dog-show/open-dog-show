@@ -1,1 +1,15 @@
 context: Rulesets
+hot_spots:
+    - name: collections-in-service-inputs
+      question: How does the Context model express the Award Policy's collection-valued inputs, the show-scope Award Types with their Feeders, the Candidate Streams with their candidates and the Grade Scales with their Grades?
+      kind: risk
+      about: [context]
+      raised_by: facilitator
+      basis: given
+      basis_detail: The Code model schema types a value as one primitive or a set of attributes, and Scenario data is text or a value with attributes, so no field holds several values.
+      why: Both domain services of the feature take collections nested two deep, and without a collection type their Slices can carry no Scenarios and the Translation has no shape for them.
+      answer_by: Human
+      boundary: false
+      raised:
+          feature: Show-scope award feeding
+          date: 2026-12-25
