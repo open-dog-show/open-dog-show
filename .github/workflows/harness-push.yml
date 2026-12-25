@@ -47,7 +47,9 @@ concurrency:
 # this file (ADR-0049, ADR-0071): HARNESS_HOME, the context's home from the
 # repository's root, the root itself unless set; HARNESS_PROJECT, the folder
 # holding the Payload's uv project, its programs under payload/. The review
-# job's model calls read the repository secret ANTHROPIC_API_KEY.
+# job's model calls read the repository secret ANTHROPIC_API_KEY, an API key, or
+# CLAUDE_CODE_OAUTH_TOKEN, a Claude subscription's token from `claude setup-token`;
+# either one is enough, and the API key wins when both are set.
 env:
   HARNESS_HOME: ${{ vars.HARNESS_HOME || '.' }}
   HARNESS_PROJECT: ${{ vars.HARNESS_PROJECT || 'harness' }}
@@ -233,6 +235,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: uv run --locked --no-dev python -m payload.programs.review.ci "$GITHUB_WORKSPACE/$HARNESS_HOME" --survivors "$RUNNER_TEMP/survivors/survivors.json"
 
       # The review report is the job's check summary, written once the review ran.

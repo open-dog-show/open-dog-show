@@ -78,6 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           PULL: ${{ github.event.pull_request.number }}
         run: uv run --locked --no-dev python -m payload.programs.escapes.program threads "$GITHUB_WORKSPACE/$HARNESS_HOME" "$PULL"
 
