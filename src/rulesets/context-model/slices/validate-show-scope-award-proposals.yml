@@ -1,0 +1,3 @@
+slice: Validate show-scope Award proposals
+stories:
+    - As a Judge in the main ring, when I have chosen a Dog for each show-scope Award I give, I want my proposals checked against the Effective Ruleset, so that every Award goes to a Dog its Feeders qualify and no mandatory Award is left ungiven.
