@@ -4,6 +4,8 @@ status: accepted
 
 # CollectiveAwardPolicy is a separate port from AwardPolicy
 
+> **Amended 2026-12-25:** The port's input is the **Team** it validates, not "results": a Collective Competition has no results to rank, only a Team the Judge proposes as the winner. Rulesets publishes the Team's composition as Published Language: one kind per Collective Competition (Brace/Couple, Breeders' Group, Progeny Group), each holding its **Team Members** (today's `CollectiveCompetitionResults` and `CollectiveEntry`); in a Progeny Group the parent is a Team Member in a parent role. Entries & Registration owns Team as the thing an Exhibitor enters, with its identity and lifecycle, and conforms to that composition. The port validates the proposed winning Team and answers valid or the first violation; it no longer echoes the Team back as `winningTeamEntryRefs`. Separating the port from `AwardPolicy` stands. See issue #252.
+
 Collective Competitions (Brace/Couple, Breeders' Group, Progeny Group) are validated through a dedicated `CollectiveAwardPolicy` port rather than extending `AwardPolicy` to handle both individual and collective judging.
 
 ## Context
