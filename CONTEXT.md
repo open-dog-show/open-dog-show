@@ -79,7 +79,7 @@ A feeder-keyed stream of candidate Dogs for a higher-scope Award (ADR-0017), car
 _Avoid_: Candidate Bag, Candidate List
 
 **Collective Award Policy**:
-The ruleset-owned rules that validate whether a Collective Competition is structurally valid — e.g. Brace/Couple has exactly one Dog and one Bitch; Breeders' Group and Progeny Group have 3–5 participants. Evaluates one Team in isolation and, when valid, returns it as the winning Team (all its participating Entries — a Collective Competition has no internal ranking). Distinct from Award Policy, which governs individual class/scope judging. Part of the Rulesets' Published Language.
+The ruleset-owned rules that validate whether a Team is structurally valid for its Collective Competition — e.g. Brace/Couple has exactly one Dog and one Bitch; Breeders' Group has 3–5 Team Members; Progeny Group has a sire or dam with 3–5 first-generation offspring. Validates the Team a Judge proposes as the winner, in isolation; a valid winning Team wins as a unit (a Collective Competition has no internal ranking). Distinct from Award Policy, which governs individual class/scope judging. Part of the Rulesets' Published Language.
 _Avoid_: Group Award Policy, Collective Award Rules
 
 **Breed**:
@@ -196,12 +196,16 @@ The time after submission, or after picking up payment again, within which the F
 _Avoid_: Grace period, Payment deadline
 
 **Collective Competition**:
-An optional competition judged on a _group_ of related dogs rather than a single dog. Types: **Brace/Couple** (one dog + one bitch, same breed & variety, same owner), **Breeders' Group** (3–5 dogs of the same breed/variety bred under the same kennel name), **Progeny Group** (a sire or dam with 3–5 first-generation offspring). Each participating Dog must also be individually entered in a compulsory Class at the same Show. Won as a unit — all participants are co-winners; there is no internal ranking within the group. Structural validity is governed by the **Collective Award Policy** (Rulesets).
+An optional competition judged on a _group_ of related dogs rather than a single dog. Types: **Brace/Couple** (one dog + one bitch, same breed & variety, same owner), **Breeders' Group** (3–5 dogs of the same breed/variety bred under the same kennel name), **Progeny Group** (a sire or dam with 3–5 first-generation offspring; the parent is a Team Member too). Each participating Dog must also be individually entered in a compulsory Class at the same Show. Won as a unit — all participants are co-winners; there is no internal ranking within the group. Structural validity is governed by the **Collective Award Policy** (Rulesets).
 _Avoid_: Group class (clashes with FCI Group), Team class
 
 **Team**:
-The specific set of Dogs entered together into one Collective Competition — the group-level counterpart of an Entry.
-_Avoid_: Group (clashes with FCI Group), Squad
+The specific set of Dogs entered together into one Collective Competition — the group-level counterpart of an Entry. Its composition is checked by the **Collective Award Policy** (Rulesets).
+_Avoid_: Group (clashes with FCI Group), Squad, Collective Entry
+
+**Team Member**:
+One Dog in a Team, referenced through its own individual Entry at the same Show. In a Progeny Group one Team Member is the parent; the others are its offspring.
+_Avoid_: Participant, Collective Entry
 
 ## Judging & Results
 
