@@ -291,6 +291,86 @@ rules:
     - name: An unproposed non-discretionary Award refuses the set
       category: alternative path
       statement: A set that leaves out a non-discretionary Award Type with a qualifying candidate in its feeder streams gets the refusal as its verdict, naming the Award.
+      scenarios:
+          - title: The one where Best in Show has an excellent candidate and nobody is proposed for it
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                          - awardTypeId: best-junior
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: class
+                                  id: junior
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                          - feeder:
+                                kind: class
+                                id: junior
+                            candidates:
+                                - entryRef: entry-4
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals:
+                          - awardTypeId: best-junior
+                            entryRef: entry-4
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: refused
+                        refusals:
+                            - kind: award-unproposed
+                              awardTypeId: bis
+                              reason: bis has a qualifying candidate and is not discretionary, yet no Dog is proposed for it
+          - title: The one where no Award at all is proposed while Best in Show has its candidate
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals: []
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: refused
+                        refusals:
+                            - kind: award-unproposed
+                              awardTypeId: bis
+                              reason: bis has a qualifying candidate and is not discretionary, yet no Dog is proposed for it
     - name: A foreign Award Type is refused
       category: alternative path
       statement: A proposal naming an Award Type the ruleset lacks, a collective one, or one of another scope such as Best in Group gets the refusal as its verdict, naming which.
