@@ -102,6 +102,61 @@ rules:
     - name: An Award whose Feeders match no stream is not eligible
       category: alternative path
       statement: A show-scope Award Type none of whose Feeders keys a Candidate Stream given is not eligible, whatever the Show Type.
+      scenarios:
+          - title: The one where no Best in Group stream was fed
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: class
+                                id: puppy
+                            candidates:
+                                - entryRef: entry-2
+                                  gradeId: very-promising
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                          - gradeScaleId: fci-puppy
+                            grades: [very-promising, promising, less-promising]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: []
+          - title: The one where the stream's Feeder is the class, not the award, of the same name
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: best-veteran
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: class
+                                  id: veteran
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: veteran
+                            candidates:
+                                - entryRef: entry-5
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: []
     - name: An Award whose candidates all fall short is not eligible
       category: alternative path
       statement: A show-scope Award Type whose matched streams hold no candidate with a Grade on its minimum Grade's scale and at least as good is not eligible, a Grade on another scale counting as falling short.
