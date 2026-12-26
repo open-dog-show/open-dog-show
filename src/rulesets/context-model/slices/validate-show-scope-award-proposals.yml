@@ -130,6 +130,88 @@ rules:
     - name: A Dog outside the Award's feeder streams is refused
       category: alternative path
       statement: A proposal whose Dog is in no Candidate Stream keyed by one of the Award's Feeders gets the refusal as its verdict, naming the Dog and the Award.
+      scenarios:
+          - title: The one where Best in Show goes to a Dog not among the Best in Group winners
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals:
+                          - awardTypeId: bis
+                            entryRef: entry-9
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: refused
+                        refusals:
+                            - kind: dog-outside-feeders
+                              awardTypeId: bis
+                              reason: Dog entry-9 is in no feeder stream of bis
+          - title: The one where Best Junior goes to a Dog from the Veteran class stream
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: best-junior
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: class
+                                  id: junior
+                          - awardTypeId: best-veteran
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'true'
+                            feeders:
+                                - kind: class
+                                  id: veteran
+                      candidateStreams:
+                          - feeder:
+                                kind: class
+                                id: junior
+                            candidates:
+                                - entryRef: entry-4
+                                  gradeId: excellent
+                          - feeder:
+                                kind: class
+                                id: veteran
+                            candidates:
+                                - entryRef: entry-5
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals:
+                          - awardTypeId: best-junior
+                            entryRef: entry-5
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: refused
+                        refusals:
+                            - kind: dog-outside-feeders
+                              awardTypeId: best-junior
+                              reason: Dog entry-5 is in no feeder stream of best-junior
     - name: A Dog below the Award's minimum Grade is refused
       category: alternative path
       statement: A proposal whose Dog's Grade is below the Award's minimum Grade, or on another scale, gets the refusal as its verdict, naming the Grade received and the Grade required.
