@@ -686,6 +686,28 @@ components:
       type: string
       format: date
       pattern: ^\d{4}-\d{2}-\d{2}$
+    Label:
+      type: string
+      minLength: 1
+    Labels:
+      type: array
+      items:
+        $ref: "#/components/schemas/Label"
+    Layout:
+      type: object
+      additionalProperties: false
+      required:
+        - label
+        - positions
+      properties:
+        label:
+          $ref: "#/components/schemas/Label"
+        positions:
+          $ref: "#/components/schemas/Positions"
+    Layouts:
+      type: array
+      items:
+        $ref: "#/components/schemas/Layout"
     Name:
       type: string
       minLength: 1
@@ -701,6 +723,11 @@ components:
           $ref: "#/components/schemas/Row"
         number:
           $ref: "#/components/schemas/SeatNumber"
+    Positions:
+      type: array
+      items:
+        $ref: "#/components/schemas/Position"
+      minItems: 1
     Price:
       type: integer
       minimum: 0

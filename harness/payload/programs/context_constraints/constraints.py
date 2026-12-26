@@ -42,6 +42,8 @@ RULES = (
     scenarios.UNFIXED,
     scenarios.IDENTITY_MISSING,
     scenarios.SENT,
+    scenarios.LIST_MIXED,
+    scenarios.LIST_IN_LIST,
     read_models.UNSOURCED,
     actors.MISMATCH,
     actors.NOT_CARRIED,

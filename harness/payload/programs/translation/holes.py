@@ -4,7 +4,8 @@ A Hole is keyed by the element it sits on and its kind, and carries its
 options, its candidate where one exists, the evidence it rests on as names,
 and the mechanical input the candidate was computed from. Each kind belongs to
 one row of the judgement set's Translation table; a row with several
-judgements, such as HAR-TR-H01's base primitive, constraints and attributes,
+judgements, such as HAR-TR-H01's base primitive, constraints, attributes and
+a list's item type,
 has one kind per judgement, so one element can hold a Hole of each.
 """
 
@@ -25,6 +26,7 @@ class HoleKind(StrEnum):
 
     BASE_PRIMITIVE = "base primitive"
     ATTRIBUTES = "attributes"
+    ITEM_TYPE = "item type"
     CONSTRAINTS = "constraints"
     DATA_BOUNDARY = "data boundary"
     LOCAL_IDENTITY = "local identity"
@@ -54,6 +56,7 @@ _ROWS = MappingProxyType(
     {
         HoleKind.BASE_PRIMITIVE: "HAR-TR-H01",
         HoleKind.ATTRIBUTES: "HAR-TR-H01",
+        HoleKind.ITEM_TYPE: "HAR-TR-H01",
         HoleKind.CONSTRAINTS: "HAR-TR-H01",
         HoleKind.DATA_BOUNDARY: "HAR-TR-H03",
         HoleKind.LOCAL_IDENTITY: "HAR-TR-H04",

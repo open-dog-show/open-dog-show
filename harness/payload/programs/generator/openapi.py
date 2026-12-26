@@ -224,7 +224,12 @@ def _rejection_schemas(model: CodeModel) -> Schema:
 
 
 def _value_type(value_type: ValueType) -> Schema:
-    """A value type: a record of its attributes, or its base with its declared constraints."""
+    """A value type: a record of its attributes, an array of its items, or its constrained base.
+
+    A list's declared item count bounds the array (ADR-0087).
+    """
+    if value_type.list_of is not None:
+        return _array(value_type.list_of, value_type.constraints)
     if value_type.attributes:
         return _record(value_type.attributes)
     base = value_type.base or Primitive.TEXT
@@ -235,6 +240,15 @@ def _value_type(value_type: ValueType) -> Schema:
         schema |= {"format": "date", "pattern": DATE_PATTERN}
     if value_type.constraints is not None:
         schema |= _constraints(value_type.constraints, base)
+    return schema
+
+
+def _array(item: str, constraints: Constraints | None) -> Schema:
+    """A list's items, each its item type, bounded by the item count it declares."""
+    schema: Schema = {"type": "array", "items": _ref(item)}
+    if constraints is not None:
+        counts = {"minItems": constraints.min_length, "maxItems": constraints.max_length}
+        schema |= {keyword: count for keyword, count in counts.items() if count is not None}
     return schema
 
 

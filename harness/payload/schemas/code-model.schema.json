@@ -74,7 +74,7 @@
       }
     },
     "valueType": {
-      "description": "A value type: one base primitive with its declared constraints, or attributes typed by other value types; `validate` lists the Rules its Filled validate region holds beyond what is declared, and no region exists without it.",
+      "description": "A value type: one base primitive with its declared constraints, attributes typed by other value types, or a list of one item type; `validate` lists the Rules its Filled validate region holds beyond what is declared, and no region exists without it.",
       "type": "object",
       "oneOf": [
         {
@@ -118,8 +118,29 @@
             "attributes": { "$ref": "#/$defs/typedFields", "minItems": 2 },
             "validate": { "$ref": "#/$defs/names" }
           }
+        },
+        {
+          "description": "A list value type (ADR-0087): ordered items of the one value type or id type `list_of` names, never another list, which the model constraints refuse.",
+          "additionalProperties": false,
+          "required": ["name", "list_of"],
+          "properties": {
+            "name": { "$ref": "#/$defs/typeName" },
+            "list_of": { "$ref": "#/$defs/typeName" },
+            "constraints": { "$ref": "#/$defs/itemCount" },
+            "validate": { "$ref": "#/$defs/names" }
+          }
         }
       ]
+    },
+    "itemCount": {
+      "description": "A list value type's declared constraints (ADR-0087): how many items it holds, and nothing else; `min_length: 1` makes it non-empty.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min_length": { "type": "integer", "minimum": 0 },
+        "max_length": { "type": "integer", "minimum": 1 }
+      }
     },
     "port": {
       "description": "A controlling port a Scenario's Given fixes (ADR-0021), or the recording port to the external system that fulfils a command, named by the command, its one operation taking the command's fields and returning nothing (ADR-0028). Each aggregate's repository port is implied by the aggregate and never declared.",

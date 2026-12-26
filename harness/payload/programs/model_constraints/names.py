@@ -128,49 +128,20 @@ def unresolved(models: Models) -> list[Violation]:
 
 def _typed_fields(code: CodeModel) -> Iterator[tuple[_Citer, TypedField]]:
     """Yield every typed field of the model with the element it belongs to."""
-    context = _context_citers(code)
-    for citer, fields in context:
-        yield from ((citer, f) for f in fields)
-    for aggregate in code.aggregates:
-        yield from _aggregate_typed_fields(aggregate)
-
-
-def _context_citers(code: CodeModel) -> Iterator[tuple[_Citer, tuple[TypedField, ...]]]:
-    for actor in code.actors:
-        yield _Citer(CONTEXT_PATH, f"actor {actor.name!r}"), (actor.identity, *actor.acts_for)
-    for value_type in code.value_types:
-        yield _Citer(CONTEXT_PATH, f"value type {value_type.name!r}"), value_type.attributes
-    for port in code.ports:
-        yield _Citer(CONTEXT_PATH, f"port {port.name!r}"), port.input
-    for service in code.domain_services:
-        citer = _Citer(CONTEXT_PATH, f"domain service {service.name!r}")
-        yield citer, (*service.inputs, *service.result)
-    for read_model in code.read_models:
-        yield _Citer(CONTEXT_PATH, f"read model {read_model.name!r}"), read_model.fields
-
-
-def _aggregate_typed_fields(aggregate: CodeAggregate) -> Iterator[tuple[_Citer, TypedField]]:
-    path = aggregate_path(aggregate.name)
-    citer = _Citer(path, f"aggregate {aggregate.name!r}")
-    identity = aggregate.identity
-    yield citer, TypedField(identity.field, identity.type)
-    yield from ((citer, f) for f in aggregate.state)
-    for member in aggregate.members:
-        yield from ((_Citer(path, f"member entity {member.name!r}"), f) for f in member.fields)
-    for command in aggregate.commands:
-        command_citer = _Citer(path, f"command {command.name!r}")
-        yield from ((command_citer, f) for f in command.fields)
-        yield from ((command_citer, f) for r in command.rejections for f in r.fields)
-        if command.decision_model is not None:
-            yield from ((command_citer, f) for f in command.decision_model.state)
-    for event in aggregate.events:
-        yield from ((_Citer(path, f"event {event.name!r}"), f) for f in event.fields)
+    for element in code.typed_fields():
+        path = CONTEXT_PATH if element.aggregate is None else aggregate_path(element.aggregate)
+        citer = _Citer(path, element.where)
+        yield from ((citer, f) for f in element.fields)
 
 
 def _undeclared_types(code: CodeModel, declared: _Declared) -> Iterator[Violation]:
     for citer, field in _typed_fields(code):
         if field.type not in declared.types:
             yield citer.miss("type", field.type)
+    for value_type in code.value_types:
+        if value_type.list_of is not None and value_type.list_of not in declared.types:
+            citer = _Citer(CONTEXT_PATH, f"value type {value_type.name!r}")
+            yield citer.miss("type", value_type.list_of)
 
 
 def _undeclared_actors_ports_and_services(

@@ -6,7 +6,7 @@ and the member entities ADR-0058 renders; the cross-element constraints are
 `model_constraints`', not checked here.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
@@ -104,7 +104,10 @@ class CodeActor:
 
 @dataclass(frozen=True)
 class Constraints:
-    """A single-primitive value type's declared constraints; None where none is declared."""
+    """A value type's declared constraints; None where none is declared.
+
+    A list value type declares only `min_length` and `max_length`, read as a count of items.
+    """
 
     min_length: int | None = None
     max_length: int | None = None
@@ -116,9 +119,11 @@ class Constraints:
 
 @dataclass(frozen=True)
 class ValueType:
-    """A value type: a base primitive with constraints, or attributes; and its Filled Rules.
+    """A value type: a base primitive, attributes, or a list of one item type; its Filled Rules.
 
-    `validate` is None when the value type has no Filled validate region.
+    A list value type (ADR-0087) names its item type in `list_of`, and its
+    constraints declare only how many items it holds. `validate` is None when
+    the value type has no Filled validate region.
     """
 
     name: str
@@ -126,6 +131,7 @@ class ValueType:
     constraints: Constraints | None = None
     attributes: tuple[TypedField, ...] = ()
     validate: tuple[str, ...] | None = None
+    list_of: str | None = None
 
 
 @dataclass(frozen=True)
@@ -390,6 +396,39 @@ class CodeAggregate:
 
 
 @dataclass(frozen=True)
+class ElementFields:
+    """One element's typed fields, its name as a report gives it, and the aggregate holding it.
+
+    `aggregate` is None for an element of the context file.
+    """
+
+    kind: str
+    name: str
+    fields: tuple[TypedField, ...]
+    aggregate: str | None = None
+
+    @property
+    def where(self) -> str:
+        """The element as a report names it: its kind and its name."""
+        return f"{self.kind} {self.name!r}"
+
+
+def _aggregate_fields(aggregate: CodeAggregate) -> Iterator[ElementFields]:
+    """Yield an aggregate's typed fields; a command's join its rejections' and Decision model's."""
+    name = aggregate.name
+    identity = TypedField(aggregate.identity.field, aggregate.identity.type)
+    yield ElementFields("aggregate", name, (identity, *aggregate.state), name)
+    for member in aggregate.members:
+        yield ElementFields("member entity", member.name, member.fields, name)
+    for command in aggregate.commands:
+        decided = () if command.decision_model is None else command.decision_model.state
+        rejected = tuple(f for rejection in command.rejections for f in rejection.fields)
+        yield ElementFields("command", command.name, (*command.fields, *rejected, *decided), name)
+    for event in aggregate.events:
+        yield ElementFields("event", event.name, event.fields, name)
+
+
+@dataclass(frozen=True)
 class CodeModel:
     """One bounded context's Code model."""
 
@@ -406,6 +445,40 @@ class CodeModel:
     def value_type(self, name: str) -> ValueType | None:
         """Return the value type named `name`, or None when no value type is: an id type."""
         return next((v for v in self.value_types if v.name == name), None)
+
+    def typed_fields(self) -> Iterator[ElementFields]:
+        """Yield every element that types fields, with its fields, once each, in model order.
+
+        Every place a field is typed is walked here alone, so a check that reads
+        each typed field cannot miss a place another check reads.
+        """
+        context = (
+            *(ElementFields("actor", a.name, (a.identity, *a.acts_for)) for a in self.actors),
+            *(ElementFields("value type", v.name, v.attributes) for v in self.value_types),
+            *(ElementFields("port", p.name, p.input) for p in self.ports),
+            *(
+                ElementFields("domain service", s.name, (*s.inputs, *s.result))
+                for s in self.domain_services
+            ),
+            *(ElementFields("read model", r.name, r.fields) for r in self.read_models),
+        )
+        yield from context
+        for aggregate in self.aggregates:
+            yield from _aggregate_fields(aggregate)
+
+    def holding_lists(self) -> frozenset[str]:
+        """Return every list value type and every value type holding one in an attribute, deep."""
+        holding = {value.name for value in self.value_types if value.list_of is not None}
+        grown = True
+        while grown:
+            found = {
+                value.name
+                for value in self.value_types
+                if any(attribute.type in holding for attribute in value.attributes)
+            }
+            grown = not found <= holding
+            holding |= found
+        return frozenset(holding)
 
     def validated_fields(self, command: CodeCommand) -> tuple[TypedField, ...]:
         """Return the command's Input-record fields a value type's constructor validates.
@@ -568,12 +641,14 @@ def _actor_document(actor: CodeActor) -> dict[str, object]:
 
 def _value_type_document(value_type: ValueType) -> dict[str, object]:
     document: dict[str, object] = {"name": value_type.name}
-    if value_type.base is None:
+    if value_type.list_of is not None:
+        document["list_of"] = value_type.list_of
+    elif value_type.base is None:
         document["attributes"] = _fields(value_type.attributes)
     else:
         document["base"] = value_type.base.value
-        if value_type.constraints is not None:
-            document["constraints"] = _constraints_document(value_type.constraints)
+    if value_type.constraints is not None:
+        document["constraints"] = _constraints_document(value_type.constraints)
     if value_type.validate is not None:
         document["validate"] = list(value_type.validate)
     return document
@@ -769,6 +844,13 @@ def _value_type(document: _Doc) -> ValueType:
             document["name"], attributes=_typed(document["attributes"]), validate=validate
         )
     constraints = document.get("constraints")
+    if "list_of" in document:
+        return ValueType(
+            document["name"],
+            constraints=None if constraints is None else _constraints(constraints),
+            validate=validate,
+            list_of=document["list_of"],
+        )
     return ValueType(
         document["name"],
         base=Primitive(document["base"]),

@@ -10,7 +10,11 @@ not on the Stack profile's pinned Node. A value type with
 attributes is a readonly record built through each attribute's own
 constructor, every violation named by its attribute, with a generated equality
 function beside it; a member entity is a readonly record in its root's state
-with no equality function (ADR-0058). Evolve is generated in full from the
+with no equality function (ADR-0058). A list value type is a readonly array
+of its item type, built through the item's own constructor, its item count
+checked first and every violation named by the item's place, with a generated
+equality function that holds equal items in the same order (ADR-0087). Evolve
+is generated in full from the
 declared mapping, with the lifecycle's moves, the members an event adds, and an
 assertion that an event starts, or applies to, an instance as it should. A
 decide Fill receives only the deep-readonly state and command, and a validate
@@ -151,10 +155,13 @@ def _validate_regions(rendering: Rendering) -> dict[str, PlannedRegion]:
 
 
 def _value(model: CodeModel, value: ValueType, region: PlannedRegion | None) -> dict[str, object]:
+    if value.list_of is not None:
+        return _list(model, value, value.list_of)
     if value.attributes:
         return _value_with_attributes(model, value)
     return {
         "name": value.name,
+        "list": False,
         "attributes": (),
         "raw": raw_type(model, value.name),
         "checks": [
@@ -176,6 +183,7 @@ def _value_with_attributes(model: CodeModel, value: ValueType) -> dict[str, obje
     checked = [a for a in value.attributes if a.type in validating]
     return {
         "name": value.name,
+        "list": False,
         "raw": raw_type(model, value.name),
         "attributes": value.attributes,
         "checked": [
@@ -188,6 +196,27 @@ def _value_with_attributes(model: CodeModel, value: ValueType) -> dict[str, obje
         ],
         "built": ", ".join(f"{a.field}: {_built(a, checked)}" for a in value.attributes),
         "equal": " && ".join(_equal(model, a) for a in value.attributes),
+    }
+
+
+def _list(model: CodeModel, value: ValueType, item: str) -> dict[str, object]:
+    """A list value type: its array type, its item-count checks, how it builds and compares items.
+
+    An item of a value type is built by that type's validating constructor, a
+    violation reported under the item's place, counted from one; an item of an
+    id type is branded and admits any value.
+    """
+    return {
+        "name": value.name,
+        "list": True,
+        "item": item,
+        "raw": raw_type(model, value.name),
+        "checks": [
+            {"condition": violated(check), "violation": check.violation}
+            for check in declared_checks(value)
+        ],
+        "checked": item in value_type_names(model),
+        "equal": equality(model, item, ("item", "other")),
     }
 
 
@@ -207,8 +236,8 @@ def _equal(model: CodeModel, attribute: TypedField) -> str:
 def equality(model: CodeModel, type_name: str, sides: tuple[str, str]) -> str:
     """Return the test that the two sides, values of `type_name`, are equal (ADR-0058).
 
-    A value type with attributes is compared by its generated equality
-    function; a branded primitive by `===`.
+    A value type with attributes or a list is compared by its generated
+    equality function; a branded primitive by `===`.
     """
     left, right = sides
     function = equality_function(model, type_name)
@@ -216,9 +245,10 @@ def equality(model: CodeModel, type_name: str, sides: tuple[str, str]) -> str:
 
 
 def equality_function(model: CodeModel, type_name: str) -> str | None:
-    """Return the equality function of a value type with attributes, or None for a primitive."""
+    """Return the equality function of a value type with attributes or a list; None otherwise."""
     value_type = model.value_type(type_name)
-    return f"equals{type_name}" if value_type is not None and value_type.attributes else None
+    composite = value_type is not None and (value_type.attributes or value_type.list_of)
+    return f"equals{type_name}" if composite else None
 
 
 def violated(check: DeclaredCheck) -> str:

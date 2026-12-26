@@ -269,6 +269,205 @@ entries:
       minimum: '0'
   reason: A price is never negative.
   by: hand edit
+- element: Layouts
+  kind: item type
+  options:
+  - Layout
+  candidate: Layout
+  evidence:
+  - field: layouts
+  - rule: A layout that seats more ranks first
+  choice: Layout
+  reason: Each item is one layout a room could be set up in.
+  by: hand edit
+- element: Layouts
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - validate
+  candidate: {}
+  evidence:
+  - field: layouts
+  - rule: A layout that seats more ranks first
+  choice: {}
+  reason: Any number of layouts may be ranked, none among them.
+  by: hand edit
+- element: Layouts[]
+  kind: attributes
+  options:
+  - label
+  - positions
+  candidate:
+    label: Label
+    positions: Positions
+  evidence:
+  - field: layouts
+  - rule: A layout that seats more ranks first
+  inputs:
+  - label
+  - positions
+  choice:
+    label: Label
+    positions: Positions
+  reason: A layout is named by its label and seats a list of positions.
+  by: hand edit
+- element: Layouts[].label
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: layouts
+  choice:
+    constraints:
+      min_length: 1
+  reason: Every layout is labelled.
+  by: hand edit
+- element: Layouts[].positions
+  kind: item type
+  options:
+  - Position
+  candidate: Position
+  evidence:
+  - field: layouts
+  - rule: A layout that seats more ranks first
+  choice: Position
+  reason: A layout places seats at positions, the same Position a seat is added at.
+  by: hand edit
+- element: Layouts[].positions
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - validate
+  candidate: {}
+  evidence:
+  - field: layouts
+  - rule: A layout that seats more ranks first
+  choice:
+    constraints:
+      min_length: 1
+  reason: A layout places at least one seat.
+  by: hand edit
+- element: Layouts[].positions[]
+  kind: attributes
+  options:
+  - row
+  - number
+  candidate:
+    row: Row
+    number: Number
+  evidence:
+  - field: layouts
+  - rule: A layout that seats more ranks first
+  inputs:
+  - row
+  - number
+  choice:
+    row: Row
+    number: SeatNumber
+  reason: A seat's number is a seat number, not any number; a row is a row.
+  by: hand edit
+- element: Layouts[].positions[].row
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: layouts
+  choice:
+    constraints:
+      pattern: ^[A-Z]$
+  reason: Every row is one capital letter.
+  by: hand edit
+- element: Layouts[].positions[].number
+  kind: base primitive
+  options:
+  - text
+  - integer
+  - decimal
+  candidate: integer
+  evidence:
+  - field: layouts
+  - rule: A layout that seats more ranks first
+  inputs:
+  - '1'
+  choice: integer
+  reason: Seats are numbered in whole numbers.
+  by: hand edit
+- element: Layouts[].positions[].number
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: layouts
+  choice:
+    constraints:
+      minimum: '1'
+  reason: A seat is numbered from one.
+  by: hand edit
+- element: Labels
+  kind: item type
+  options:
+  - Label
+  candidate: Label
+  evidence:
+  - field: labels
+  - rule: A layout that seats more ranks first
+  choice: Label
+  reason: The ranking lists each layout by its label.
+  by: hand edit
+- element: Labels
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - validate
+  candidate: {}
+  evidence:
+  - field: labels
+  - rule: A layout that seats more ranks first
+  choice: {}
+  reason: The ranking holds as many labels as layouts were given, none among them.
+  by: hand edit
+- element: Labels[]
+  kind: constraints
+  options:
+  - min_length
+  - max_length
+  - pattern
+  - minimum
+  - maximum
+  - one_of
+  - validate
+  candidate: {}
+  evidence:
+  - field: labels
+  choice:
+    constraints:
+      min_length: 1
+  reason: Every layout is labelled.
+  by: hand edit
 - element: Room
   kind: storage
   options:

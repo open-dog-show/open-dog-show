@@ -90,6 +90,105 @@ export function toDay(raw: string): Validated<Day> {
   return violations.length === 0 ? { value: raw as Day } : { violation: violations.join("; ") };
 }
 
+export type Label = string & { readonly __brand: "Label" };
+
+/** Builds a Label, or names every violation of its declared constraints. */
+export function toLabel(raw: string): Validated<Label> {
+  const violations: string[] = [];
+  if (raw.length < 1) {
+    violations.push("must be at least 1 character long");
+  }
+  return violations.length === 0 ? { value: raw as Label } : { violation: violations.join("; ") };
+}
+
+export type Labels = readonly Label[];
+
+/** Builds a Labels from its Input-record form, or names every violation of its item count and, by place, of its items. */
+export function toLabels(raw: readonly string[]): Validated<Labels> {
+  const violations: string[] = [];
+  const items: Label[] = [];
+  for (const [index, item] of raw.entries()) {
+    const itemChecked = toLabel(item);
+    if ("violation" in itemChecked) {
+      violations.push(`item ${index + 1}: ${itemChecked.violation}`);
+    } else {
+      items.push(itemChecked.value);
+    }
+  }
+  return violations.length === 0 ? { value: items } : { violation: violations.join("; ") };
+}
+
+/** Two Labels lists are equal when they hold equal items in the same order. */
+export function equalsLabels(a: Labels, b: Labels): boolean {
+  return (
+    a.length === b.length &&
+    a.every((item, index) => {
+      const other = b[index];
+      return other !== undefined && item === other;
+    })
+  );
+}
+
+export type Layout = { readonly label: Label; readonly positions: Positions };
+
+/** Builds a Layout from its Input-record form, or names every violation of its attributes. */
+export function toLayout(raw: {
+  readonly label: string;
+  readonly positions: readonly { readonly row: string; readonly number: number }[];
+}): Validated<Layout> {
+  const labelChecked = toLabel(raw.label);
+  const positionsChecked = toPositions(raw.positions);
+  if ("violation" in labelChecked || "violation" in positionsChecked) {
+    const violations: string[] = [];
+    if ("violation" in labelChecked) {
+      violations.push(`label: ${labelChecked.violation}`);
+    }
+    if ("violation" in positionsChecked) {
+      violations.push(`positions: ${positionsChecked.violation}`);
+    }
+    return { violation: violations.join("; ") };
+  }
+  return { value: { label: labelChecked.value, positions: positionsChecked.value } };
+}
+
+/** Two Layouts are equal when every attribute is. */
+export function equalsLayout(a: Layout, b: Layout): boolean {
+  return a.label === b.label && equalsPositions(a.positions, b.positions);
+}
+
+export type Layouts = readonly Layout[];
+
+/** Builds a Layouts from its Input-record form, or names every violation of its item count and, by place, of its items. */
+export function toLayouts(
+  raw: readonly {
+    readonly label: string;
+    readonly positions: readonly { readonly row: string; readonly number: number }[];
+  }[],
+): Validated<Layouts> {
+  const violations: string[] = [];
+  const items: Layout[] = [];
+  for (const [index, item] of raw.entries()) {
+    const itemChecked = toLayout(item);
+    if ("violation" in itemChecked) {
+      violations.push(`item ${index + 1}: ${itemChecked.violation}`);
+    } else {
+      items.push(itemChecked.value);
+    }
+  }
+  return violations.length === 0 ? { value: items } : { violation: violations.join("; ") };
+}
+
+/** Two Layouts lists are equal when they hold equal items in the same order. */
+export function equalsLayouts(a: Layouts, b: Layouts): boolean {
+  return (
+    a.length === b.length &&
+    a.every((item, index) => {
+      const other = b[index];
+      return other !== undefined && equalsLayout(item, other);
+    })
+  );
+}
+
 export type Name = string & { readonly __brand: "Name" };
 
 /** The Name validate region: a violation beyond the declared constraints, or undefined; called only on a value its declared constraints admit. */
@@ -139,6 +238,39 @@ export function toPosition(raw: {
 /** Two Positions are equal when every attribute is. */
 export function equalsPosition(a: Position, b: Position): boolean {
   return a.row === b.row && a.number === b.number;
+}
+
+export type Positions = readonly Position[];
+
+/** Builds a Positions from its Input-record form, or names every violation of its item count and, by place, of its items. */
+export function toPositions(
+  raw: readonly { readonly row: string; readonly number: number }[],
+): Validated<Positions> {
+  const violations: string[] = [];
+  if (raw.length < 1) {
+    violations.push("must hold at least 1 item");
+  }
+  const items: Position[] = [];
+  for (const [index, item] of raw.entries()) {
+    const itemChecked = toPosition(item);
+    if ("violation" in itemChecked) {
+      violations.push(`item ${index + 1}: ${itemChecked.violation}`);
+    } else {
+      items.push(itemChecked.value);
+    }
+  }
+  return violations.length === 0 ? { value: items } : { violation: violations.join("; ") };
+}
+
+/** Two Positions lists are equal when they hold equal items in the same order. */
+export function equalsPositions(a: Positions, b: Positions): boolean {
+  return (
+    a.length === b.length &&
+    a.every((item, index) => {
+      const other = b[index];
+      return other !== undefined && equalsPosition(item, other);
+    })
+  );
 }
 
 export type Price = number & { readonly __brand: "Price" };
