@@ -215,6 +215,79 @@ rules:
     - name: A Dog below the Award's minimum Grade is refused
       category: alternative path
       statement: A proposal whose Dog's Grade is below the Award's minimum Grade, or on another scale, gets the refusal as its verdict, naming the Grade received and the Grade required.
+      scenarios:
+          - title: The one where Best in Show goes to a Best in Group winner graded very good
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                                - entryRef: entry-6
+                                  gradeId: very-good
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals:
+                          - awardTypeId: bis
+                            entryRef: entry-6
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: refused
+                        refusals:
+                            - kind: grade-below-minimum
+                              awardTypeId: bis
+                              reason: Dog entry-6 was graded very-good but bis requires excellent or better
+          - title: The one where Best Puppy goes to a Puppy class winner graded on the adult scale
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: best-puppy
+                            scope: show
+                            minimumGradeId: very-promising
+                            discretionary: 'false'
+                            feeders:
+                                - kind: class
+                                  id: puppy
+                      candidateStreams:
+                          - feeder:
+                                kind: class
+                                id: puppy
+                            candidates:
+                                - entryRef: entry-2
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                          - gradeScaleId: fci-puppy
+                            grades: [very-promising, promising, less-promising]
+                      proposals:
+                          - awardTypeId: best-puppy
+                            entryRef: entry-2
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: refused
+                        refusals:
+                            - kind: grade-below-minimum
+                              awardTypeId: best-puppy
+                              reason: Dog entry-2 was graded excellent, not on the scale of very-promising that best-puppy requires
     - name: An unproposed non-discretionary Award refuses the set
       category: alternative path
       statement: A set that leaves out a non-discretionary Award Type with a qualifying candidate in its feeder streams gets the refusal as its verdict, naming the Award.
