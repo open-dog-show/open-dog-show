@@ -374,3 +374,119 @@ rules:
     - name: A foreign Award Type is refused
       category: alternative path
       statement: A proposal naming an Award Type the ruleset lacks, a collective one, or one of another scope such as Best in Group gets the refusal as its verdict, naming which.
+      scenarios:
+          - title: The one where an Award Type the ruleset lacks is proposed
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals:
+                          - awardTypeId: bis
+                            entryRef: entry-1
+                          - awardTypeId: best-of-show
+                            entryRef: entry-1
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: refused
+                        refusals:
+                            - kind: foreign-award-type
+                              awardTypeId: best-of-show
+                              reason: best-of-show is not a show-scope Award Type of the ruleset
+          - title: The one where Best in Group is proposed in the main ring
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: big
+                            scope: group
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: bob
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals:
+                          - awardTypeId: bis
+                            entryRef: entry-1
+                          - awardTypeId: big
+                            entryRef: entry-1
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: refused
+                        refusals:
+                            - kind: foreign-award-type
+                              awardTypeId: big
+                              reason: big is a group-scope Award Type, not a show-scope one
+          - title: The one where Best Brace is proposed among the show-scope Awards
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals:
+                          - awardTypeId: bis
+                            entryRef: entry-1
+                          - awardTypeId: best-brace
+                            entryRef: entry-1
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: refused
+                        refusals:
+                            - kind: foreign-award-type
+                              awardTypeId: best-brace
+                              reason: best-brace is not a show-scope Award Type of the ruleset
