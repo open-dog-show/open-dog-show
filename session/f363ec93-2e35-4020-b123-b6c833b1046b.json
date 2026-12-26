@@ -1,0 +1,19 @@
+{
+  "assigned_model": "claude-opus-5-5",
+  "assignment": "hot-spot-session",
+  "attested": false,
+  "cache_creation": 122191,
+  "cache_read": 4813191,
+  "input": 4064,
+  "kind": "session",
+  "model": "claude-opus-5-5",
+  "models": {
+    "claude-opus-5-5": 55
+  },
+  "off_assignment": false,
+  "output": 20009,
+  "payload_version": "c7ac3acf50b68d4da94038e78644236c0d5c2f6c",
+  "session": "f363ec93-2e35-4020-b123-b6c833b1046b",
+  "subagents": "included",
+  "ticket": 273
+}
