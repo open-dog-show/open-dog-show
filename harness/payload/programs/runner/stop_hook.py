@@ -6,17 +6,21 @@ payload.programs.runner.stop_hook <context-home>`. The `Stop` is Claude Code's
 event, not the harness's Stop, which the Gate runner's `stop` command issues.
 
 It refuses the turn's end, exiting 2 with why on stderr, which Claude Code
-hands back to the agent, when the branch carries work and the runner holds
-neither a green report of it nor a posted Handover; otherwise it exits 0 and
-says nothing. The branch carries work when its commit is not the base's,
+hands back to the agent, when a Slice PR's branch carries work and the runner
+holds neither a green report of it nor a posted Handover; otherwise it exits 0
+and says nothing. The branch carries work when its commit is not the base's,
 the Gate runner's default, or the work tree has a change git does not ignore. A green report is
 the run log's last Claim on the branch: of the checked-out commit, with a
 clean work tree, failing on nothing. A posted Handover is the copy `stop`
-keeps once it has posted one, stopped on the branch. The hook catches a turn
-once: when the agent is already continuing because it refused, it stays
-silent, so the agent is never held in a loop, and CI's gate job stays the
-guarantee whatever the agent does. It writes nothing: the runner's own folder
-is never counted as a change.
+keeps once it has posted one, stopped on the branch. Only a Slice PR's branch
+is judged, read by its name as `pull_request_kind` reads it: a Translation,
+regeneration or prose-skill branch, a storm's among them, has a done its own
+flow owns, the human's approval of its pull request, and its commits carry
+the `Deviations:` trailer in place of an Evidence report (ADR-0045), so the
+hook stays silent on it. The hook catches a turn once: when the agent is
+already continuing because it refused, it stays silent, so the agent is never
+held in a loop, and CI's gate job stays the guarantee whatever the agent does.
+It writes nothing: the runner's own folder is never counted as a change.
 """
 
 import json
@@ -28,6 +32,7 @@ from typing import TYPE_CHECKING, Any, cast
 from payload.programs import git
 from payload.programs.evidence.fields import RUNNER_FOLDER
 from payload.programs.files import read_bytes
+from payload.programs.pull_request_kind import PullRequestKind, kind_of
 from payload.programs.runner.handover import HANDOVER, STOP_USAGE, stopped_on
 from payload.programs.runner.program import default_base
 from payload.programs.runner.run_log import read_log
@@ -47,9 +52,12 @@ CONTINUING = "stop_hook_active"
 class Turn:
     """What the hook knows of the turn that ends: the branch's state and the runner's records.
 
-    `last_claim` is the run log's last Claim on the branch, None when it has none.
+    `branch` is the checked-out branch's name, which says what kind of pull
+    request it is; `last_claim` is the run log's last Claim on the branch, None
+    when it has none.
     """
 
+    branch: str
     head: str
     ahead: bool
     dirty: tuple[str, ...]
@@ -59,6 +67,8 @@ class Turn:
 
 def refusal(turn: Turn) -> str | None:
     """Return why the turn may not end yet, or None when it may."""
+    if kind_of(turn.branch) is not PullRequestKind.SLICE:
+        return None
     if turn.handed_over or not (turn.ahead or turn.dirty):
         return None
     if turn.dirty:
@@ -110,6 +120,7 @@ def turn_at(home: Path) -> Turn:
     """Return the turn as the branch checked out at the home and the runner's records show it."""
     head, branch = git.head(home), git.branch(home)
     return Turn(
+        branch=branch,
         head=head,
         ahead=git.merge_base(home, default_base(home), head) != head,
         dirty=changes(home),

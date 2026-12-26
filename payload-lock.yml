@@ -1,6 +1,6 @@
 # The Payload lock (ADR-0049), written by the installer and never edited: the installed
 # version, and a hash per locked file and marked block, its line endings read as LF.
-version: 6aa7da0b75d36b46d0b0f8aad5b8923026ea3b8f
+version: c7ac3acf50b68d4da94038e78644236c0d5c2f6c
 files:
   .claude/rules/adapters.md: 6ef73c0a6f1140571221e512ea249b0b8371c9debf00e3837bbf2b94c096e0d7
   .claude/rules/application.md: 30109bf17797d922356d31c59a27a9d24dc7da733d663812f0f33ce7a9c363ce
@@ -380,7 +380,7 @@ files:
   harness/payload/programs/runner/run_log.py: 179e5a960ad13d3a729fea9ac9eedd6604268dc6d1825faf8c540f4aa3258867
   harness/payload/programs/runner/silent.py: 35019fde623df35117b1d4d1bdf0278701ca41252175ccc6008cb7cc14922a39
   harness/payload/programs/runner/stop.py: 24563a1d164f02b563925fde28043abb9bed9d113f0f0d79f0a0d662803f2c8f
-  harness/payload/programs/runner/stop_hook.py: 3ba773140904ce27bff205e3f3704c135841d3e7da7846f23ace4ba594ac0e61
+  harness/payload/programs/runner/stop_hook.py: 1c821d55e2dc365b13da1da890341b2fec2da329dd9bf6f78d7fa1d2de27d954
   harness/payload/programs/scenario_names.py: a8071a81de8b2a13b6c8760a97d2eca83896bbbbc1177aa72381f2359a1ecacc
   harness/payload/programs/schemas.py: 529aed715c8416c03f15069f79a7618ebd5a7ba94c8bf317748abdb6b9f5bd64
   harness/payload/programs/scoreboard.py: 521208a24488e6914c40b50022030757936d4d59783883b9e87057d856a59653
