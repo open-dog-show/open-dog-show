@@ -55,7 +55,7 @@ from payload.programs.names import camel, pascal
 from payload.programs.typescript.application import repository
 from payload.programs.typescript.domain import command_fields, read_aggregates
 from payload.programs.typescript.layout import fill_path, relative_path
-from payload.programs.typescript.primitives import literal, ts_object
+from payload.programs.typescript.primitives import literal, raw_type, ts_object
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
@@ -64,6 +64,7 @@ if TYPE_CHECKING:
         CodeAggregate,
         CodeCommand,
         CodeModel,
+        DomainService,
         ReadModel,
         TypedField,
     )
@@ -139,7 +140,9 @@ def service_scenario_tests(element: str, rendering: Rendering) -> View:
         inputs = next((given.data for given in scenario.given if isinstance(given, Inputs)), {})
         return {
             "title": scenario.title,
-            "inputs": ts_object(_typed(model, service.inputs, inputs)),
+            "inputs": ts_object(
+                _lists_as_raw(model, _typed(model, service.inputs, inputs), service)
+            ),
             "expected": ts_object(_typed(model, service.result, then.data)),
         }
 
@@ -266,6 +269,23 @@ def _typed(model: CodeModel, fields: Iterable[TypedField], data: Data) -> list[t
     return [
         (key, literal(model, types[key], value) if key in types else json.dumps(value))
         for key, value in data.items()
+    ]
+
+
+def _lists_as_raw(
+    model: CodeModel, entries: list[tuple[str, str]], service: DomainService
+) -> list[tuple[str, str]]:
+    """Return the inputs, each one holding a list cast to its raw form, readonly as the list is.
+
+    The test casts the inputs to the service's whole input type, which TypeScript
+    allows only where one side is comparable to the other: a branded readonly
+    list is to its readonly raw form, never to the mutable array a literal is.
+    """
+    types = {field.field: field.type for field in service.inputs}
+    holding = model.holding_lists()
+    return [
+        (key, f"{value} as {raw_type(model, types[key])}" if types.get(key) in holding else value)
+        for key, value in entries
     ]
 
 

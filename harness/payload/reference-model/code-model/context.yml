@@ -25,6 +25,20 @@ value_types:
     minimum: '1'
 - name: Day
   base: date
+- name: Label
+  base: text
+  constraints:
+    min_length: 1
+- name: Labels
+  list_of: Label
+- name: Layout
+  attributes:
+  - field: label
+    type: Label
+  - field: positions
+    type: Positions
+- name: Layouts
+  list_of: Layout
 - name: Name
   base: text
   constraints:
@@ -38,6 +52,10 @@ value_types:
     type: Row
   - field: number
     type: SeatNumber
+- name: Positions
+  list_of: Position
+  constraints:
+    min_length: 1
 - name: Price
   base: integer
   constraints:
@@ -76,6 +94,16 @@ domain_services:
   result:
   - field: price
     type: Price
+- name: Rank layouts
+  slice: Rank layouts
+  rules:
+  - A layout that seats more ranks first
+  inputs:
+  - field: layouts
+    type: Layouts
+  result:
+  - field: labels
+    type: Labels
 - name: Falls on a weekday
   inputs:
   - field: day

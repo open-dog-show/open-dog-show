@@ -27,6 +27,7 @@ generated:
   - src/domain/model/value-types.ts
   - src/domain/service/falls-on-a-weekday.ts
   - src/domain/service/quote-price.ts
+  - src/domain/service/rank-layouts.ts
   - src/domain/shared/crash.ts
   - src/domain/shared/decision.ts
   - src/domain/shared/deep-readonly.ts
@@ -54,6 +55,7 @@ generated:
   - tests/domain/model/booking/booking-repository.contract.ts
   - tests/domain/model/room/room-repository.contract.ts
   - tests/domain/service/quote-price.scenarios.test.ts
+  - tests/domain/service/rank-layouts.scenarios.test.ts
   - tests/infrastructure/persistence/inmemory/in-memory-booking-repository.contract.test.ts
   - tests/infrastructure/persistence/inmemory/in-memory-room-repository.contract.test.ts
   - tests/support/scaffold.ts
@@ -103,6 +105,13 @@ regions:
       - Change capacity
       - Add seat
       - Quote price
+  - name: Rank layouts service
+    home: service
+    element: Rank layouts
+    fill: src/domain/service/rank-layouts.service.ts
+    scaffold_hash: sha256:1da380f1d56f4a56322854ca5dfb662e0882aa83bd75478ca38f2f4aefafe5e0
+    serves:
+      - Rank layouts
   - name: Falls on a weekday service
     home: service
     element: Falls on a weekday

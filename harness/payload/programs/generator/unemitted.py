@@ -17,7 +17,9 @@ an external system fulfils, with or without a condition, and a read model its
 readers query, projected from declared mappings and its projection Fill: a
 source that sets every field adds or replaces the row its key names, one that
 sets it and only some others updates those on it, and the Fill then takes the
-event and the rows the key fields it carries select (ADR-0080). A construct
+event and the rows the key fields it carries select (ADR-0080), and a list
+value type with no validate region as a domain service's input or result or
+as an attribute of a value type (ADR-0087). A construct
 the Emitter would silently drop would generate a shell that compiles and means
 something else, so `generate` refuses each one by name, as the Draft refuses
 what it does not derive. An entry leaves this list in the ticket that renders
@@ -70,7 +72,7 @@ def unemitted(model: CodeModel) -> list[str]:
     """Return a line per construct of `model` no Emitter renders yet, in the model's order."""
     return [
         f"{where} has {construct}, which the generator does not emit yet"
-        for where, construct in (*_context(model), *_aggregates(model))
+        for where, construct in (*_context(model), *_aggregates(model), *_lists(model))
     ]
 
 
@@ -89,12 +91,34 @@ def _context(model: CodeModel) -> Iterator[tuple[str, str]]:
 def _value_types(model: CodeModel) -> Iterator[tuple[str, str]]:
     for value_type in model.value_types:
         where = f"value type {value_type.name!r}"
-        if value_type.base is None and value_type.validate is not None:
+        if value_type.list_of is not None and value_type.validate is not None:
+            yield where, "a validate region over its items"
+        elif value_type.base is None and value_type.validate is not None:
             yield where, "a validate region over its attributes"
         elif value_type.base is not None and value_type.base not in EMITTED_BASES:
             yield where, f"the base {value_type.base.value}"
         elif value_type.base is Primitive.DATE and _bounded(value_type.constraints):
             yield where, "a minimum or a maximum on its date"
+
+
+# The elements whose typed fields a list is rendered in (ADR-0087).
+RENDERED_LISTS = frozenset({"domain service", "value type"})
+
+
+def _lists(model: CodeModel) -> Iterator[tuple[str, str]]:
+    """A field that holds a list, itself or in its value type, anywhere but a domain service.
+
+    A domain service's inputs and result and a value type's attributes are
+    rendered as lists; every other typed field waits for the ticket that
+    renders a list there (ADR-0087).
+    """
+    holding = model.holding_lists()
+    for element in model.typed_fields():
+        if element.kind in RENDERED_LISTS:
+            continue
+        for field in element.fields:
+            if field.type in holding:
+                yield f"field {field.field!r} of {element.where}", "a list"
 
 
 def _bounded(constraints: Constraints | None) -> bool:

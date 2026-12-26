@@ -6,22 +6,25 @@ boolean, a date a string, its ISO text. Any text is spelled as a date's
 literal, since its constructor is what refuses one not written as a date or
 naming a date the calendar lacks. A value type with attributes is a readonly
 record of its attributes' raw types, the Input record's nested record
-(ADR-0024). A Scenario writes every value as text (ADR-0026), and a value
-with attributes as its attributes'
-values by name, so a value is spelled as the literal of its field's type; one
+(ADR-0024). A list value type is a readonly array of its item type's raw
+type (ADR-0087). A Scenario writes every value as text (ADR-0026), a value
+with attributes as its attributes' values by name and a list as its items in
+order, so a value is spelled as the literal of its field's type; one
 that does not read as that type cannot be written in the Input record at all,
 and is refused.
 """
 
 import json
 import re
+from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from payload.programs.code_model import Primitive
+from payload.programs.context_model import is_list
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Iterable
 
     from payload.programs.code_model import CodeModel, ValueType
     from payload.programs.context_model import Datum
@@ -59,6 +62,8 @@ def base_of(model: CodeModel, type_name: str) -> Primitive:
 def raw_type(model: CodeModel, type_name: str) -> str:
     """Return the TypeScript type the Input record carries a field of `type_name` as."""
     value_type = model.value_type(type_name)
+    if value_type is not None and value_type.list_of is not None:
+        return f"readonly {raw_type(model, value_type.list_of)}[]"
     if value_type is not None and value_type.attributes:
         attributes = value_type.attributes
         members = "; ".join(f"readonly {a.field}: {raw_type(model, a.type)}" for a in attributes)
@@ -82,10 +87,16 @@ def literal(model: CodeModel, type_name: str, value: Datum) -> str:
     """Return the TypeScript literal of a Scenario's value for a field of `type_name`.
 
     Raises:
-        LiteralError: the value does not read as the field's primitive, or does
-            not give exactly the attributes of the field's value type.
+        LiteralError: the value does not read as the field's primitive, does
+            not give exactly the attributes of the field's value type, or is a
+            list where the field's type is none, or the other way round.
     """
     value_type = model.value_type(type_name)
+    if value_type is not None and value_type.list_of is not None:
+        return _array(model, (type_name, value_type.list_of), value)
+    if is_list(value):
+        msg = f"{list(value)!r} is a list, which a field of {type_name} is not"
+        raise LiteralError(msg)
     if value_type is not None and value_type.attributes:
         return _record(model, value_type, value)
     if not isinstance(value, str):
@@ -94,9 +105,21 @@ def literal(model: CodeModel, type_name: str, value: Datum) -> str:
     return _primitive(model, type_name, value)
 
 
+def _array(model: CodeModel, types: tuple[str, str], value: Datum) -> str:
+    """Return a list as an array literal of its items' literals, in the order given.
+
+    `types` is the list value type's name and its item type's.
+    """
+    list_type, item = types
+    if not is_list(value):
+        msg = f"{value!r} is no list, which a field of {list_type} holds"
+        raise LiteralError(msg)
+    return f"[{', '.join(literal(model, item, datum) for datum in value)}]"
+
+
 def _record(model: CodeModel, value_type: ValueType, value: Datum) -> str:
     """Return a value with attributes as an object literal, its attributes in declared order."""
-    if isinstance(value, str):
+    if not isinstance(value, Mapping):
         msg = f"{value!r} gives no attributes, which a field of {value_type.name} holds"
         raise LiteralError(msg)
     attributes = value_type.attributes

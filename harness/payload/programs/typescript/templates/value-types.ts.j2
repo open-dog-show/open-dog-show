@@ -42,7 +42,46 @@ export function to{{ name }}(raw: string): {{ name }} {
 }
 {% endfor %}
 {% for value in values %}
-{% if value.attributes %}
+{% if value.list %}
+
+export type {{ value.name }} = readonly {{ value.item }}[];
+
+/** Builds a {{ value.name }} from its Input-record form, or names every violation of its item count and, by place, of its items. */
+export function to{{ value.name }}(raw: {{ value.raw }}): Validated<{{ value.name }}> {
+  const violations: string[] = [];
+{% for check in value.checks %}
+  if ({{ check.condition }}) {
+    violations.push({{ check.violation | ts }});
+  }
+{% endfor %}
+{% if value.checked %}
+  const items: {{ value.item }}[] = [];
+  for (const [index, item] of raw.entries()) {
+    const itemChecked = to{{ value.item }}(item);
+    if ("violation" in itemChecked) {
+      violations.push(`item ${index + 1}: ${itemChecked.violation}`);
+    } else {
+      items.push(itemChecked.value);
+    }
+  }
+  return violations.length === 0
+    ? { value: items }
+    : { violation: violations.join({{ separator | ts }}) };
+{% else %}
+  return violations.length === 0
+    ? { value: raw.map((item) => to{{ value.item }}(item)) }
+    : { violation: violations.join({{ separator | ts }}) };
+{% endif %}
+}
+
+/** Two {{ value.name }} lists are equal when they hold equal items in the same order. */
+export function equals{{ value.name }}(a: {{ value.name }}, b: {{ value.name }}): boolean {
+  return a.length === b.length && a.every((item, index) => {
+    const other = b[index];
+    return other !== undefined && {{ value.equal }};
+  });
+}
+{% elif value.attributes %}
 
 export type {{ value.name }} = { {{ value.attributes | members }} };
 

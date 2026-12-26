@@ -7,7 +7,8 @@ from the initial one, every command is allowed in some state, every read-model
 field traces to an event field, a field bound from the Actor names what
 every allowed actor carries, and a field drawn from the id generator is drawn
 by a command that holds the id generator port, typed by an id type and not
-bound from the Actor as well (ADR-0084).
+bound from the Actor as well (ADR-0084). A list value type holds no list
+directly: a level of nesting goes through a named attribute (ADR-0087).
 """
 
 from typing import TYPE_CHECKING
@@ -28,6 +29,7 @@ ALLOWED_NOWHERE = "command-allowed-nowhere"
 UNTRACED = "read-model-field-untraced"
 NOT_CARRIED = "actor-binding-not-carried"
 DRAWN_UNWIRED = "drawn-field-unwired"
+LIST_OF_LIST = "list-of-list"
 RULES = (
     STATE_UNSET,
     MEMBER_IDENTITY_NOT_AN_ID,
@@ -37,16 +39,30 @@ RULES = (
     UNTRACED,
     NOT_CARRIED,
     DRAWN_UNWIRED,
+    LIST_OF_LIST,
 )
 """The tool rule of every shape check, in the order `shape` yields them."""
 
 
 def shape(code: CodeModel) -> list[Violation]:
-    """Return a violation per state field, state, command, read-model field or binding amiss."""
+    """Return a violation per state field, state, command, read-model field, binding, list amiss."""
     return [
         *(v for aggregate in code.aggregates for v in _aggregate(code, aggregate)),
         *_untraced(code),
+        *_lists_of_lists(code),
     ]
+
+
+def _lists_of_lists(code: CodeModel) -> Iterator[Violation]:
+    """Yield each list value type whose items are a list: the inner level would carry no name."""
+    lists = {value.name for value in code.value_types if value.list_of is not None}
+    for value in code.value_types:
+        if value.list_of in lists:
+            reason = (
+                f"list value type {value.name!r} holds the list {value.list_of!r} directly;"
+                " nest it through a named attribute of a value type"
+            )
+            yield Violation(LIST_OF_LIST, CONTEXT_PATH, reason)
 
 
 def _aggregate(code: CodeModel, aggregate: CodeAggregate) -> Iterator[Violation]:

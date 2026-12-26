@@ -1,6 +1,6 @@
 # The Payload lock (ADR-0049), written by the installer and never edited: the installed
 # version, and a hash per locked file and marked block, its line endings read as LF.
-version: c7ac3acf50b68d4da94038e78644236c0d5c2f6c
+version: 9faafcb4dff40ac023491f04d019787d95e26b4c
 files:
   .claude/rules/adapters.md: 6ef73c0a6f1140571221e512ea249b0b8371c9debf00e3837bbf2b94c096e0d7
   .claude/rules/application.md: 30109bf17797d922356d31c59a27a9d24dc7da733d663812f0f33ce7a9c363ce
@@ -37,7 +37,7 @@ files:
   .claude/skills/design-storm/steps/6-branches.md: 7879d1e8a1eb38b3eb8b440cb74f19b1a71894ce2a0d417f2f6b3f37a3726781
   .claude/skills/design-storm/steps/7-are-we-over.md: 8e887e378075b9b413d1424bba7fafa1221604e21443f42df8f2b74bbfd8e1e4
   .claude/skills/design-storm/steps/8-persona-pass.md: 7177027fe7818b951555497291ebf5ca9e37cb054ebee074da2d7a602e8281b0
-  .claude/skills/design-storm/steps/9-write-up.md: ae7dd4529a91e24e49f1ac0477eebcca45bdd27fbfc1f1e38c844a8d53fcff99
+  .claude/skills/design-storm/steps/9-write-up.md: 42c3fa889d6fbd97c060f2d2a98859826b4e292fbf2b1b27459f28f25b8a1aa8
   .claude/skills/domain-modeling/ADR-FORMAT.md: 944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0
   .claude/skills/domain-modeling/CONTEXT-FORMAT.md: b6c27b8fa75a5afdba7c04d7addaea4f16d5e6f9e7974dc47bf7a38a5055aac2
   .claude/skills/domain-modeling/SKILL.md: bb77e778f2aa304335e26f1dbffd72109f10cf07c2a8d27acf35ff4760b441f2
@@ -79,7 +79,7 @@ files:
   harness/payload/hooks/claude-session-end.json: 4d211e084476825de5b0b965ec4a3bfb0db0ae69246ae046ac5a526a07b8328c
   harness/payload/hooks/claude-stop.json: d2359fd7bb4a078556b0de66430d8fe0cdb1ba63d8b17014fb58596e9ac75be5
   harness/payload/hooks/pre-push: e7e294b39f99d0d85bbaceb2307e4e09a4cc21fa945ef304234c7ccee8d70606
-  harness/payload/judgement-set.yml: e2dd9af24ff5fe1f27ea97cb861a3a67a435b561578c0f74c30e614a8ad18cef
+  harness/payload/judgement-set.yml: 86fdf8b2b0825ff41ecf10aeb45e8eff455a2e93ec8bfea77ce0d27213640e61
   harness/payload/model-assignments.yml: 04a8e44d5c008d9f83216da9d5927850c8f2a0f8f858249787846f65c8860b8a
   harness/payload/programs/__init__.py: 408b82a9dccb7f731231dde3ff1c0ad8fe4a44f70ee6ef0150dcb62fd4795f9e
   harness/payload/programs/always_on.py: 3e47b7476a064c659ed010cb30d5f7fd822f5b5ccfb0d0e90f23868c6fdf1c4c
@@ -122,24 +122,24 @@ files:
   harness/payload/programs/candidates/renamed_clone.py: 8fe2f4c4753f77741f218fe0c1ae3330e9e8f13f64e11b54d0e3b7cc3ad1a163
   harness/payload/programs/candidates/residual.py: 7bebfa8eb8f50b2521c5f268287cf2e1f85cb10a6e09bdd7a790d3bb6ab83db2
   harness/payload/programs/candidates/returned_field.py: 87142d4d0160819badb830a11250599f3d8c1e82304024c9fea5f01a1fdb9337
-  harness/payload/programs/candidates/scenario_literal.py: 64d11b3d4748d8422389807deaeb40bfc5bfcdf541ba58f5434ba12b12940a18
+  harness/payload/programs/candidates/scenario_literal.py: 65b0adc75aab1a420aeafc10b5c0382e7d48d15437ed57557b77b43289b38ccd
   harness/payload/programs/candidates/script.py: 2874df825ae0d430c8741dabfecca867b4d4ba5888a63c852dac0ea6c5082fd1
   harness/payload/programs/candidates/script_set.py: f9820061f649691b22bfee5a54f46a36da023509b6517b69c11360d8d1ea0361
   harness/payload/programs/claude_settings.py: 86e369fd447ab32b4c3c5a6e3de44f34dbde5c53964870932b325abd7e96519d
-  harness/payload/programs/code_model.py: 6e9607f15e74e454b871e57613e36720a168a6978c63b06bea552d9da66ae5c2
+  harness/payload/programs/code_model.py: c40866fb0ccf7d64698e091bdf7e461eda5f5c2606648e8c30a5c53e263a1969
   harness/payload/programs/commands.py: 0222a3b0e93235bb78ecf8381ba734edef99d9e5a493b9fae2b7445b3ac312b2
   harness/payload/programs/context_constraints/__init__.py: fc46386d295189e0ed13b6ad3c2f5cc06b296d6de8bf72c465c744ffe2757861
   harness/payload/programs/context_constraints/actors.py: 27a8df45c67d8253bed8a23c4bb23f8d206432a51150d29762384aa43ab82ffd
   harness/payload/programs/context_constraints/board.py: a7271da265f1aba0bfd8772fbe1f47b46684c143093084839f107db169ed6a84
-  harness/payload/programs/context_constraints/constraints.py: 137efaf14073b624791f8cf98e73a95202164fb6c1e929f1ffa2c8e4430b2b6c
+  harness/payload/programs/context_constraints/constraints.py: 34877353c87c94dd11845355b83e4ecccadaec328f860049b6615f3982f58d6b
   harness/payload/programs/context_constraints/fulfilment.py: 21aafb80c7bb7b33a0d633fc8766df56bbe937e486f54383ca6b52cc271a8b1f
   harness/payload/programs/context_constraints/lifecycles.py: 3b0d5cd5c0bf04af688729cca6d3c6d613182acab3fda257d3682ea47563486a
   harness/payload/programs/context_constraints/names.py: a601bb31ecdabe53da6d5ba354a459bd181e611f13b38b067b6f1bcdf97f2812
   harness/payload/programs/context_constraints/other_context.py: b0a9b1676db44b9464d49a18304a3b215db9052e425cbf87dfd17d989c94f9d9
   harness/payload/programs/context_constraints/read_models.py: 9ae56e9f553d0671a11377e7ce7df28c5fbf2266ffda7ead1f0aabfe3b7c9497
   harness/payload/programs/context_constraints/rules.py: 6e78f55f53d24539ef376b1559c45fc330f192e6c73830065e6db7787386af3d
-  harness/payload/programs/context_constraints/scenarios.py: 7a9a5fd6425823362eab4bb5723f978882342d911d0066ceac8ae36063339445
-  harness/payload/programs/context_model.py: 84d8a590341c1c087b35820c85444fa3f2bec75d6c5250fa01002981c4918b11
+  harness/payload/programs/context_constraints/scenarios.py: 069682d2f7b1d0603e0523f12139314660a4daadedbc56386228643f9939c131
+  harness/payload/programs/context_model.py: 630dad92f6a630b68454a305fdec1165fe4e7b032435906f30cbe8155bdf99f3
   harness/payload/programs/dependency_allowlist.py: 959cd0ac5ae8c2cd048448153c6098e1f1024f29a1344d3aef3180b8cd98f866
   harness/payload/programs/dispositions_file.py: b2746efb389a0d865c18181d5c37803d0491a3e7b3c50238ca87c9fc3c4736b9
   harness/payload/programs/escapes/__init__.py: c51b18f6502417f0aa916c6df4f13245219fabd81117afe44d1efed2b84412a0
@@ -218,7 +218,7 @@ files:
   harness/payload/programs/gates/licence.py: 0cb07f75b44f7021cc0141aa6a0e53ceb784979b04f1605a755cbeb3186a82ab
   harness/payload/programs/gates/line_endings.py: febfef89b5b39d4dc92e53b2a41de13ac70100c064fab364aba326e8c203db35
   harness/payload/programs/gates/lint.py: 2263253f6d088f8380b212be139200fc4f33c9fc41d07d4091d48c2215d95be7
-  harness/payload/programs/gates/model.py: 375306fba56d290ce989ee75d8b206e7440608688764bda7fe0a77b557e3cc79
+  harness/payload/programs/gates/model.py: b2094eea981deb3c2005a1452c80bd5997ab0accea9ccfbb15b0408f58c75dab
   harness/payload/programs/gates/models.py: c4dde4698099e32f048461eba4dce351f90e5be91651b1c5160040acfcd8700e
   harness/payload/programs/gates/module_imports.py: 32f81138ea7d167bf686f6ef7fc5b37034553abe6fc4c8f63e98cc5fcd7e7629
   harness/payload/programs/gates/module_state.py: 4a176148bb13c3249f5c6863e711c788c126f3aff0e977beaf0a86bfa35b02f0
@@ -239,20 +239,20 @@ files:
   harness/payload/programs/generate.py: 3fa6a0552bc38e4f408b3982a263d7231c1f39de3e79ef3584cb71d07f378d91
   harness/payload/programs/generator/__init__.py: f171c7d90fb5087fed8ac8fec4e98cda06b3f9d330d4dff57804a09ed17d13de
   harness/payload/programs/generator/attributes.py: b1dc9f0e5892a95b0ced84a0da6178c1407aa890e7caf73de96ee408afe0350a
-  harness/payload/programs/generator/checks.py: 152758af513e305819a8ce7b6d7762577c2a51b1d024a9698be66249d818f434
+  harness/payload/programs/generator/checks.py: 6ff52d37b6947f9bd03170503dbf001b83befdbbc526fa814033d50dada1c82c
   harness/payload/programs/generator/constraints.py: a87c93594b545cb091945f65de6fb116e5dedcc26add142ae0fe170729cb671f
   harness/payload/programs/generator/contract_cases.py: f98de127996adb5244a9b84c70383414c1ed62d52de5e1083b67bfde87787cbc
   harness/payload/programs/generator/core.py: d45363d6e1dacde050208ce7e4987ea1cd0b98e60eefa3e5f0f7cbe76a0eb5a2
   harness/payload/programs/generator/crash_marker.py: 6b02300e363cc3ac6496242fc7fb77f480807996538125d02b7ef843cb13ea3f
   harness/payload/programs/generator/open_orphan.py: a46395b67fe3c2af3cbebbf3c8baab456ba8f4aaa4ef79e4cd02613bccd6c3de
-  harness/payload/programs/generator/openapi.py: a07290fe489077ddcc44f91b3f1fe94c000f05cf34ab6b0257aaa8f6d4b6cec8
+  harness/payload/programs/generator/openapi.py: c0dbc5ab0861e03cd148123d7d5d823148f07bed894a7b4409fe73683a53822e
   harness/payload/programs/generator/orphans.py: 71798309c22f49db5fa97f13b0adba59d8821cfa2a2ad08563cad04e9e11500b
   harness/payload/programs/generator/plan.py: 34de97846f5958258f7f350a65125b31cf25d2e00e106855656e634c72461971
   harness/payload/programs/generator/resolve.py: 1bd659545fe34725b38b706d69252b14646f8399065a4cd8ffe8e933e30010d1
   harness/payload/programs/generator/rule_files.py: d9803c6ed67269b740eef09a922da9f9e20157447b9972a61c2f0b14036c92af
-  harness/payload/programs/generator/unemitted.py: 7334f7a1195342411312c57d1b4e1c418f2fa1e58a70a92de79def9ad905168e
+  harness/payload/programs/generator/unemitted.py: b3ab7b29fa3b6600ccba1cf3a87fb88d48fe8a733fbbe552ce227d5bd676582e
   harness/payload/programs/generator/wire.py: 4208736b8e793463d811023b520a4c26175762292b6b5b26bf706d39e17fad01
-  harness/payload/programs/gherkin.py: c83982b4ac74903463514ade95b3ae0dea436b7124f311b4f0d87fee1e871be2
+  harness/payload/programs/gherkin.py: 0806b7e80e2743ee3a622f1ee7e9fb2e3157900d9697c14b35c6003bbc0a3a84
   harness/payload/programs/git.py: 8bb22a0fa65df4002b88955e0937592bef4c1991b312ab83942bd4372213cbd6
   harness/payload/programs/github.py: 6df58cfe2da64182ea7222cf0278096c84288e9f502f2b90012b8743a2d7f73a
   harness/payload/programs/headless/__init__.py: 9197b7558f8001a1f59cd1b98d00601efe5da7955e5834b91c43d085bd3605be
@@ -302,9 +302,9 @@ files:
   harness/payload/programs/model_constraints/coverage.py: 7cdae0135c2ff6905c8a33954762183566bb2f2153c158c09fca963acec3418c
   harness/payload/programs/model_constraints/existence.py: 7534f0540212460681b1a327dd35f9af0d50970334fef83adac6d003a36bc52a
   harness/payload/programs/model_constraints/models.py: 8398f98fc2f441c99b372681512349b2f912629da8beae6de0055088ccb55834
-  harness/payload/programs/model_constraints/names.py: 9a2f4506ed01adfce4928444312af05b33f123afc5faf5ef2a6a68afe5873779
+  harness/payload/programs/model_constraints/names.py: ae779f13167001d5882b0a9c443164f12d99ac1df8030e6db4a496003f5b1141
   harness/payload/programs/model_constraints/rejections.py: 1117dd8a6bd9faef24e9dfe925b29a9b0b151f740c3b2089e6842f8e9a29f793
-  harness/payload/programs/model_constraints/shape.py: ff2d78f845848031647b4f68ed38998f36b4d026e5cdde4f5928889d9f944977
+  harness/payload/programs/model_constraints/shape.py: ece06f35cbdb1ba08f361b23f93973b8e091c7d09c82dc80252eaae708d16b8d
   harness/payload/programs/model_constraints/violation.py: 325b8130138547179f2e7e1bf0fdb47b0466f57bdd74bca8050d51b4f83f6da0
   harness/payload/programs/model_constraints/wire.py: 48faa7af3d37a6e76e7d442f55cba06c4d3afa940fa83931e3becc3251a50c06
   harness/payload/programs/mutation_tool.py: 0ce74eee75f50d74fa8db957a007d907388e2f4aa6c969dfff68d200f0b5472b
@@ -431,7 +431,7 @@ files:
   harness/payload/programs/translation/existence.py: 48d9b502c68987b2600d314942926c0963ef6e4e4d1a046bfb3d1480bf1d63f2
   harness/payload/programs/translation/field_types.py: f857cf7bb62d97fe2383b4d50f5ea40166e23a49d7f2e9f3105b8ed7089a5af7
   harness/payload/programs/translation/filling.py: 4fcbcd1416f07858a731a64ccc358c0fd5ba0ecd58ccc3251a42eeb7ddc9953e
-  harness/payload/programs/translation/holes.py: 70b028b382e21480c08ba6c576164967edd60359d3a3aba9d63010af85fffebc
+  harness/payload/programs/translation/holes.py: 653a8b39974dbf4a84fc73a2b8658701a7f3400d96fb23f4acbcfab4f8461b98
   harness/payload/programs/translation/ledger.py: b64bdb208ed757bad9cb6acd147b6dcedf0c39171e1f1b14f856b87d5c0c75ef
   harness/payload/programs/translation/lifecycle.py: ae27aa7921a1f067cd58f68ed490778694a16cbf729cd59272dbc00f495d86a4
   harness/payload/programs/translation/program.py: a8ebe8efb0d6f9077a120585f695bca5e79650c2ce87a2ebcbe266ffdd26257a
@@ -440,7 +440,8 @@ files:
   harness/payload/programs/translation/prompts/hole.md.j2: c607df7f43fefc22ea261779907b823a3137defc1ca51e5de81c01a71df3ccd6
   harness/payload/programs/translation/prompts/kinds/base-primitive.md: ad3dae99e3d1a498339c722d303b0cab193da46e15d7384d6d0f50f819679e06
   harness/payload/programs/translation/prompts/kinds/condition.md: 6bed34252166bc583baf2311bc169d69b06155ddbb83c03448d6296421f1b99f
-  harness/payload/programs/translation/prompts/kinds/constraints.md: c0cebbf662cf252035586162c70cc168c65c786c6c430d198bd6d39f8487621f
+  harness/payload/programs/translation/prompts/kinds/constraints.md: ee953f9c87d28d6c88688b82c2b78efd2249858c06f17f8631caa0ad8b0f9c62
+  harness/payload/programs/translation/prompts/kinds/item-type.md: 3368cb4660c44778921226393acc3c2b01501bb2f3f822765d4e5e106f0c211a
   harness/payload/programs/translation/prompts/verifier.md.j2: ab74607897ea6f74d38871c343f6855eb92a6c57534d5bcb5992ee67f1f50a94
   harness/payload/programs/translation/publish.py: a98f0cddbcb593d6b3ae2ad10406cc54b086b7daa7e059af33c978cb2eb4391f
   harness/payload/programs/translation/pull_request.py: 763bce905e2fcc37bb56f55d318bd278f667baab674467b0198b24a884907c07
@@ -448,7 +449,7 @@ files:
   harness/payload/programs/translation/refusals.py: a3ffb4650a9457a312e296a6059d93be60bcc8031b0e8d48f93e7041380ce0c8
   harness/payload/programs/translation/rerun.py: 8ea71885aae6a2b41de799f53c7e82bd947aa3af0f2a2d934a3a6e3807404e48
   harness/payload/programs/translation/upstream.py: 51b7f59946c494ae0ec3685a8758aab401eef5443cc21a536054c10a59065879
-  harness/payload/programs/translation/value_types.py: f513dc7c45c43108f2e6e77c5a0b137a914e008f7b265de3127aed4f0191242c
+  harness/payload/programs/translation/value_types.py: c1a768a77924ef3068d61a7cfc8cab8577d410a8e4ac5800acccfaa1963a81e8
   harness/payload/programs/typescript/__init__.py: 079354473e2fac2f8ac59586f27eac63ecdb16f115bd1820ba6d9b6a2f2eae55
   harness/payload/programs/typescript/ambient.py: 8f885aff6c916f08e7ee7fe0f5abc44830a15a0f3ef1afe0e2d663169b21e48b
   harness/payload/programs/typescript/application.py: 8ec5000477a24bc8d0755e20684d60f7f628b303b016705176ef4d7bcc26febb
@@ -458,7 +459,7 @@ files:
   harness/payload/programs/typescript/clones.py: 10c71908fb4154d3a3744880785c482d1f58dcc19c3b3b737302d632a4366a1d
   harness/payload/programs/typescript/contract_tests.py: 5526c6076553df1a75610f8c1b9f1c947baccd7dfddb786a1f66e222e250355d
   harness/payload/programs/typescript/declared_types.py: f9ddcbb39c59b120f4abadc01a9374ee6f76f5273ba6f0aae424c2c39e7446f0
-  harness/payload/programs/typescript/domain.py: 6df83543a2d41c3cc4c0230471c7b6b3d7635f4e899cbd42a6e7f12432a646a8
+  harness/payload/programs/typescript/domain.py: 8f1d9c281a1a11af4dcab766e279daf6b3fb37ace68a908d520c1945620a72e6
   harness/payload/programs/typescript/emitter.py: e5848158ea66726b6fa41ddad905c166a444b59e18357ba921739ee937b008f6
   harness/payload/programs/typescript/exhaustiveness.py: 9d119f8725b326715e84265d4d71fa34e9561b822880f213ba7ae161120dfd15
   harness/payload/programs/typescript/http.py: 835d3ac2de5f25e25e44eb23156d4f6ed0ccb443b5a5870ac455c4c924cbbb23
@@ -474,12 +475,12 @@ files:
   harness/payload/programs/typescript/pins/safeties.eslint.json: 5c4844b4bde088fc1cc20b3655031c3a3b0d1e3c337d07aaeaabea5e4bfc70a6
   harness/payload/programs/typescript/places.py: 2865e52e11a8ce927d5d8112b98191f54337ed6a7d5db16fcd0dcc3995b32de3
   harness/payload/programs/typescript/policy.py: e18030fe5c6ca0a3ac56249865101d221bf847ecf73cb3596f4729e6636e7cb7
-  harness/payload/programs/typescript/primitives.py: 9c0fe017903aab407b1df6dc3c0a3bffaf93cfa75d4d7077141ef3d738058246
+  harness/payload/programs/typescript/primitives.py: 4a9169e134e4ad9e29584b4c18288fbe22e5d34774049a5e72905b5894d8f144
   harness/payload/programs/typescript/profile.py: 8e63878c714ad77dca9524494b5241e1e363aead2f74553728f35fc862361d3f
   harness/payload/programs/typescript/read_model.py: fc788b9056959f479a6f26dbb92f73f7aba7a0174ab01bb6bc10b46a98196418
   harness/payload/programs/typescript/rejection_sites.py: 9b21f4d4b5e2c1bc872b7d73aba107d787704f5ad4c1c905cf153286d628ac7c
   harness/payload/programs/typescript/rendering.py: 3c91ab44d99153052800c24c6abe156496421e2e9ccbda06093e902dfbcbdf4d
-  harness/payload/programs/typescript/scenario_tests.py: 9509487ca65134b0d893acb65fceeb9a116c244b195be7837a75fbdab7b054bb
+  harness/payload/programs/typescript/scenario_tests.py: 2c389e9e60a2d0c15a730f0b5aff5847499acc7e39563770b80be547ce74b0ad
   harness/payload/programs/typescript/scopes.py: c063c281b9c2bc48dc55db9a1165dd28c397acdd271c8ebd1b7bf2857c705b43
   harness/payload/programs/typescript/switches.py: 4fdc77fa4ef85a84767bee079069d8985cee15cd5787193c3f648e27ee5cb58f
   harness/payload/programs/typescript/symbols.py: d5f2ffd8d27bb19b5a2ea071bc16bdb131f77193a9d69ab356dd9c5050bcf685
@@ -520,7 +521,7 @@ files:
   harness/payload/programs/typescript/templates/serving-regions.ts.j2: 86b1bd0939cadfa081c24f8fccc45fa91d7968fd5755b4a107f66ee71128aa5b
   harness/payload/programs/typescript/templates/validate-probe.ts.j2: d639b8823a937786b463dcc50b7ddc3d2a5330a0444588cde9dee47869dbc007
   harness/payload/programs/typescript/templates/validate-scaffold.ts.j2: 1298be75738e3c509a7f94ccafeb30863f7292560c392f8f96d7dc5fa2c7fa55
-  harness/payload/programs/typescript/templates/value-types.ts.j2: c0f9c70c6ac203009656cff1c7236ac9b9b43775764c47d3efba733601843615
+  harness/payload/programs/typescript/templates/value-types.ts.j2: b0fcea6a15a5e6b17f3c6fcba36cc930e972ac9a1dad98248ffd0ec7e109f8ca
   harness/payload/programs/typescript/templating.py: 2b424e06c0c8c57ed7b3f90eb2016dc938e305a9893144be38b03f8ab44761e7
   harness/payload/programs/typescript/titles.py: ecf04d64fb45f8bae27c336fd5424334feeaadd7604e5b858f1e76af7d497533
   harness/payload/programs/typescript/updates.py: 6d499a6300bc2e4ae4c31b6e1623651e1cb4113075969825f8fe5f83b08b5593
@@ -536,21 +537,22 @@ files:
   harness/payload/reference-model/.claude/rules/source.md: b4dbd84ab145bcdbe5bcf149f01ccd7354e7b2da8e0d2b532ffe4f5fcc6182ca
   harness/payload/reference-model/.claude/rules/tests.md: 3230d2a0f62559e1960cc4ad2a728e309e7624f07ab1c50efa58fa7c2fc26640
   harness/payload/reference-model/.gitattributes: f7396d4ed059a1e2de04456ef385640fa3f13af2189ec9b1c5d6dae8f499bc1e
-  harness/payload/reference-model/README.md: afc9bef253aed2b662f84c00221fd60c94b5c78e78c06a5066a37c75aefa1c9f
+  harness/payload/reference-model/README.md: c62411ee590f2474c1e5d7d03ccc19f77e67de16941ef96e2e03461eb226749d
   harness/payload/reference-model/code-model/booking.yml: 94e21fe9fffb9031d4dadba79d7e0611d2ae81f1b92fe4334cdc3e392dd461ad
-  harness/payload/reference-model/code-model/context.yml: cf65784976428c54702cb89ae4f08642cc62cc2ce48bcf67a576ecebf76c3428
+  harness/payload/reference-model/code-model/context.yml: 837e798dd87973aae48f131bb6d756d1f00931017e30656929f033b8fb3b4b85
   harness/payload/reference-model/code-model/room.yml: 4f8dba153f18bbdf39d4c8db4fd5cbe4d39715b4beb2432a14e3eef6a9d97e9d
-  harness/payload/reference-model/code-model/translation.yml: 7b838b304697d9e32b7e7081c44a1651dbed52163a2629443c4f0266ad8f0049
-  harness/payload/reference-model/context-model/context.yml: 970a5a4c89f89557c4dd7491882231895ee704ed949f440ecdc720374ef22144
+  harness/payload/reference-model/code-model/translation.yml: fbb8166b290857eea05d232b69dcec6df8aa32a46c08592fcb52ef8dbdd17db5
+  harness/payload/reference-model/context-model/context.yml: f46e6e55b4c9fb06aa9218e70ee71a2eab53ad384f152f1d779a490decae813a
   harness/payload/reference-model/context-model/slices/add-seat.yml: 6944c43f4fb49bbfb1688ed4d1434e50df940be3bf22cc015bc4fbe4085aa9ae
   harness/payload/reference-model/context-model/slices/book-room.yml: d8cadafc1a6dd9ff5667a721fd015781c1664d8e783180f3e5dca64396e6e6ec
   harness/payload/reference-model/context-model/slices/change-capacity.yml: a5fc56ff0838702d464e2337330d986b3398fbecec31dc19e26692e03402e9a1
   harness/payload/reference-model/context-model/slices/confirm-booking.yml: 1a8bbb1dccbd5156c0a5df068b9d11910ef1677bc5b5ecf21e7f63125a1a5aae
   harness/payload/reference-model/context-model/slices/quote-price.yml: a88f8fa7bcfce3639a586af834541222629989b97ec6e72caa6d0833d70eb722
+  harness/payload/reference-model/context-model/slices/rank-layouts.yml: 817c4e8f0d12d3e1bc58f243370a0007c790b87ee8474ccd5069232baea0f4f4
   harness/payload/reference-model/context-model/slices/register-room.yml: de19d4fbbd591a3d2b27609963d44086cf6191842e3ef785ee9792b787079d2c
   harness/payload/reference-model/context-model/slices/room-bookings.yml: 56cdf80b266560a95d9d3824ab58d2ce7578d4016115c8a78cf8bc9711a7df63
   harness/payload/reference-model/context-model/slices/withdraw-room.yml: 1ca169e130712112dd775a867590db5568a2854a3d670974bc5c2e50d48bee61
-  harness/payload/reference-model/region-manifest.yml: d1ec163d53169b2e66d25a3460f3e3aba864484f1dba0db069b4cef5de9e7eb8
+  harness/payload/reference-model/region-manifest.yml: a650e65ee7d16c8dcce74cbd4c8a678b015aee446de3b0cadc2b2961f565d467
   harness/payload/reference-model/src/application/add-seat/add-seat.ts: 560128b728f81b3e5c6f86d1b8efe20b778bf325e212bfba64845b07a4fcd06f
   harness/payload/reference-model/src/application/book-room/book-room.ts: 0f47e7977c33f4b2799fe4446ee468bd12979946520a6392dddac265ad9d7f28
   harness/payload/reference-model/src/application/change-capacity/change-capacity.ts: c8fda0bd827ebfb1b997a3b1518d9e77ece12189a1c988f91e6b28c61ff97dc5
@@ -573,11 +575,13 @@ files:
   harness/payload/reference-model/src/domain/model/room/room-repository.ts: f5f9ef7dca9abc62f0d21d63aa4d070b86efaa8061ea1d20f137931a824e5dd1
   harness/payload/reference-model/src/domain/model/room/room.ts: 30e7f5a1b2efb7250a48d7aa2ace450d04b9ecdeab9933c069e65b6267399ad7
   harness/payload/reference-model/src/domain/model/room/withdraw-room.decide.ts: bedeb9bda4cdec7ec1907606dd1753ea1b1841183ba11c3ed433a5edb9c3da40
-  harness/payload/reference-model/src/domain/model/value-types.ts: 1ce1b680820808cb2a17bcc26f05b3a8a9c05cb55ca07706973b3e9121b1a619
+  harness/payload/reference-model/src/domain/model/value-types.ts: 1616d8080dbc497e34947cc88bd046676d6334805768ae4ccde3201e3c135274
   harness/payload/reference-model/src/domain/service/falls-on-a-weekday.service.ts: 465582aba2dd53b8b81ca32370e5fc2e14f8fc84e04b8c5986fffaec2fdc166a
   harness/payload/reference-model/src/domain/service/falls-on-a-weekday.ts: d71698b9de5931ceec0e4dca83fd7c508dfce944fc0f61148af1f196e5ff653f
   harness/payload/reference-model/src/domain/service/quote-price.service.ts: 641e6f07ef8fe1748c876137c6a2f32cd9e76a323e04aa9e336506b62d010788
   harness/payload/reference-model/src/domain/service/quote-price.ts: 2602079a3d6b057185d5919e43fe69ee0d739361bd7eee70089f092cbe65ef43
+  harness/payload/reference-model/src/domain/service/rank-layouts.service.ts: 9e287eb17ae87c0f0eb9f38867f7880066ce24ace5026d0653c73756dead94ee
+  harness/payload/reference-model/src/domain/service/rank-layouts.ts: 92d43e01400bbf77bdf57b8be170006f5d71f5247bc5486c1017b37cc2596230
   harness/payload/reference-model/src/domain/shared/crash.ts: 3dfad2e3a651dff7f659dc398c7fb876501e9ebcc401c7bbb77a8c2ee8158f26
   harness/payload/reference-model/src/domain/shared/decision.ts: e371d7edb76609ceef82a5d4db76918d790510a11fb47ac124631a451e576d44
   harness/payload/reference-model/src/domain/shared/deep-readonly.ts: 2b983dd51a35382b0dae6543f0e0c91a3bc7e498d4b2028957e94ae551f5c609
@@ -610,6 +614,7 @@ files:
   harness/payload/reference-model/tests/domain/model/booking/booking-repository.contract.ts: 78ee121fbdd8a7d71a08732b5ee811c66e0c110a448190b27dbf420d75bbf4c8
   harness/payload/reference-model/tests/domain/model/room/room-repository.contract.ts: 5b72a77e3ba7e213a0653d037372ba9b5b7d0b21539e625f819e39c69769f129
   harness/payload/reference-model/tests/domain/service/quote-price.scenarios.test.ts: c982023c1d13558cd4b25d05b5f4ab880b3f0496e508fb247fbfa5ff0d70691a
+  harness/payload/reference-model/tests/domain/service/rank-layouts.scenarios.test.ts: bd2cbe0533143f3edc7080828751f7a2c0cd9838e0ec5b8a635c941e828bca61
   harness/payload/reference-model/tests/infrastructure/di/composition-root.integration.test.ts: 6a5a9b81fcf01d9d9b1274f83831698e0a5eb414c9a2e1c34c835db4aab1242b
   harness/payload/reference-model/tests/infrastructure/persistence/inmemory/in-memory-booking-repository.contract.test.ts: bc47ad5d493676afd48b8a5cfa2b7e9d91724f6c78e6298e97ecf9b16a9b5421
   harness/payload/reference-model/tests/infrastructure/persistence/inmemory/in-memory-room-repository.contract.test.ts: 587e4372de148797b8a1c0b64692854c171e3260976b074641a3557c7f9f68bd
@@ -623,16 +628,17 @@ files:
   harness/payload/reference-model/trust-ledger/change-capacity.yml: e2ef4aebe080bd91d7e1db22dfbbbd2d03861361f51535973b030b96a88bed2b
   harness/payload/reference-model/trust-ledger/confirm-booking.yml: ec37c2f868f08bf2f57f3fe870e7bebf6b68309ac2ad6cd279c9d2941c81cb35
   harness/payload/reference-model/trust-ledger/quote-price.yml: d32be7e8a054fe7d60b7f99ef0007a67e15be2d97117dbc61a4ce5f3f2220173
+  harness/payload/reference-model/trust-ledger/rank-layouts.yml: 3563e5988804e3ea5031ed7e5fa449ae1f01613ab71af17b90e69b6d51602cf0
   harness/payload/reference-model/trust-ledger/register-room.yml: a609104919ef9ff3dd94da1ea24d9bd537e952fe17c2522116cb5f33024d06b1
   harness/payload/reference-model/trust-ledger/room-bookings.yml: 2db4749c1bd7d5cce8540535001c5631f706e09003dc134cec393b9ddff11c7a
   harness/payload/reference-model/trust-ledger/withdraw-room.yml: f973bb6c7f68c87cacad03ff05e59998228e0439623fb8fdb5bcca667645fd85
-  harness/payload/reference-model/wire-declaration/openapi.yml: 9a13d3866e8e42f74061b457d5006ae21567c6a54554ae9e53ebdbf37d028f3a
+  harness/payload/reference-model/wire-declaration/openapi.yml: 7488d7ac6c264967a66456d1f1b9c03d54ce8a6abdbb2c6f1b1990f801a127fd
   harness/payload/reference-model/wire-mapping/http.yml: 84004f80f91f113351830e2f6ceceb23c96df880afe142f6fbdb4ed2de26048a
   harness/payload/schemas/always-on-cap.schema.json: a9ea85d3f48a1666d47f2d3068ba8becf54a4cb3631adf13b0a240b9c373fdc2
   harness/payload/schemas/big-picture-board.schema.json: d4cdbfa84f782e0120737c42826eafa0e535c3dca164d326502ffa6faf7e9dfe
   harness/payload/schemas/clone-gate.schema.json: 3f074c25dd6b17800d1ae5a76f1bb0d7e35da6b3c51f913e14081e2202a34f05
-  harness/payload/schemas/code-model.schema.json: b79a2c6354d04194539d9398f0235a3fb01eef464d589291ea556e085b499cc4
-  harness/payload/schemas/context-model.schema.json: 64070c3887e70fcdc672eaa90d5e8d2e1405b0a3c11c461e0338e57cd7d1611d
+  harness/payload/schemas/code-model.schema.json: cf354c5bda11637c7ee4f09ecd533904a07441d0511251cb57e11d7a4ea2f253
+  harness/payload/schemas/context-model.schema.json: 2596d52e29bdc1d6149cb4c5282378688166cdb08f7a5d353d215270da6aaf13
   harness/payload/schemas/dependency-allowlist.schema.json: 34038c2cc91f023f0d472e7b8b809457d767755d4a98568451cf837a1db9adf4
   harness/payload/schemas/deviation-record.schema.json: c0603d04664f62a2f0a15ca7e9a689cd67e46129918db3832f553e35106b5bbc
   harness/payload/schemas/dispositions.schema.json: 53ba0821677e923c83aa485260abc8435054f7b5338227fc18fbf244ce206783
@@ -656,7 +662,7 @@ files:
   harness/payload/schemas/ticket-record.schema.json: 35ccbf232fbdacc3032fc1b9bd78183da3139e4522bdb59dfe356baa097dcd5f
   harness/payload/schemas/touchpoint-record.schema.json: 104584d7aec0ea66e776a924ec7545ae6ac0e0149c6464009b50a3d05b7d25db
   harness/payload/schemas/translation-answers.schema.json: b755efff3d85f8e47b370a041303f3ba300be479dd8c4467d6e1a907cf268ec4
-  harness/payload/schemas/translation-ledger.schema.json: 5f042e842de0bbe8ec4c4ac7e869f37f55fb9070fea2a7ec8e2d9c48d26e0b7a
+  harness/payload/schemas/translation-ledger.schema.json: 9201f0b081477c512cfed40d9c164cb86ca4e3a30ad38167dc0152991362342b
   harness/payload/schemas/trust-ledger-entry.schema.json: 381c67e796f73aa3ae32f65043c15a3d70f9446b799afddcd765d6c954eee5e4
   harness/payload/schemas/wire-mapping.schema.json: feb9d78c11cf7ff8e866bf5df20fece1f70400d2b5bfc3ad8f8f0caaa9a9b0e2
   harness/payload/skills/ask-harness/SKILL.md: 5a73e4c38dc07bd36c5506f4a044633d0bc575fe34584c6ee687529d895f84f9
@@ -688,7 +694,7 @@ files:
   harness/payload/skills/design-storm/steps/6-branches.md: 7879d1e8a1eb38b3eb8b440cb74f19b1a71894ce2a0d417f2f6b3f37a3726781
   harness/payload/skills/design-storm/steps/7-are-we-over.md: 8e887e378075b9b413d1424bba7fafa1221604e21443f42df8f2b74bbfd8e1e4
   harness/payload/skills/design-storm/steps/8-persona-pass.md: 7177027fe7818b951555497291ebf5ca9e37cb054ebee074da2d7a602e8281b0
-  harness/payload/skills/design-storm/steps/9-write-up.md: ae7dd4529a91e24e49f1ac0477eebcca45bdd27fbfc1f1e38c844a8d53fcff99
+  harness/payload/skills/design-storm/steps/9-write-up.md: 42c3fa889d6fbd97c060f2d2a98859826b4e292fbf2b1b27459f28f25b8a1aa8
   harness/payload/skills/domain-modeling/ADR-FORMAT.md: 944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0
   harness/payload/skills/domain-modeling/CONTEXT-FORMAT.md: b6c27b8fa75a5afdba7c04d7addaea4f16d5e6f9e7974dc47bf7a38a5055aac2
   harness/payload/skills/domain-modeling/SKILL.md: bb77e778f2aa304335e26f1dbffd72109f10cf07c2a8d27acf35ff4760b441f2

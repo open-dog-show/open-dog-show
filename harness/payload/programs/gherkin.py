@@ -16,6 +16,7 @@ view of the model, its text rendering, the Spec and the board viewer's page,
 reads the same.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -280,14 +281,19 @@ def _joined(parts: Sequence[tuple[Word, ...]], last: str) -> tuple[Word, ...]:
 
 
 def _spelled(value: Datum) -> str:
-    """Return a value as one cell holds it: text as it is, a value's attributes each by name."""
+    """Return a value as one cell holds it: text as it is, a value's attributes each by name.
+
+    A list is its items in order, in brackets.
+    """
     if isinstance(value, str):
         return value
-    return ", ".join(f"{name} {_attribute(datum)}" for name, datum in value.items())
+    if isinstance(value, Mapping):
+        return ", ".join(f"{name} {_attribute(datum)}" for name, datum in value.items())
+    return f"[{', '.join(_attribute(item) for item in value)}]"
 
 
 def _attribute(value: Datum) -> str:
-    return value if isinstance(value, str) else f"({_spelled(value)})"
+    return f"({_spelled(value)})" if isinstance(value, Mapping) else _spelled(value)
 
 
 def _table(rows: Sequence[Data]) -> Table:

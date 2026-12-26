@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+
+slice: Rank layouts
+rules:
+  - name: A layout that seats more ranks first
+    category: happy path
+    scenarios:
+      - title: The one where a workshop layout outranks a lecture layout
+        test:
+          file: tests/domain/service/rank-layouts.scenarios.test.ts
+          name: "Rank layouts › Rule: A layout that seats more ranks first › The one where a workshop layout outranks a lecture layout"
+actors: []
+fills:
+  - region: Rank layouts service
+    file: src/domain/service/rank-layouts.service.ts
+generated:
+  - src/domain/service/rank-layouts.ts
+  - tests/domain/service/rank-layouts.scenarios.test.ts
+translation: code-model/translation.yml
+unresolved: []

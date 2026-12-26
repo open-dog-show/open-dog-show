@@ -17,6 +17,7 @@ of the check as its hunk. A Legacy context has no Fill file and no flag.
 
 import re
 from collections import defaultdict
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from payload.programs.candidates.script import CandidateScript
@@ -36,7 +37,7 @@ from payload.programs.scenario_names import full_name
 from payload.programs.typescript.checked_literals import find_checked_literals
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping, Sequence
+    from collections.abc import Iterator, Sequence
 
     from payload.programs.context_model import Data, Datum, Scenario, Slice
     from payload.programs.gates.fill_files import FillFile
@@ -54,7 +55,7 @@ def _values(datum: Datum) -> Iterator[str]:
     if isinstance(datum, str):
         yield datum
     else:
-        for nested in datum.values():
+        for nested in datum.values() if isinstance(datum, Mapping) else datum:
             yield from _values(nested)
 
 
