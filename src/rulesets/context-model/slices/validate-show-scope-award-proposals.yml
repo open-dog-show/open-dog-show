@@ -5,6 +5,128 @@ rules:
     - name: A valid set of proposals is accepted
       category: happy path
       statement: A set of show-scope proposals gets the verdict valid when each proposed Dog is a candidate in one of its Award's feeder streams with a Grade on the Award's minimum Grade's scale and at least as good, and every non-discretionary Award that is eligible is proposed.
+      scenarios:
+          - title: The one where Best in Show goes to the Best in Group winner graded excellent
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals:
+                          - awardTypeId: bis
+                            entryRef: entry-1
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: valid
+                        refusals: []
+          - title: The one where a discretionary Best Veteran is left ungiven
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                          - awardTypeId: best-veteran
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'true'
+                            feeders:
+                                - kind: class
+                                  id: veteran
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                          - feeder:
+                                kind: class
+                                id: veteran
+                            candidates:
+                                - entryRef: entry-5
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                      proposals:
+                          - awardTypeId: bis
+                            entryRef: entry-1
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: valid
+                        refusals: []
+          - title: The one where Best Puppy has no qualifying candidate and is left ungiven
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                          - awardTypeId: best-puppy
+                            scope: show
+                            minimumGradeId: very-promising
+                            discretionary: 'false'
+                            feeders:
+                                - kind: class
+                                  id: puppy
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                          - feeder:
+                                kind: class
+                                id: puppy
+                            candidates:
+                                - entryRef: entry-2
+                                  gradeId: promising
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                          - gradeScaleId: fci-puppy
+                            grades: [very-promising, promising, less-promising]
+                      proposals:
+                          - awardTypeId: bis
+                            entryRef: entry-1
+            when:
+                service: Validate show-scope Award proposals
+            then:
+                result:
+                    verdict:
+                        outcome: valid
+                        refusals: []
     - name: A Dog outside the Award's feeder streams is refused
       category: alternative path
       statement: A proposal whose Dog is in no Candidate Stream keyed by one of the Award's Feeders gets the refusal as its verdict, naming the Dog and the Award.
