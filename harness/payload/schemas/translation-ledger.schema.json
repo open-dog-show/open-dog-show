@@ -38,7 +38,7 @@
         "element": { "$ref": "#/$defs/name" },
         "kind": {
           "enum": [
-            "base primitive", "attributes", "constraints", "data boundary", "local identity",
+            "base primitive", "attributes", "item type", "constraints", "data boundary", "local identity",
             "external event field", "decision key", "read model key", "policy form", "condition",
             "pattern", "storage", "exposure", "guarantor", "consumed event"
           ]
@@ -54,7 +54,7 @@
       },
       "allOf": [
         {
-          "if": { "properties": { "kind": { "enum": ["base primitive", "local identity", "external event field", "policy form", "pattern", "storage", "exposure"] } } },
+          "if": { "properties": { "kind": { "enum": ["base primitive", "item type", "local identity", "external event field", "policy form", "pattern", "storage", "exposure"] } } },
           "then": { "properties": { "choice": { "$ref": "#/$defs/name" } } }
         },
         {

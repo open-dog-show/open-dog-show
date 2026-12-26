@@ -11,10 +11,18 @@
     "fields": { "type": "array", "items": { "$ref": "#/$defs/fieldName" }, "uniqueItems": true },
     "sentence": { "type": "string", "minLength": 1 },
     "data": {
-      "description": "Example values by field name; a value is text, as the outside would write it, or a value with attributes, its attributes' values by name (ADR-0058).",
+      "description": "Example values by field name (ADR-0058, ADR-0087).",
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/fieldName" },
-      "additionalProperties": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/data" }] }
+      "additionalProperties": { "$ref": "#/$defs/datum" }
+    },
+    "datum": {
+      "description": "One example value: text, as the outside would write it; a value with attributes, its attributes' values by name; or a list of values, in order. A list given directly inside a list is the model check's to refuse, not the schema's.",
+      "oneOf": [
+        { "type": "string" },
+        { "$ref": "#/$defs/data" },
+        { "type": "array", "items": { "$ref": "#/$defs/datum" } }
+      ]
     },
     "boardMark": {
       "description": "The clock's or the id generator's glyph carried onto a field (ADR-0026).",

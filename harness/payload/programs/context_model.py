@@ -8,11 +8,11 @@ lets such a part be missing, and the typed value then holds it empty or as
 None. The cross-element constraints are not checked here.
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, TypeIs, cast
 
 from payload.programs.files import read_yaml
 from payload.programs.names import pascal
@@ -32,11 +32,20 @@ FROM_THE_ACTOR = "from the Actor"
 # One document's raw mapping, as the schema has already shaped it.
 type _Doc = Mapping[str, Any]
 
-type Datum = str | Mapping[str, Datum]
-"""One example value: text as the outside would write it, or a value's attributes by name."""
+type Datum = str | Mapping[str, Datum] | Sequence[Datum]
+"""One example value: text as the outside would write it, a value's attributes by name, or a list.
+
+A list's items are in order (ADR-0087); a list given directly inside a list is
+the model check's to refuse.
+"""
 
 type Data = Mapping[str, Datum]
 """Example values by field name."""
+
+
+def is_list(datum: Datum) -> TypeIs[Sequence[Datum]]:
+    """Whether an example value is a list: neither text nor a value with attributes."""
+    return not isinstance(datum, str | Mapping)
 
 
 class BoardMark(StrEnum):

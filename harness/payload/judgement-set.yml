@@ -3551,7 +3551,8 @@ rows:
 - id: HAR-GATE-MODEL
   section: gates
   judgement: Code-model constraints, including the Actor mark's, a policy condition's and the Wire mapping's,
-    and a domain service with no port, which its schema refuses; one constraint carries its own id below
+    and a domain service with no port, which its schema refuses, and a list's items no list; one constraint
+    carries its own id below
   rung: '2'
   context: stormed
   where: [gate job, Translation PR]
@@ -4186,7 +4187,8 @@ rows:
     so it must be well formed before anyone signs it: every Rule under an element, every invariant reached
     by a Rule with a rejecting Scenario or a Guarantor, every name declared, every command with a source
     and one fulfiller, every read-model field carried by an event its Slice''s Scenarios give, every lifecycle
-    state reachable and every command allowed in some state, no Hot spot open. A script checks it, reporting
+    state reachable and every command allowed in some state, every field a list in all its Scenarios or
+    in none and no list directly inside a list, no Hot spot open. A script checks it, reporting
     gaps mid-storm and failing at the close and in CI.'
   cases: [SF]
 - id: HAR-SPEC-01

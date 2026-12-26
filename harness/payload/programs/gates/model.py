@@ -7,7 +7,8 @@ declared, and to its shape: every state field set by some event, every member
 entity identified by an id type and every member an event adds fully set, every
 lifecycle state reachable and every command allowed in some state, every
 read-model field traced to an event field, and every field bound from the
-Actor carried by every allowed actor; every Existence check on another
+Actor carried by every allowed actor, and every list value type's items no list
+(ADR-0087); every Existence check on another
 aggregate, its field typed by that aggregate's id type and its rejection one
 of the command's, carrying only fields the command carries (ADR-0078);
 and to its policies' conditions (ADR-0062):
@@ -43,6 +44,7 @@ ALLOWED_NOWHERE = Rule(ROW, shape.ALLOWED_NOWHERE, ROW)
 UNTRACED = Rule(ROW, shape.UNTRACED, ROW)
 NOT_CARRIED = Rule(ROW, shape.NOT_CARRIED, ROW)
 DRAWN_UNWIRED = Rule(ROW, shape.DRAWN_UNWIRED, ROW)
+LIST_OF_LIST = Rule(ROW, shape.LIST_OF_LIST, ROW)
 EXISTENCE_NOT_AN_IDENTITY = Rule(ROW, existence.NOT_AN_IDENTITY, ROW)
 EXISTENCE_UNDECLARED = Rule(ROW, existence.UNDECLARED, ROW)
 EXISTENCE_UNBUILDABLE = Rule(ROW, existence.UNBUILDABLE, ROW)
@@ -64,6 +66,7 @@ RULES = (
     UNTRACED,
     NOT_CARRIED,
     DRAWN_UNWIRED,
+    LIST_OF_LIST,
     EXISTENCE_NOT_AN_IDENTITY,
     EXISTENCE_UNDECLARED,
     EXISTENCE_UNBUILDABLE,

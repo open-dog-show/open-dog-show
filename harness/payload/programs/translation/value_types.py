@@ -19,6 +19,17 @@ own words: a declared constraint only the violation whose text the generator
 writes for it, any other a `validate` Rule, the Rule that names it. Where an
 invariant Rule names a declared constraint as its Guarantor, that Hole is the
 Guarantor's content.
+
+A field whose examples are lists is a list value type, named from the field,
+with no Hole (ADR-0087). The name of its items' type is a Hole, its candidate
+the list's singular; a singular that names a known identity types the items by
+its id type, with no Hole. The items are derived from every example's items
+as any value is, their Holes keyed by the list's element and `[]`, such as
+`Layouts[].label`, and a nested list the same way; no Input gate refuses a
+list today, a list being refused in a command's fields, so an item's Holes
+have no violations to judge against. A list's constraints Hole
+offers only its item count and `validate`. A field every example of which is
+an empty list shows nothing of its items, so its Slice is returned.
 """
 
 import re
@@ -26,8 +37,8 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from payload.programs.code_model import Primitive, TypedField, ValueType
-from payload.programs.context_model import GuarantorKind, Rejected
+from payload.programs.code_model import Constraints, Primitive, TypedField, ValueType
+from payload.programs.context_model import GuarantorKind, Rejected, is_list
 from payload.programs.generator.checks import (
     DATE_PATTERN,
     VIOLATION_SEPARATOR,
@@ -59,6 +70,8 @@ if TYPE_CHECKING:
     from payload.programs.translation.examples import Violation
     from payload.programs.translation.holes import Evidence
 
+# What a list value type may declare: how many items it holds, and its validate Rules.
+LIST_FORMS = ("min_length", "max_length", "validate")
 CONSTRAINT_FORMS = (
     "min_length",
     "max_length",
@@ -107,6 +120,29 @@ class _Spot:
     data: tuple[Datum, ...]
     violations: tuple[Violation, ...]
     guarantors: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class _Item:
+    """A list's item type: its name, and, for a value type, the element its Holes sit on."""
+
+    name: str
+    element: str | None = None
+
+
+def item_candidate(name: str) -> str:
+    """Return the singular of a list's name, the candidate for its item type's name.
+
+    No rule turns every plural into its singular, so a name with no plural
+    ending gives `<name>Item`, and the filler names it.
+    """
+    if name.endswith("ies"):
+        return f"{name[:-3]}y"
+    if name.endswith(("sses", "xes", "ches", "shes", "zes")):
+        return name[:-2]
+    if name.endswith("s") and not name.endswith("ss"):
+        return name[:-1]
+    return f"{name}Item"
 
 
 def value_types(drafting: Drafting, names: Iterable[str]) -> tuple[ValueType, ...]:
@@ -171,9 +207,88 @@ class _ValueTypes:
         return self.derive(spot)
 
     def derive(self, spot: _Spot) -> list[ValueType]:
+        if any(is_list(datum) for datum in spot.data):
+            return self.listed(spot)
         if with_attributes(spot.data):
             return self.with_attributes(spot)
         return [self.single(spot)]
+
+    def listed(self, spot: _Spot) -> list[ValueType]:
+        """Return the list value type of `spot`, then its item type's, nested ones among them."""
+        items = tuple(item for datum in spot.data if is_list(datum) for item in datum)
+        if not items:
+            question = (
+                f"every example of {spot.element!r} is an empty list, which shows nothing of"
+                " what it holds: what are its items?"
+            )
+            raise SliceReturnedError(self.slice_showing(spot.field), question)
+        item = self.item_type(spot)
+        derived = [self.list_type(spot, item.name)]
+        if item.element is None:
+            return derived
+        item_spot = _Spot(item.name, item.element, spot.field, items, violations=())
+        return [*derived, *self.derive(item_spot)]
+
+    def item_type(self, spot: _Spot) -> _Item:
+        """Return the list's item type: its name, and where its Holes sit unless an id type."""
+        candidate = item_candidate(spot.name)
+        identities = {pascal(name) for name in self.drafting.types.identities}
+        if candidate in identities:
+            return _Item(candidate)
+        hole = Hole(
+            element=spot.element,
+            kind=HoleKind.ITEM_TYPE,
+            options=(candidate,),
+            candidate=candidate,
+            evidence=self.shown(spot),
+        )
+        name = choices.text(self.drafting.judge.choose(hole), hole)
+        return _Item(name) if name in identities else _Item(name, f"{spot.element}[]")
+
+    def list_type(self, spot: _Spot, item: str) -> ValueType:
+        """Return the list value type of `item`s: how many it holds, and its validate Rules.
+
+        Raises:
+            ChoiceInvalidError: the choice declares any other constraint.
+        """
+        hole = Hole(
+            element=spot.element,
+            kind=HoleKind.GUARANTOR if spot.guarantors else HoleKind.CONSTRAINTS,
+            options=LIST_FORMS,
+            candidate={},
+            evidence=self.shown(spot),
+        )
+        choice = self.drafting.judge.choose(hole)
+        declared = choices.constraints(choice, hole)
+        counted = replace(declared or Constraints(), min_length=None, max_length=None)
+        if counted != Constraints():
+            msg = (
+                f"the {hole.kind} of list {spot.element!r} declare more than how many items:"
+                " a list declares only how many items it holds"
+            )
+            raise ChoiceInvalidError(msg)
+        validate = choices.optional_names(choices.mapping(choice, hole), "validate", hole)
+        return ValueType(spot.name, constraints=declared, validate=validate, list_of=item)
+
+    def slice_showing(self, field: str) -> str:
+        """Return the name of the first Slice whose Rules show `field`.
+
+        Raises:
+            NotDerivedError: no Slice's Rules show the field.
+        """
+        rules = set(self.drafting.examples.rules.get(field, ()))
+        found = next(
+            (
+                s.name
+                for s in self.drafting.board.model.slices
+                if any(r.name in rules for r in s.rules)
+            ),
+            None,
+        )
+        if found is None:
+            msg = f"no Slice's Rules show the field {field!r}"
+            raise NotDerivedError(msg)
+        return found
 
     def with_attributes(self, spot: _Spot) -> list[ValueType]:
         if spot.guarantors:

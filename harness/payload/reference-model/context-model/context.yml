@@ -2,10 +2,10 @@
 # harness owns, never a context of any target. It grows one construct at a time
 # until it exercises each once; today it holds four command Slices on a room
 # with a lifecycle and its seats, two of which call a domain service, a booking
-# decided over the room's other bookings, that domain service, a policy the
-# Mail service fulfils, and a read model, with an actor that acts for its
-# building and one that acts for none, two roles of one staff member who both
-# book rooms.
+# decided over the room's other bookings, that domain service, one that ranks
+# layouts given as nested lists, a policy the Mail service fulfils, and a read
+# model, with an actor that acts for its building and one that acts for none,
+# two roles of one staff member who both book rooms.
 context: Room booking
 actors:
   - name: Facilities manager
@@ -104,6 +104,9 @@ domain_services:
   - name: Quote price
     inputs: [capacity]
     result: [price]
+  - name: Rank layouts
+    inputs: [layouts]
+    result: [labels]
 external_systems:
   - name: Mail service
     fulfils:

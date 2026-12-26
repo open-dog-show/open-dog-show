@@ -12,9 +12,14 @@ sends a field that an event its Scenarios record marks as the id generator's:
 the board would say both that the actor sends it and that the generator draws
 it, and an id the actor provides carries no mark. Every event of an aggregate
 carries the aggregate's identity field, and so does every command its
-lifecycle allows past the initial state.
+lifecycle allows past the initial state. A field is a list in every
+Scenario that gives it or in none, and no list is given directly inside a
+list (ADR-0087): an attribute is named by its path, the field's name, then
+its own. A field name is one field across the context, whatever element
+gives it, as the Translation types one value type per field name.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -35,17 +40,19 @@ from payload.programs.context_model import (
     Result,
     Rows,
     ServiceWhen,
+    is_list,
 )
 from payload.programs.model_constraints.violation import Violation
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Mapping
+    from collections.abc import Iterable, Iterator
 
     from payload.programs.context_constraints.board import Board
     from payload.programs.context_model import (
         Aggregate,
         Command,
         Data,
+        Datum,
         DomainService,
         Mark,
         Scenario,
@@ -58,6 +65,17 @@ UNDECLARED = "field-undeclared"
 UNFIXED = "fixed-reading-missing"
 IDENTITY_MISSING = "identity-missing"
 SENT = "id-mark-sent"
+LIST_MIXED = "list-field-mixed"
+LIST_IN_LIST = "list-in-list"
+
+
+@dataclass(frozen=True)
+class _Shown:
+    """A Scenario that gives a field: its Slice's file, its title, whether it gives a list."""
+
+    path: str
+    title: str
+    listed: bool
 
 
 @dataclass(frozen=True)
@@ -82,7 +100,55 @@ def scenario_constraints(board: Board) -> list[Violation]:
             for _rule, scenario in slice_.ruled_scenarios
             for v in _scenario(board, slice_, scenario)
         ),
+        *_lists(board),
     ]
+
+
+def _lists(board: Board) -> Iterator[Violation]:
+    """Yield each field given as a list and as a single value, once, and each list in a list."""
+    first: dict[str, _Shown] = {}
+    mixed: set[str] = set()
+    for shown, name, datum in _given_fields(board):
+        if is_list(datum) and any(is_list(item) for item in datum):
+            reason = (
+                f"Scenario {shown.title!r} gives a list directly inside the list"
+                f" {name!r}; name the inner level by an attribute of a value"
+            )
+            yield Violation(LIST_IN_LIST, shown.path, reason)
+        earlier = first.setdefault(name, shown)
+        if earlier.listed != shown.listed and name not in mixed:
+            mixed.add(name)
+            yield _mixed(name, earlier, shown)
+
+
+def _mixed(name: str, earlier: _Shown, shown: _Shown) -> Violation:
+    """Return the violation of a field given both ways, on the Slice that gives the list."""
+    listed, single = (shown, earlier) if shown.listed else (earlier, shown)
+    reason = (
+        f"field {name!r} is a list in Scenario {listed.title!r}"
+        f" and a single value in Scenario {single.title!r}"
+    )
+    return Violation(LIST_MIXED, listed.path, reason)
+
+
+def _given_fields(board: Board) -> Iterator[tuple[_Shown, str, Datum]]:
+    """Yield every field each Scenario gives, attributes and list items' among them, by path."""
+    for slice_ in board.model.slices:
+        for _rule, scenario in slice_.ruled_scenarios:
+            given = (
+                pair for _, data, _ in _data(board, slice_, scenario) for pair in _by_path(data)
+            )
+            for name, datum in given:
+                yield _Shown(slice_path(slice_), scenario.title, is_list(datum)), name, datum
+
+
+def _by_path(data: Data, prefix: str = "") -> Iterator[tuple[str, Datum]]:
+    for name, datum in data.items():
+        path = f"{prefix}{name}"
+        yield path, datum
+        for value in datum if is_list(datum) else (datum,):
+            if isinstance(value, Mapping):
+                yield from _by_path(value, f"{path}.")
 
 
 def sent_marks(board: Board) -> list[SentMark]:
@@ -215,8 +281,8 @@ def _policy_misfits(board: Board, name: str, then: Then | None) -> Iterator[str]
         yield f"issues {then.command!r}, but the policy issues {issues!r}"
 
 
-type _Given = tuple[str, Iterable[str], Iterable[str]]
-"""An element a Scenario gives data on, the keys it gives and the fields the element declares."""
+type _Given = tuple[str, Data, Iterable[str]]
+"""An element a Scenario gives data on, the data it gives and the fields the element declares."""
 
 
 def _data(board: Board, slice_: Slice, scenario: Scenario) -> Iterator[_Given]:

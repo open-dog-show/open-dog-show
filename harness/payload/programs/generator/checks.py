@@ -9,7 +9,9 @@ is made only when every check before it holds: a date's base checks its
 written form, then, gated on it, that the calendar has the date, so a
 malformed date reports the one violation and not both. Which dates the
 calendar has is the core's to say too: `on_calendar` is the rule an Emitter's
-calendar test renders, and the Translation reads an example by it.
+calendar test renders, and the Translation reads an example by it. A list
+value type checks only how many items it holds (ADR-0087); each item is its
+item type's to check.
 """
 
 from dataclasses import dataclass
@@ -62,8 +64,26 @@ class DeclaredCheck:
 
 
 def declared_checks(value_type: ValueType) -> tuple[DeclaredCheck, ...]:
-    """Return the checks a single-primitive value type's constructor makes, in order."""
+    """Return the checks a single-primitive or a list value type's constructor makes, in order."""
+    if value_type.list_of is not None:
+        return tuple(_item_count(value_type.constraints))
     return (*base_checks(value_type.base), *constraint_checks(value_type.constraints))
+
+
+def _items(count: int) -> str:
+    return f"{count} item" if count == 1 else f"{count} items"
+
+
+def _item_count(constraints: Constraints | None) -> Iterator[DeclaredCheck]:
+    """Yield a list's checks of how many items it holds: its schema declares nothing else."""
+    if constraints is None:
+        return
+    if constraints.min_length is not None:
+        least = constraints.min_length
+        yield DeclaredCheck(CheckKind.MIN_LENGTH, f"must hold at least {_items(least)}", str(least))
+    if constraints.max_length is not None:
+        most = constraints.max_length
+        yield DeclaredCheck(CheckKind.MAX_LENGTH, f"must hold at most {_items(most)}", str(most))
 
 
 def base_checks(base: Primitive | None) -> tuple[DeclaredCheck, ...]:

@@ -35,6 +35,8 @@ Propose the Rule's Scenarios, each with a title and all of its data:
 - **The When** is the command, with its actor and data. A read model's Scenario names its `reader` instead, and a domain service's names the `service`.
 - **The Then** is one of: the events recorded with their data; a rejection with its reason; the command a policy issues, or `nothing`; a read model's rows; or a domain service's result.
 
+A datum is text as the outside writes it, a value's attributes by name, or a YAML list of values in order, such as the layouts a service ranks. A field is a list in every Scenario that gives it or in none, and a list inside a list is named by an attribute of a value, each layout with its `positions`; the model check reports either.
+
 An invariant Rule holds at least one rejecting Scenario where its command can violate it. Without a Guarantor, its rejecting Scenarios give one reason, the lifecycle's refusal counting as one: a second reason is a second Rule, and an existence reason such as `No such room` is a Rule of its own, such as "Only a registered room is booked". The model check in strict mode reports an invariant Rule with several reasons, or one only the lifecycle refuses without its Guarantor. A validation Rule's rejections give the reason `Invalid input`, with the field and what it must be as data.
 
 ## The context-level batches

@@ -1,0 +1,27 @@
+slice: Rank layouts
+stories:
+  - As a facilities manager, I want the layouts a room could be set up in ranked by the seats they hold, so that I set it up in the one that seats the most.
+rules:
+  - name: A layout that seats more ranks first
+    category: happy path
+    statement: Layouts are ranked by how many seats each places, the most first; layouts that seat as many keep the order they were given in.
+    scenarios:
+      - title: The one where a workshop layout outranks a lecture layout
+        given:
+          - the inputs are:
+              layouts:
+                - label: Lecture
+                  positions:
+                    - row: A
+                      number: "1"
+                - label: Workshop
+                  positions:
+                    - row: A
+                      number: "1"
+                    - row: B
+                      number: "1"
+        when:
+          service: Rank layouts
+        then:
+          result:
+            labels: [Workshop, Lecture]
