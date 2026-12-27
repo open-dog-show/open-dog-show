@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-26T10:28:10Z",
+  "attested": true,
+  "kind": "touchpoint",
+  "payload_version": "9faafcb4dff40ac023491f04d019787d95e26b4c",
+  "subject": "#281",
+  "tickets": [
+    273
+  ],
+  "touchpoint": "hot spot decided",
+  "waiting_since": "2026-12-25T22:02:26Z"
+}
