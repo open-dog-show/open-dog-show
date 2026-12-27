@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 the OpenDogShow contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+context: Rulesets
+domain_services:
+    - name: Determine eligible show-scope Award Types
+      inputs: [awardTypes, candidateStreams, gradeScales]
+      result: [eligibleAwardTypeIds]
+    - name: Validate show-scope Award proposals
+      inputs: [awardTypes, candidateStreams, gradeScales, proposals]
+      result: [verdict]
+advisory:
+    - spec: Show-scope award feeding
+      rule: A class-feeder Candidate Stream carries only the Class's 1st-placed Dog; Judging & Results builds it so, and Rulesets checks only the Feeder key and the Grade.
+hot_spots: []

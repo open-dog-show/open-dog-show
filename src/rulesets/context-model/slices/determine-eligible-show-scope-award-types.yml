@@ -1,0 +1,246 @@
+# SPDX-FileCopyrightText: 2026 the OpenDogShow contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+slice: Determine eligible show-scope Award Types
+stories:
+    - As a Judge in the main ring, once the breed and group judging has fed the show-scope Candidate Streams, I want to know which show-scope Award Types I may propose, so that I propose only an Award a qualifying Dog is present for.
+rules:
+    - name: An Award with a qualifying candidate is eligible
+      category: happy path
+      statement: A show-scope Award Type is eligible when a Candidate Stream whose Feeder is one of the Award's Feeders holds a candidate whose Grade is on the Award's minimum Grade's scale and at least as good.
+      scenarios:
+          - title: The one where Best in Show is fed by a Best in Group winner graded excellent
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: [bis]
+          - title: The one where Best Puppy is fed by the Puppy class winner graded very promising
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: best-puppy
+                            scope: show
+                            minimumGradeId: very-promising
+                            discretionary: 'false'
+                            feeders:
+                                - kind: class
+                                  id: puppy
+                      candidateStreams:
+                          - feeder:
+                                kind: class
+                                id: puppy
+                            candidates:
+                                - entryRef: entry-2
+                                  gradeId: very-promising
+                      gradeScales:
+                          - gradeScaleId: fci-puppy
+                            grades: [very-promising, promising, less-promising]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: [best-puppy]
+          - title: The one where Best in Show and Best Junior each have a qualifying candidate
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                          - awardTypeId: best-junior
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: class
+                                  id: junior
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: excellent
+                          - feeder:
+                                kind: class
+                                id: junior
+                            candidates:
+                                - entryRef: entry-3
+                                  gradeId: very-good
+                                - entryRef: entry-4
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: [bis, best-junior]
+    - name: An Award whose Feeders match no stream is not eligible
+      category: alternative path
+      statement: A show-scope Award Type none of whose Feeders keys a Candidate Stream given is not eligible, whatever the Show Type.
+      scenarios:
+          - title: The one where no Best in Group stream was fed
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: class
+                                id: puppy
+                            candidates:
+                                - entryRef: entry-2
+                                  gradeId: very-promising
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                          - gradeScaleId: fci-puppy
+                            grades: [very-promising, promising, less-promising]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: []
+          - title: The one where the stream's Feeder is the class, not the award, of the same name
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: best-veteran
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: class
+                                  id: veteran
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: veteran
+                            candidates:
+                                - entryRef: entry-5
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: []
+    - name: An Award whose candidates all fall short is not eligible
+      category: alternative path
+      statement: A show-scope Award Type whose matched streams hold no candidate with a Grade on its minimum Grade's scale and at least as good is not eligible, a Grade on another scale counting as falling short.
+      scenarios:
+          - title: The one where every Best in Group winner was graded very good
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates:
+                                - entryRef: entry-1
+                                  gradeId: very-good
+                                - entryRef: entry-6
+                                  gradeId: good
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: []
+          - title: The one where the Puppy class winner's Grade is on the adult scale
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: best-puppy
+                            scope: show
+                            minimumGradeId: very-promising
+                            discretionary: 'false'
+                            feeders:
+                                - kind: class
+                                  id: puppy
+                      candidateStreams:
+                          - feeder:
+                                kind: class
+                                id: puppy
+                            candidates:
+                                - entryRef: entry-2
+                                  gradeId: excellent
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+                          - gradeScaleId: fci-puppy
+                            grades: [very-promising, promising, less-promising]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: []
+          - title: The one where the matched stream holds no candidate
+            given:
+                - the inputs are:
+                      awardTypes:
+                          - awardTypeId: bis
+                            scope: show
+                            minimumGradeId: excellent
+                            discretionary: 'false'
+                            feeders:
+                                - kind: award
+                                  id: big
+                      candidateStreams:
+                          - feeder:
+                                kind: award
+                                id: big
+                            candidates: []
+                      gradeScales:
+                          - gradeScaleId: fci-adult
+                            grades: [excellent, very-good, good, sufficient]
+            when:
+                service: Determine eligible show-scope Award Types
+            then:
+                result:
+                    eligibleAwardTypeIds: []
