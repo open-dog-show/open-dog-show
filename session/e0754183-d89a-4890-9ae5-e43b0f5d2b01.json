@@ -1,0 +1,17 @@
+{
+  "assigned_model": null,
+  "assignment": null,
+  "attested": false,
+  "cache_creation": "unknown",
+  "cache_read": "unknown",
+  "input": "unknown",
+  "kind": "session",
+  "model": "unknown",
+  "models": {},
+  "off_assignment": null,
+  "output": "unknown",
+  "payload_version": "9faafcb4dff40ac023491f04d019787d95e26b4c",
+  "session": "e0754183-d89a-4890-9ae5-e43b0f5d2b01",
+  "subagents": "unknown",
+  "ticket": null
+}
